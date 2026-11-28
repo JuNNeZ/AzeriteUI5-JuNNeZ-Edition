@@ -10,6 +10,16 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.55.2-JuNNeZ (2026-11-28) - Extra Abilities Mover
+
+### Highlights
+
+- You can move the skinned Extra Action Button again. Open Blizzard's **Edit Mode**, check **Extra Abilities**, drag the highlighted frame, and save.
+
+### Access and known limits
+
+- Offline checks passed. Dragging with an active ability still needs in-game confirmation.
+
 ## 5.55.1-JuNNeZ (2026-11-28) - Loot Toast Stacking Fix
 
 ### Highlights

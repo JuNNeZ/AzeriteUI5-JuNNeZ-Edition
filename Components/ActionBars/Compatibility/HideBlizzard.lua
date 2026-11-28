@@ -75,7 +75,7 @@ local EDIT_MODE_REPLACED = {
 	{ "PlayerCastingBarFrame", "PlayerCastBarFrame" },
 	-- Seen on Forever with /azdebug editmode (FixLog 2026-10-10); the same systems exist on Retail.
 	{ "PartyFrame", "PartyFrames", "RaidFrame5" },
-	{ "ExtraAbilityContainer", "ExtraActionButtons" },
+	-- ExtraActionButtons skins Blizzard's buttons. Extra Abilities keeps its native mover.
 	{ "EncounterBar", "EncounterBar" },
 	{ "DurabilityFrame", "Durability" },
 	-- Only while AzeriteUI places tooltips (Tooltips -> Enable Anchoring); otherwise

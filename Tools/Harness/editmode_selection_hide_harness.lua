@@ -62,3 +62,31 @@ securecall(function()
 end)
 assert(not issecurevariable(registry, "entry"), "control: addon registry write must taint")
 print("Elune: control confirms registry mutation taints (approach rejected)")
+
+-- Exercise the addon policy with both modules enabled. The extra ability skin
+-- uses Blizzard's frame, while a replaced frame still needs its selection hidden.
+local ns = {
+	API = { IsAddOnEnabled = function() return false end },
+	NewModule = function() return {} end,
+	GetModule = function(_, name)
+		if (name == "ExtraActionButtons" or name == "EncounterBar") then
+			return { IsEnabled = function() return true end }
+		end
+	end
+}
+ExtraAbilityContainer = { Selection = MakeSelection() }
+EncounterBar = { Selection = MakeSelection() }
+assert(loadfile("Components/ActionBars/Compatibility/HideBlizzard.lua"))("AzeriteUI", ns)
+
+local function CheckSelectionPolicy()
+	HighlightSystem(ExtraAbilityContainer)
+	HighlightSystem(EncounterBar)
+	assert(ExtraAbilityContainer.Selection:IsShown(), "Extra Abilities must keep its native mover")
+	assert(not EncounterBar.Selection:IsShown(), "the replaced Encounter Bar overlay must stay hidden")
+end
+
+ns.HideReplacedEditModeSelections()
+CheckSelectionPolicy()
+ns.HideReplacedEditModeSelections()
+CheckSelectionPolicy()
+print("Elune: Extra Abilities keeps its native mover while the Encounter Bar overlay stays hidden")
