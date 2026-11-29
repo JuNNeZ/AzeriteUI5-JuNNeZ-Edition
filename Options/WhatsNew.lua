@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.56.0-JuNNeZ",
+		items = {
+			{ text = "Enable Compact aura layout to let party buffs and debuffs share rows.", page = "Group Frames", section = L["Party Frames"] },
+			{ text = "Party aura rows start closer to the frame and stay there when you resize icons." },
+			{ text = "Round party portraits fit better inside their rings." },
+		},
+	},
+	{
 		version = "5.55.0-JuNNeZ",
 		items = {
 			{ text = "Forever: show your flight destination and learn travel times for each route.", page = "Info Bar" },

@@ -15,6 +15,8 @@ end
 local function region()
 	local r = {}
 	function r:SetDrawLayer() end
+	function r:SetPoint(...) self.point = { ... } end
+	function r:SetSize(w, h) self.w, self.h = w, h end
 	function r:SetAllPoints(target) self.target = target end
 	function r:SetTexCoord(...) self.coords = { ... } end
 	function r:SetTexture(path) self.texture = path end
@@ -65,14 +67,16 @@ chunk = assert(loadstring(slice("local Portrait_PostUpdate = function", "-- Upda
 	.. "\nreturn Portrait_PostUpdate"))
 setfenv(chunk, env)
 local update = chunk()
-local portrait = { created = 0 }
+local portrait = { created = 0, fallbackSize = { 70, 70 }, fallbackOffsetY = -2 }
 function portrait:ClearModel() end
 function portrait:CreateTexture() self.created = self.created + 1; return region() end
 function portrait:CreateMaskTexture() return region() end
 update(portrait, "party1")
 check(portrait.fallback2DTexture.mask == portrait.fallback2DMask, "fallback uses actual mask attachment")
 check(portrait.fallback2DMask.texture == "actionbutton-mask-circular", "fallback mask is circular")
-check(portrait.fallback2DMask.target == portrait, "mask follows portrait bounds")
+check(portrait.fallback2DMask.target == portrait.fallback2DTexture, "mask follows independent static portrait bounds")
+check(portrait.fallback2DTexture.w == 70 and portrait.fallback2DTexture.h == 70
+	and portrait.fallback2DTexture.point[3] == -2, "static portrait is square and sits below the model center")
 update(portrait, "party2")
 check(portrait.created == 1 and portrait.fallback2DTexture.unit == "party2", "reused fallback retains mask and updates unit")
 print(("Party visuals: %d checks, 0 failures"):format(checks))

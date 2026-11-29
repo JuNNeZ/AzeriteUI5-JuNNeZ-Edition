@@ -1537,6 +1537,12 @@ local GenerateOptions = function()
 			name = L["Adjust the size and growth of party-frame auras, and how removable debuffs are emphasized."],
 			order = 131, type = "description", width = "full", hidden = isdisabled
 		}
+		suboptions.args.partyAuraCompact = {
+			name = L["Compact aura layout"],
+			desc = L["Let buffs and debuffs share rows and wrap together."],
+			order = 131.5, type = "toggle", width = "full", set = setter, get = getter,
+			hidden = isdisabled, disabled = partyAuraLayoutDisabled
+		}
 		suboptions.args.showPriorityDebuff = {
 			name = L["Show portrait debuff icon"],
 			desc = L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."],
@@ -1545,7 +1551,7 @@ local GenerateOptions = function()
 		}
 		suboptions.args.AuraSize = {
 			name = L["Buff size"],
-			desc = L["Resize helpful party auras. Buffs and debuffs occupy separate rows."],
+			desc = L["Resize helpful party auras."],
 			order = 132, type = "range", width = "full", min = 18, max = 42, step = 1, hidden = isdisabled,
 			set = function(info, value)
 				-- Preserve the old effective debuff size before changing only buffs.
@@ -1565,7 +1571,12 @@ local GenerateOptions = function()
 		}
 		suboptions.args.AurasMaxCols = {
 			name = L["Auras per row"],
-			desc = L["How many aura icons are shown on each row. Set to 0 for automatic wrapping from frame width."],
+			desc = function(info)
+				if (getoption(info, "partyAuraCompact")) then
+					return L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."]
+				end
+				return L["How many aura icons are shown on each row. Set to 0 for automatic wrapping from frame width."]
+			end,
 			order = 133, type = "range", width = "full", min = 0, max = 6, step = 1, hidden = isdisabled,
 			set = setter,
 			get = function(info)
@@ -1595,7 +1606,10 @@ local GenerateOptions = function()
 			name = L["Buff/debuff spacing"],
 			desc = L["Space between the first buff row and the debuff row. Increase this if buffs wrap onto more rows."],
 			order = 134.5, type = "range", width = "full", min = 0, max = 160, step = 1,
-			hidden = isdisabled, disabled = partyAuraLayoutDisabled, set = setter,
+			hidden = isdisabled, set = setter,
+			disabled = function(info)
+				return partyAuraLayoutDisabled(info) or getoption(info, "partyAuraCompact")
+			end,
 			get = function(info)
 				local value = getoption(info, "partyAuraRowGap")
 				return type(value) == "number" and math.max(0, math.min(160, value)) or 6
@@ -1651,10 +1665,16 @@ local GenerateOptions = function()
 			"partyAuraUseStockBehavior", "partyAuraShowDispellableDebuffs", "partyAuraOnlyDispellableDebuffs",
 			"partyAuraShowBossAndImportantDebuffs", "partyAuraShowOtherDebuffs", "partyAuraShowHelpfulExternals",
 			"partyAuraShowHelpfulRaidBuffs", "partyAuraShowHelpfulShortBuffs",
-			"AuraSize", "AurasMaxCols", "partyAuraDebuffSize", "partyAuraRowGap", "AurasGrowthX", "AurasGrowthY"
+			"AuraSize", "AurasMaxCols", "partyAuraDebuffSize", "partyAuraCompact", "AurasGrowthX", "AurasGrowthY"
 		}) do
 			DisabledDesc(suboptions.args[key], partyAuraReason)
 		end
+		DisabledDesc(suboptions.args.partyAuraRowGap, function(info)
+			if (getoption(info, "showAuras") and getoption(info, "partyAuraCompact")) then
+				return IsOnReason(L["Compact aura layout"])
+			end
+			return partyAuraReason(info)
+		end)
 		options.args.party = suboptions
 	end
 

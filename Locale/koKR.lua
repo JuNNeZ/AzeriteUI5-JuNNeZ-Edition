@@ -1524,7 +1524,10 @@ L["Show item quantities and spell charge counts on this bar. Cooldown timers are
 L["Show portrait debuff icon"] = "초상화 약화 효과 아이콘 표시"
 L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."] = "파티 초상화 생명력 바 위에 우선 약화 효과 아이콘을 표시합니다. 해제 가능한 약화 효과 강조는 별도로 설정합니다."
 L["Buff size"] = "강화 효과 크기"
-L["Resize helpful party auras. Buffs and debuffs occupy separate rows."] = "파티 강화 효과 크기를 변경합니다. 강화 효과와 약화 효과는 서로 다른 줄에 표시됩니다."
+L["Compact aura layout"] = "효과 밀집 배치"
+L["Let buffs and debuffs share rows and wrap together."] = "강화 효과와 약화 효과를 같은 줄에 표시하고 함께 다음 줄로 넘깁니다."
+L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."] = "밀집 배치에서는 큰 아이콘 크기를 기준으로 줄 너비를 정합니다. 작은 아이콘은 한 줄에 더 많이 들어갈 수 있습니다."
+L["Resize helpful party auras."] = "파티 강화 효과 크기를 변경합니다."
 L["Debuff size"] = "약화 효과 크기"
 L["Resize harmful party auras independently of buffs."] = "파티 약화 효과 크기를 강화 효과와 별도로 변경합니다."
 

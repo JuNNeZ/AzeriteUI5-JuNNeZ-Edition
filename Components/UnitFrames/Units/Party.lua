@@ -94,6 +94,7 @@ local defaults = { profile = ns:Merge({
 	AurasInitialAnchor = "TOPLEFT",
 	partyAuraDebuffScale = 100,
 	partyAuraRowGap = 6,
+	partyAuraCompact = false,
 	partyAuraUseStockBehavior = true,
 	partyAuraShowDispellableDebuffs = true,
 	partyAuraOnlyDispellableDebuffs = false,
@@ -436,16 +437,24 @@ local ApplyPartyAuraLayout = function(frame)
 	rowGap = type(rowGap) == "number" and math_max(0, math_min(160, rowGap)) or 6
 	local growthX = GetPartyAuraLayoutValue(profile, "AurasGrowthX", config.AurasGrowthX or "RIGHT")
 	local growthY = GetPartyAuraLayoutValue(profile, "AurasGrowthY", config.AurasGrowthY or "DOWN")
-	local initialAnchor = GetPartyAuraLayoutValue(profile, "AurasInitialAnchor", config.AurasInitialAnchor or "TOPLEFT")
+	local growsDown = growthY == "DOWN"
+	local startEdge = growsDown and "TOP" or "BOTTOM"
+	local initialAnchor = startEdge .. (growthX == "LEFT" and "RIGHT" or "LEFT")
+	local frameEdge = growsDown and "BOTTOM" or "TOP"
+	local frameGap = growsDown and -config.AurasFrameGap or config.AurasFrameGap
 	local perRow = GetPartyAuraPerRow(config, profile)
 	local numTotal = config.AurasNumTotal or 6
 	local rows = math_max(1, math_ceil(numTotal / perRow))
+	local buffWidth = perRow * auraSize + (perRow - 1) * spacingX
+	local compact = GetPartyAuraSetting(profile, "partyAuraCompact", false) == true
 	local lineSize = math_max(auraSize, harmfulSize)
-	local width = (perRow * lineSize) + ((perRow - 1) * spacingX)
-	-- Independent native viewports each reserve enough rows for their own type.
-	local height = rows * (auraSize + harmfulSize + 2 * spacingY)
+	local width = compact and (perRow * lineSize + (perRow - 1) * spacingX) or buffWidth
+	local height = compact and (2 * rows * (lineSize + spacingY) - spacingY)
+		or (rows * (auraSize + harmfulSize + 2 * spacingY))
 
 	auras:SetSize(width, height)
+	auras:ClearAllPoints()
+	auras:SetPoint(startEdge, frame, frameEdge, 0, frameGap)
 	auras.size = auraSize
 	auras.spacing = config.AuraSpacing or 4
 	auras.numTotal = numTotal
@@ -458,6 +467,7 @@ local ApplyPartyAuraLayout = function(frame)
 	auras.partyBuffSize = auraSize
 	auras.partyDebuffSize = harmfulSize
 	auras.partyAuraRowGap = rowGap
+	auras.partyAuraCompactWidth = compact and width or nil
 	auras["spacing-x"] = spacingX
 	auras["spacing-y"] = spacingY
 	auras["growth-x"] = growthX
@@ -468,18 +478,26 @@ local ApplyPartyAuraLayout = function(frame)
 		if (native) then
 			local harmful = key == "NativeDebuffs"
 			local size = harmful and harmfulSize or auraSize
-			local nativeWidth = perRow * size + (perRow - 1) * spacingX
-			local nativeHeight = rows * size + (rows - 1) * spacingY
+			local combined = compact and not harmful
+			local nativeWidth = combined and width or (perRow * size + (perRow - 1) * spacingX)
+			local nativeHeight = combined and height or (rows * size + (rows - 1) * spacingY)
 			native:SetSize(nativeWidth, nativeHeight)
 			native:ClearAllPoints()
 			if (harmful) then
 				-- Start after one buff row. Extra room for wrapped buffs is adjustable.
 				local offset = auraSize + rowGap
-				native:SetPoint(initialAnchor, frame.NativeAuras, initialAnchor, 0, growthY == "DOWN" and -offset or offset)
+				native:SetPoint(initialAnchor, frame.NativeAuras, initialAnchor, 0, growsDown and -offset or offset)
 			else
-				native:SetPoint(unpack(config.AurasPosition))
+				native:SetPoint(startEdge, frame, frameEdge, 0, frameGap)
 			end
 			local nativeOptions = GetPartyNativeAuraOptions(profile)
+			-- Both displays stay available while auras are on. Switch their groups
+			-- through the native config so neither display needs a Show/Hide in combat.
+			if (harmful == compact) then
+				nativeOptions.showDispel = false
+				nativeOptions.showBoss = false
+				nativeOptions.showOther = false
+			end
 			nativeOptions.size = auraSize
 			nativeOptions.harmfulSize = harmfulSize
 			nativeOptions.spacingX = spacingX
@@ -493,9 +511,36 @@ local ApplyPartyAuraLayout = function(frame)
 	end
 end
 
+-- Match the native flow's available width when scanning is the fallback.
+local PartyAura_SetCompactPosition = function(element, to)
+	local width = element.partyAuraCompactWidth + 1
+	local spacingX, spacingY = element.spacingX, element.spacingY
+	local xSign = element.growthX == "LEFT" and -1 or 1
+	local ySign = element.growthY == "DOWN" and -1 or 1
+	local x, y, rowHeight = 0, 0, 0
+	for i = 1, to do
+		local button = element[i]
+		if (button and button:IsShown()) then
+			local size = button.isHarmful and element.partyDebuffSize or element.partyBuffSize
+			if (x > 0 and x + size > width) then
+				x, y, rowHeight = 0, y + rowHeight + spacingY, 0
+			end
+			button:SetScale(1)
+			button:SetSize(size, size)
+			button:ClearAllPoints()
+			button:SetPoint(element.initialAnchor, element, element.initialAnchor, x * xSign, y * ySign)
+			x = x + size + spacingX
+			rowHeight = math_max(rowHeight, size)
+		end
+	end
+end
+
 -- Scanning fallback: reserve separate rows even when the chosen sort interleaves
 -- buffs and debuffs. Only addon-owned, non-secure aura buttons are positioned here.
 local PartyAura_SetPosition = function(element, from, to)
+	if (element.partyAuraCompactWidth) then
+		return PartyAura_SetCompactPosition(element, to)
+	end
 	local buffs = 0
 	for i = 1, to do
 		local button = element[i]
@@ -922,11 +967,12 @@ local Portrait_PostUpdate = function(element, unit, hasStateChanged)
 		if (not element.fallback2DTexture) then
 			element.fallback2DTexture = element:CreateTexture()
 			element.fallback2DTexture:SetDrawLayer("ARTWORK")
-			element.fallback2DTexture:SetAllPoints()
+			element.fallback2DTexture:SetPoint("CENTER", 0, element.fallbackOffsetY)
+			element.fallback2DTexture:SetSize(unpack(element.fallbackSize))
 			element.fallback2DTexture:SetTexCoord(.1, .9, .1, .9)
 			-- The border has transparent corners; a square fallback leaks through them.
 			local mask = element:CreateMaskTexture(nil, "ARTWORK")
-			mask:SetAllPoints(element)
+			mask:SetAllPoints(element.fallback2DTexture)
 			mask:SetTexture(GetMedia("actionbutton-mask-circular"))
 			element.fallback2DTexture:AddMaskTexture(mask)
 			element.fallback2DMask = mask
@@ -1215,11 +1261,11 @@ local style = function(self, unit, asPlayer)
 	-- Portrait
 	--------------------------------------------
 	local portraitFrame = CreateFrame("Frame", nil, self)
-	portraitFrame:SetFrameLevel(self:GetFrameLevel() - 2)
+	portraitFrame:SetFrameLevel(self:GetFrameLevel())
 	portraitFrame:SetAllPoints()
 
 	local portrait = CreateFrame("PlayerModel", nil, portraitFrame)
-	portrait:SetFrameLevel(portraitFrame:GetFrameLevel())
+	portrait:SetFrameLevel(portraitFrame:GetFrameLevel() + 1)
 	portrait:SetPoint(unpack(db.PortraitPosition))
 	portrait:SetSize(unpack(db.PortraitSize))
 	portrait:SetAlpha(db.PortraitAlpha)
@@ -1229,6 +1275,8 @@ local style = function(self, unit, asPlayer)
 	portrait.positionZ = db.PortraitPositionZ
 	portrait.rotation = db.PortraitRotation
 	portrait.showFallback2D = db.PortraitShowFallback2D
+	portrait.fallbackSize = db.PortraitFallbackSize
+	portrait.fallbackOffsetY = db.PortraitFallbackOffsetY
 
 	self.Portrait = portrait
 	self.Portrait.PostUpdate = Portrait_PostUpdate
@@ -1243,7 +1291,7 @@ local style = function(self, unit, asPlayer)
 	self.Portrait.Bg = portraitBg
 
 	local portraitOverlayFrame = CreateFrame("Frame", nil, self)
-	portraitOverlayFrame:SetFrameLevel(self:GetFrameLevel() - 1)
+	portraitOverlayFrame:SetFrameLevel(portraitFrame:GetFrameLevel() + 2)
 	portraitOverlayFrame:SetAllPoints()
 
 	local portraitShade = portraitOverlayFrame:CreateTexture(nil, "BACKGROUND", nil, -1)
@@ -1497,7 +1545,6 @@ local style = function(self, unit, asPlayer)
 	-- Auras
 	--------------------------------------------
 	local auras = CreateFrame("Frame", nil, self)
-	auras:SetPoint(unpack(db.AurasPosition))
 	auras.disableMouse = db.AurasDisableMouse
 	auras.disableCooldown = db.AurasDisableCooldown
 	auras.onlyShowPlayer = db.AurasOnlyShowPlayer
@@ -1534,15 +1581,11 @@ local style = function(self, unit, asPlayer)
 		local groups = ns.PlayerAuraContainers.GroupFrameGroup
 		local harmfulGroups = { [groups.HarmfulDispel] = true, [groups.HarmfulBoss] = true, [groups.HarmfulOther] = true }
 		for _, key in ipairs({ "NativeAuras", "NativeDebuffs" }) do
-			local groupKeys = {}
-			for _, groupKey in ipairs(ns.PlayerAuraContainers.GroupFrameKeys) do
-				if ((harmfulGroups[groupKey] == true) == (key == "NativeDebuffs")) then groupKeys[groupKey] = true end
-			end
 			self[key] = ns.PlayerAuraContainers.CreateForGroupUnit(self, unit, {
 				width = db.AurasSize[1], height = db.AurasSize[2],
 				size = db.AuraSize, spacing = db.AuraSpacing,
 				initialAnchor = db.AurasInitialAnchor, growthX = db.AurasGrowthX, growthY = db.AurasGrowthY,
-				maxAuras = db.AurasNumTotal, groupKeys = groupKeys,
+				maxAuras = db.AurasNumTotal, groupKeys = key == "NativeDebuffs" and harmfulGroups or nil,
 				disableMouse = db.AurasDisableMouse, disableCooldown = db.AurasDisableCooldown,
 				tooltipAnchor = db.AurasTooltipAnchor
 			})

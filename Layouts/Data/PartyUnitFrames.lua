@@ -95,8 +95,10 @@ ns.RegisterConfig("PartyFrames", {
 
 	-- Portrait
 	-----------------------------------------
-	PortraitPosition = { "BOTTOM", 0, 22 + 10 },
-	PortraitSize = { 70, 73 },
+	PortraitPosition = { "BOTTOM", 0, 32 },
+	PortraitSize = { 64, 66 },
+	PortraitFallbackSize = { 70, 70 },
+	PortraitFallbackOffsetY = -2,
 	PortraitAlpha = .85,
 	PortraitBackgroundPosition = { "BOTTOM", 0, -6 },
 	PortraitBackgroundSize = { 130, 130 },
@@ -207,7 +209,7 @@ ns.RegisterConfig("PartyFrames", {
 
 	-- Auras
 	-----------------------------------------
-	AurasPosition = { "BOTTOM", 0, -(34*2 + 22) + 10 },
+	AurasFrameGap = 6,
 	AurasSize = { 34*3 - 4, 34*2 - 4 },
 	AuraSize = 30,
 	AuraSpacing = 4,

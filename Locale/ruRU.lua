@@ -1524,7 +1524,10 @@ L["Show item quantities and spell charge counts on this bar. Cooldown timers are
 L["Show portrait debuff icon"] = "Показывать отрицательный эффект на портрете"
 L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."] = "Показывает значок приоритетного отрицательного эффекта поверх полосы здоровья портрета группы. Подсветка рассеиваемых эффектов настраивается отдельно."
 L["Buff size"] = "Размер положительных эффектов"
-L["Resize helpful party auras. Buffs and debuffs occupy separate rows."] = "Изменяет размер положительных эффектов группы. Положительные и отрицательные эффекты занимают отдельные ряды."
+L["Compact aura layout"] = "Компактное расположение эффектов"
+L["Let buffs and debuffs share rows and wrap together."] = "Положительные и отрицательные эффекты размещаются в общих рядах и переносятся вместе."
+L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."] = "В компактном режиме ширина ряда определяется размером большего значка. Мелких значков в ряду может быть больше."
+L["Resize helpful party auras."] = "Изменяет размер положительных эффектов группы."
 L["Debuff size"] = "Размер отрицательных эффектов"
 L["Resize harmful party auras independently of buffs."] = "Изменяет размер отрицательных эффектов группы независимо от положительных."
 

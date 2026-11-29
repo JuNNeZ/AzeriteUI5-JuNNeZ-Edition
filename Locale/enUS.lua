@@ -1533,7 +1533,10 @@ L["Show item quantities and spell charge counts on this bar. Cooldown timers are
 L["Show portrait debuff icon"] = true
 L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."] = true
 L["Buff size"] = true
-L["Resize helpful party auras. Buffs and debuffs occupy separate rows."] = true
+L["Compact aura layout"] = true
+L["Let buffs and debuffs share rows and wrap together."] = true
+L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."] = true
+L["Resize helpful party auras."] = true
 L["Debuff size"] = true
 L["Resize harmful party auras independently of buffs."] = true
 

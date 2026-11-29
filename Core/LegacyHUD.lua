@@ -267,8 +267,12 @@ HUD.GetConfig = function(self, name, original)
 		end
 		config.CastBarTextPosition, config.CastBarValuePosition = { "LEFT", 10, 0 }, { "RIGHT", -10, 0 }
 		config.CastBarTextSize = { spec[3] - 60, spec[4] }
-		if (config.AurasPosition) then
+		if (config.AurasFrameGap) then
+			config.AurasFrameGap = 4
+		elseif (config.AurasPosition) then
 			config.AurasPosition = name == "PlayerFrame" and { "BOTTOMLEFT", 8, spec[2] + 4 } or { "TOPLEFT", 8, -spec[2] - 4 }
+		end
+		if (config.AurasPosition or config.AurasFrameGap) then
 			config.AurasSize, config.AurasSizeBoss = { spec[3], 76 }, { spec[3], 76 }
 			config.AurasNumTotalBoss = config.AurasNumTotal
 		end

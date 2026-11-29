@@ -1524,7 +1524,10 @@ L["Show item quantities and spell charge counts on this bar. Cooldown timers are
 L["Show portrait debuff icon"] = "顯示頭像減益圖示"
 L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."] = "在隊伍頭像生命條上方顯示優先減益圖示。可驅散減益的醒目提示另行設定。"
 L["Buff size"] = "增益大小"
-L["Resize helpful party auras. Buffs and debuffs occupy separate rows."] = "調整隊伍增益光環的大小。增益和減益分別顯示在不同的列。"
+L["Compact aura layout"] = "緊湊光環配置"
+L["Let buffs and debuffs share rows and wrap together."] = "增益和減益共用同一列，排滿後一起換列。"
+L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."] = "在緊湊配置中，此設定以較大的圖示尺寸決定列寬，因此一列可容納更多小圖示。"
+L["Resize helpful party auras."] = "調整隊伍增益光環的大小。"
 L["Debuff size"] = "減益大小"
 L["Resize harmful party auras independently of buffs."] = "獨立於增益調整隊伍減益光環的大小。"
 

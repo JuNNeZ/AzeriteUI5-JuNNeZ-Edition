@@ -300,6 +300,27 @@ for _, key in ipairs({"party", "raid5", "raid25", "raid40"}) do
 	local option = group.args.usePortraitSpecIcons or group.args.useSpecIcons
 	assert(option.hidden({"UnitFrames", key, "useSpecIcons"}) == forever, "specialization visibility: " .. key)
 end
+do
+	local party = groups.args.party.args
+	local profile = ns:GetModule("PartyFrames").db.profile
+	local compact = party.partyAuraCompact
+	local gap = party.partyAuraRowGap
+	local compactInfo = { "Group Frames", "party", "partyAuraCompact" }
+	local gapInfo = { "Group Frames", "party", "partyAuraRowGap" }
+	local oldEnabled, oldShowAuras = rawget(profile, "enabled"), rawget(profile, "showAuras")
+	local oldCompact, oldGap = rawget(profile, "partyAuraCompact"), rawget(profile, "partyAuraRowGap")
+	profile.enabled, profile.showAuras, profile.partyAuraCompact, profile.partyAuraRowGap = true, true, false, 17
+	assert(not compact.hidden(compactInfo) and not compact.disabled(compactInfo), "compact is available with party auras on")
+	assert(not gap.disabled(gapInfo), "separate mode exposes spacing")
+	compact.set(compactInfo, true)
+	assert(compact.get(compactInfo) and gap.disabled(gapInfo), "compact mode disables separate-row spacing")
+	compact.set(compactInfo, false)
+	assert(not gap.disabled(gapInfo) and gap.get(gapInfo) == 17, "separate mode restores saved spacing")
+	profile.showAuras = false
+	assert(compact.disabled(compactInfo), "compact is disabled with party auras off")
+	profile.enabled, profile.showAuras = oldEnabled, oldShowAuras
+	profile.partyAuraCompact, profile.partyAuraRowGap = oldCompact, oldGap
+end
 local minimap = assert(options.args.Minimap)
 if forever then
 	local callbacks, snapshots = {}, {}

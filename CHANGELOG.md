@@ -10,6 +10,22 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.56.0-JuNNeZ (2026-11-29) - Compact Party Auras
+
+### Highlights
+
+- **Fit buffs and debuffs into the same row.** Enable **Compact aura layout** under `/az → Group Frames → Party Frames → Party Aura Row → Layout & Highlighting`. A lone debuff starts next to the frame. Separate rows are the default and keep their saved spacing.
+- **Keep the first aura row closer to the party frame.** The starting edge stays in place when you resize icons or change how many fit per row. The growth setting chooses whether rows start below or above the frame.
+- **Better portrait fit on round party frames.** Static portraits sit lower in the ring, and the smaller 3D viewport fits behind the foreground casing.
+
+### Development
+
+- Compact mode uses Blizzard's aura layout to pack and wrap visible icons. Existing filters and independent buff and debuff sizes apply. **Auras per row** sets the width from the larger icon size, so more small icons can fit.
+
+### Access and known limits
+
+- Offline checks covered the layout switch, the aura filters and portrait geometry. In-game confirmation of aura updates in combat and the portrait fit is pending on Retail and Forever.
+
 ## 5.55.2-JuNNeZ (2026-11-28) - Extra Abilities Mover
 
 ### Highlights

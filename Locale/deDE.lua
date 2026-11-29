@@ -1524,7 +1524,10 @@ L["Show item quantities and spell charge counts on this bar. Cooldown timers are
 L["Show portrait debuff icon"] = "Schwächungszaubersymbol im Porträt anzeigen"
 L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."] = "Zeigt das priorisierte Schwächungszaubersymbol über dem Gesundheitsbalken des Gruppenporträts. Die Hervorhebung bannbarer Schwächungszauber wird separat gesteuert."
 L["Buff size"] = "Stärkungszaubergröße"
-L["Resize helpful party auras. Buffs and debuffs occupy separate rows."] = "Ändert die Größe hilfreicher Gruppenauren. Stärkungs- und Schwächungszauber stehen in getrennten Reihen."
+L["Compact aura layout"] = "Kompaktes Auralayout"
+L["Let buffs and debuffs share rows and wrap together."] = "Buffs und Debuffs teilen sich Reihen und werden gemeinsam umgebrochen."
+L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."] = "Im kompakten Layout bestimmt die größere Symbolgröße die Reihenbreite. So passen mehr kleine Symbole in eine Reihe."
+L["Resize helpful party auras."] = "Ändert die Größe hilfreicher Gruppenauren."
 L["Debuff size"] = "Schwächungszaubergröße"
 L["Resize harmful party auras independently of buffs."] = "Ändert die Größe schädlicher Gruppenauren unabhängig von Stärkungszaubern."
 

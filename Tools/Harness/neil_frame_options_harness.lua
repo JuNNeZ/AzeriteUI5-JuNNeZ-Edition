@@ -36,7 +36,7 @@ local function region(harmful)
 end
 local party = read("Components/UnitFrames/Units/Party.lua")
 local profile = { AuraSize = 30, partyAuraDebuffScale = 150, AurasMaxCols = 3 }
-local config = { AuraSize = 30, AurasNumTotal = 6, AurasPosition = { "TOPLEFT", 0, -100 } }
+local config = { AuraSize = 30, AurasNumTotal = 6, AurasFrameGap = 6 }
 local ns = { GetConfig = function() return config end, PlayerAuraContainers = { BuildGroupFrameConfig = function(o) return o end } }
 local env = { ns = ns, GetPartyAuraProfile = function() return profile end,
 	math_floor = math.floor, math_max = math.max, math_min = math.min, math_ceil = math.ceil }
@@ -48,7 +48,12 @@ layout(frame)
 check(profile.partyAuraDebuffSize == 45, "old relative size migrated without changing appearance")
 check(frame.NativeAuras.w == 98 and frame.NativeDebuffs.w == 143, "each viewport fits exactly three differently sized icons")
 check(frame.NativeAuras.h == 64 and frame.NativeDebuffs.h == 94, "each viewport reserves its own two rows")
+check(frame.Auras.point[1] == "TOP" and frame.Auras.point[2] == frame and frame.Auras.point[3] == "BOTTOM"
+	and frame.Auras.point[5] == -6 and frame.NativeAuras.point[1] == "TOP" and frame.NativeAuras.point[2] == frame
+	and frame.NativeAuras.point[3] == "BOTTOM" and frame.NativeAuras.point[5] == -6, "both layouts start just below the party frame")
 check(frame.NativeDebuffs.point[5] == -36, "debuff viewport starts six pixels after first buff row")
+check(not frame.NativeAuras.config.showOther and frame.NativeDebuffs.config.showOther,
+	"separate mode draws harmful groups only in the second viewport")
 profile.partyAuraRowGap = 40
 layout(frame)
 check(frame.NativeDebuffs.point[5] == -70, "slider reserves extra room for wrapped buff rows")
@@ -67,6 +72,8 @@ profile.AurasGrowthY = "UP"
 profile.AurasGrowthX = "LEFT"
 layout(frame)
 check(frame.NativeAuras.config.size == 18 and frame.NativeDebuffs.w == 80, "independent debuff resize")
+check(frame.Auras.point[1] == "BOTTOM" and frame.Auras.point[3] == "TOP" and frame.Auras.point[5] == 6
+	and frame.NativeAuras.config.initialAnchor == "BOTTOMRIGHT", "up-left growth starts above the party frame")
 check(frame.NativeDebuffs.point[5] == 24, "upward growth separates viewports in the correct direction")
 local auras = frame.Auras
 auras[1], auras[2], auras[3] = region(false), region(true), region(false)
@@ -86,6 +93,31 @@ position(auras, 1, 3)
 check(auras[1].point[5] == 0, "fallback with no buffs leaves no empty buff rows")
 profile.partyAuraRowGap = nil
 
+profile.partyAuraCompact = true
+profile.partyAuraUseStockBehavior = false
+profile.partyAuraShowBossAndImportantDebuffs = false
+profile.AurasMaxCols = 2
+layout(frame)
+check(frame.NativeAuras.w == 52 and frame.NativeAuras.h == 164,
+	"compact viewport budgets width for two large icons and combined row capacity")
+check(frame.NativeAuras.config.showOwn and frame.NativeAuras.config.showOther and not frame.NativeAuras.config.showBoss,
+	"one native viewport draws both types and respects the saved filters")
+check(not frame.NativeDebuffs.config.showDispel and not frame.NativeDebuffs.config.showBoss
+	and not frame.NativeDebuffs.config.showOther, "the second display contributes no duplicate icons")
+auras[1], auras[2], auras[3] = region(true), region(false), region(true)
+position(auras, 1, 3)
+check(auras[1].point[4] == 0 and auras[1].point[5] == 0, "compact fallback starts with a debuff at the edge")
+check(auras[2].point[4] == -28 and auras[2].point[5] == 0 and auras[2].w == 18,
+	"compact fallback fits differently sized buffs and debuffs on the same row")
+check(auras[3].point[4] == 0 and auras[3].point[5] == 28, "compact fallback wraps by the actual row height")
+position(auras, 1, 1)
+check(auras[1].point[5] == 0, "a single debuff has no placeholder above it")
+profile.partyAuraCompact = false
+profile.partyAuraRowGap = 40
+layout(frame)
+check(not auras.partyAuraCompactWidth and not frame.NativeAuras.config.showOther and frame.NativeDebuffs.config.showOther
+	and frame.NativeDebuffs.point[5] == 58, "switching back restores both the groups and the saved gap")
+
 local containers = read("Components/UnitFrames/Auras/PlayerAuraContainers.lua")
 ns.PlayerAuraContainers = {}
 run(slice(containers, "local GROUP_HELPFUL_OWN =", "local GROUP_FRAME_CONFIG_FIELDS ="), { ns = ns })
@@ -96,9 +128,10 @@ run(slice(party, '\tif (ns.PlayerAuraContainers and ns.PlayerAuraContainers.Crea
 	{ ns = ns, self = created, unit = "party1", db = config })
 local groups = ns.PlayerAuraContainers.GroupFrameGroup
 for _, key in ipairs(ns.PlayerAuraContainers.GroupFrameKeys) do
-	check((created.NativeAuras.groupKeys[key] == true) ~= (created.NativeDebuffs.groupKeys[key] == true), "each category belongs to exactly one viewport: " .. key)
+	local harmful = key == groups.HarmfulDispel or key == groups.HarmfulBoss or key == groups.HarmfulOther
+	check((created.NativeDebuffs.groupKeys[key] == true) == harmful, "secondary viewport only registers harmful groups: " .. key)
 end
-check(created.NativeDebuffs.groupKeys[groups.HarmfulOther] and not created.NativeAuras.groupKeys[groups.HarmfulOther], "non-dispellable debuffs cannot enter the buff viewport")
+check(created.NativeAuras.groupKeys == nil, "primary viewport registers all groups for either layout")
 run(slice(containers, "ns.PlayerAuraContainers.UpdateGroupFrameUnit = function", "--[["), { ns = ns })
 for _, display in ipairs({ frame.NativeAuras, frame.NativeDebuffs }) do
 	display.SetDisplayUnit = function(self, unit)

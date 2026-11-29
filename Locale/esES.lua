@@ -1524,7 +1524,10 @@ L["Show item quantities and spell charge counts on this bar. Cooldown timers are
 L["Show portrait debuff icon"] = "Mostrar perjuicio en el retrato"
 L["Show the priority debuff icon over the party portrait health bar. The dispellable debuff highlight is controlled separately."] = "Muestra el icono de perjuicio prioritario sobre la barra de salud del retrato de grupo. El resaltado de perjuicios disipables se controla por separado."
 L["Buff size"] = "Tamaño de beneficios"
-L["Resize helpful party auras. Buffs and debuffs occupy separate rows."] = "Cambia el tamaño de las auras beneficiosas de grupo. Beneficios y perjuicios ocupan filas separadas."
+L["Compact aura layout"] = "Diseño compacto de auras"
+L["Let buffs and debuffs share rows and wrap together."] = "Los beneficios y perjuicios comparten filas y pasan juntos a la siguiente fila."
+L["In compact layout, this sets the row width using the larger icon size. More small icons can fit."] = "En el diseño compacto, el icono más grande determina el ancho de la fila. Pueden caber más iconos pequeños."
+L["Resize helpful party auras."] = "Cambia el tamaño de las auras beneficiosas de grupo."
 L["Debuff size"] = "Tamaño de perjuicios"
 L["Resize harmful party auras independently of buffs."] = "Cambia el tamaño de los perjuicios de grupo independientemente de los beneficios."
 
