@@ -969,7 +969,6 @@ local Portrait_PostUpdate = function(element, unit, hasStateChanged)
 			element.fallback2DTexture:SetDrawLayer("ARTWORK")
 			element.fallback2DTexture:SetPoint("CENTER", 0, element.fallbackOffsetY)
 			element.fallback2DTexture:SetSize(unpack(element.fallbackSize))
-			element.fallback2DTexture:SetTexCoord(.1, .9, .1, .9)
 			-- The border has transparent corners; a square fallback leaks through them.
 			local mask = element:CreateMaskTexture(nil, "ARTWORK")
 			mask:SetAllPoints(element.fallback2DTexture)
@@ -977,7 +976,8 @@ local Portrait_PostUpdate = function(element, unit, hasStateChanged)
 			element.fallback2DTexture:AddMaskTexture(mask)
 			element.fallback2DMask = mask
 		end
-		SetPortraitTexture(element.fallback2DTexture, unit)
+		-- Use the addon mask as the only clip and the full source to limit zoom.
+		SetPortraitTexture(element.fallback2DTexture, unit, true)
 		element.fallback2DTexture:Show()
 	else
 		if (element.fallback2DTexture) then

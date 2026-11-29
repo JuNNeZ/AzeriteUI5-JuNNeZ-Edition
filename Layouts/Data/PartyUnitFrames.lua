@@ -97,7 +97,8 @@ ns.RegisterConfig("PartyFrames", {
 	-----------------------------------------
 	PortraitPosition = { "BOTTOM", 0, 32 },
 	PortraitSize = { 64, 66 },
-	PortraitFallbackSize = { 70, 70 },
+	-- The soft mask needs to extend under the painted ring, including Hunter's wider opening.
+	PortraitFallbackSize = { 100, 100 },
 	PortraitFallbackOffsetY = -2,
 	PortraitAlpha = .85,
 	PortraitBackgroundPosition = { "BOTTOM", 0, -6 },

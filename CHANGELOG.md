@@ -10,6 +10,12 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.56.1-JuNNeZ (2026-11-29) - Static Party Portrait Fit
+
+### Highlights
+
+- Fixed a gap between static party portraits and the inner edge of the round frame. The portrait keeps its lowered center and now fills the ring, including the wider Hunter opening.
+
 ## 5.56.0-JuNNeZ (2026-11-29) - Compact Party Auras
 
 ### Highlights

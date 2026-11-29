@@ -40,7 +40,9 @@ local env = setmetatable({
 	ns = { SpecIcons = { HideOnPortrait = function() end } },
 	API = { RefreshPortraitModelAlpha = function() end },
 	GetMedia = function(key) return key end,
-	SetPortraitTexture = function(texture, unit) texture.unit = unit end,
+	SetPortraitTexture = function(texture, unit, disableMasking)
+		texture.unit, texture.disableMasking = unit, disableMasking
+	end,
 }, { __index = _G })
 local chunk = assert(loadstring(slice("local RefreshPartyCastOverlays = function", "PartyFrameMod.UpdateAnchorAndMouseForLock = function")
 	.. "\nreturn RefreshPartyCastOverlays"))
@@ -67,7 +69,13 @@ chunk = assert(loadstring(slice("local Portrait_PostUpdate = function", "-- Upda
 	.. "\nreturn Portrait_PostUpdate"))
 setfenv(chunk, env)
 local update = chunk()
-local portrait = { created = 0, fallbackSize = { 70, 70 }, fallbackOffsetY = -2 }
+local config
+assert(loadfile(root .. "/Layouts/Data/PartyUnitFrames.lua"))("AzeriteUI", {
+	API = { GetFont = function() end, GetMedia = env.GetMedia },
+	Colors = { ui = {}, offwhite = {} },
+	RegisterConfig = function(_, layout) config = layout end
+})
+local portrait = { created = 0, fallbackSize = config.PortraitFallbackSize, fallbackOffsetY = config.PortraitFallbackOffsetY }
 function portrait:ClearModel() end
 function portrait:CreateTexture() self.created = self.created + 1; return region() end
 function portrait:CreateMaskTexture() return region() end
@@ -75,8 +83,10 @@ update(portrait, "party1")
 check(portrait.fallback2DTexture.mask == portrait.fallback2DMask, "fallback uses actual mask attachment")
 check(portrait.fallback2DMask.texture == "actionbutton-mask-circular", "fallback mask is circular")
 check(portrait.fallback2DMask.target == portrait.fallback2DTexture, "mask follows independent static portrait bounds")
-check(portrait.fallback2DTexture.w == 70 and portrait.fallback2DTexture.h == 70
-	and portrait.fallback2DTexture.point[3] == -2, "static portrait is square and sits below the model center")
+check(portrait.fallback2DTexture.w == 100 and portrait.fallback2DTexture.h == 100
+	and portrait.fallback2DTexture.point[3] == -2, "static portrait fills the ring from the lowered center")
+check(portrait.fallback2DTexture.disableMasking == true and not portrait.fallback2DTexture.coords,
+	"static portrait uses the full source and AzeriteUI mask")
 update(portrait, "party2")
 check(portrait.created == 1 and portrait.fallback2DTexture.unit == "party2", "reused fallback retains mask and updates unit")
 print(("Party visuals: %d checks, 0 failures"):format(checks))
