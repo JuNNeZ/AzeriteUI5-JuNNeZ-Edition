@@ -950,6 +950,16 @@ local GroupRoleIndicator_Override = function(self, event)
 	end
 end
 
+local RefreshPartyNativeAuras = function(frame)
+	if (not frame) then return end
+	for _, key in ipairs({ "NativeAuras", "NativeDebuffs" }) do
+		local display = frame[key]
+		if (display and display.displayEnabled) then
+			display:ForceUpdate()
+		end
+	end
+end
+
 local UsePartySpecPortraits = function()
 	local module = PartyFrameMod
 	local profile = module and module.db and module.db.profile
@@ -958,6 +968,13 @@ end
 
 -- Make the portrait look better for offline or invisible units.
 local Portrait_PostUpdate = function(element, unit, hasStateChanged)
+	local available = element.state == true
+	if (available and element.partyAuraUnitAvailable == false) then
+		-- The unit token can stay the same when a visible member returns.
+		RefreshPartyNativeAuras(element.__owner)
+	end
+	element.partyAuraUnitAvailable = available
+
 	if (UsePartySpecPortraits() and ns.SpecIcons.ShowOnPortrait(element, unit)) then
 		return
 	end
@@ -1611,6 +1628,11 @@ local style = function(self, unit, asPlayer)
 	self:RegisterEvent("UNIT_AURA", UnitFrame_OnEvent)
 	self:RegisterEvent("UNIT_CONNECTION", UnitFrame_OnEvent)
 	self:RegisterEvent("PLAYER_FLAGS_CHANGED", UnitFrame_OnEvent)
+	if (self.NativeAuras) then
+		-- Either range edge can trigger a native refresh. The event's
+		-- isInRange payload can be secret and is deliberately unused.
+		self:RegisterEvent("UNIT_IN_RANGE_UPDATE", RefreshPartyNativeAuras)
+	end
 
 	-- A rating changes when a key ends; a new member brings their own.
 	self:RegisterEvent("GROUP_ROSTER_UPDATE", MythicPlusRating_OnEvent, true)

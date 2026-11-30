@@ -146,6 +146,9 @@ ns.PlayerAuraContainers.UpdateGroupFrameUnit(frame, "RefreshUnit")
 check(frame.NativeAuras.unit == "party2" and frame.NativeDebuffs.unit == "party2", "both aura types follow roster token reuse")
 ns.PlayerAuraContainers.UpdateGroupFrameUnit(frame, "RefreshUnit")
 check(frame.NativeAuras.refreshed and frame.NativeDebuffs.refreshed, "both aura types refresh on full update")
+frame.NativeAuras.refreshed, frame.NativeDebuffs.refreshed = nil, nil
+ns.PlayerAuraContainers.UpdateGroupFrameUnit(frame)
+check(not frame.NativeAuras.refreshed and not frame.NativeDebuffs.refreshed, "ordinary unit aura events do not force a native rebuild")
 
 -- Toggle the actual party update path: hide the icon while retaining its glow.
 local partyModule = {}

@@ -10,6 +10,17 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.56.2-JuNNeZ (2026-11-30) - Party Aura Refresh
+
+### Highlights
+
+- Party frames refresh their native buff and debuff icons when a member changes range or becomes visible again. This helps auras reappear when the member returns during combat.
+
+### Access and known limits
+
+- The Forever Mark of the Wild investigation is ongoing. After a reload, start `/azdebug auracompare party1` with a nearby, buffed party member and check both comparison icons before pulling. If the normal icon disappears in combat, record both comparison rows before and after `/azdebug auracompare refresh`. Use `/azdebug auracompare off` after combat.
+- Offline checks cover the refresh behavior. In-game verification on Retail and Forever is pending.
+
 ## 5.56.1-JuNNeZ (2026-11-29) - Static Party Portrait Fit
 
 ### Highlights

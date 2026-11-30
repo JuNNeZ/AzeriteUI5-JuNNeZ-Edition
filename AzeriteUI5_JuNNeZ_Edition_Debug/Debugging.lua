@@ -3401,51 +3401,68 @@ local function DumpTargetAuraSnapshot()
 	end
 end
 
--- Party and Raid5 aura probe. "api" is what a Lua scan of the unit returns right now,
--- which is 0 in combat on Retail 12.1. "native" is the client-filled container those
--- frames draw from instead. A healer's HoTs counted under native while api reads 0 is
--- the combat fix doing its job.
+-- Party and Raid5 aura probe. A native pool reports allocated frames, not active auras.
 local function DumpGroupFrameAuraSnapshot(styleSuffix, label)
-	SafePrint("|cff33ff99", "AzeriteUI aura snapshot:", label, "combat", InCombatLockdown and InCombatLockdown())
+	local _, secretAuras
+	if (C_Secrets and C_Secrets.ShouldAurasBeSecret) then
+		_, secretAuras = API.TryCall(C_Secrets.ShouldAurasBeSecret)
+	end
+	SafePrint("|cff33ff99", "AzeriteUI aura snapshot:", label,
+		"combat", InCombatLockdown and InCombatLockdown(), "secretAuras", secretAuras)
 
 	local groupKeys = ns.PlayerAuraContainers and ns.PlayerAuraContainers.GroupFrameKeys or {}
 	local styleName = ns.Prefix .. styleSuffix
 	local dumped = 0
 	for frame in next, ns.UnitFrames or {} do
-		if (dumped < 5 and frame.style == styleName and ProbeMethod(frame, "IsVisible")) then
+		local visible
+		if (dumped < 5 and frame.style == styleName) then
+			visible = ProbeMethod(frame, "IsVisible")
+		end
+		if (not IsSecretValue(visible) and visible == true) then
 			dumped = dumped + 1
 			local unit = frame.unit
-			local helpful = unit and CountRawUnitAuras(unit, "HELPFUL") or -1
-			local harmful = unit and CountRawUnitAuras(unit, "HARMFUL") or -1
 			SafePrint("|cfff0f0f0", " frame", ProbeMethod(frame, "GetName"), "unit", unit,
 				"scanElement", frame.IsElementEnabled and frame:IsElementEnabled("Auras"),
-				"api HELPFUL", helpful, "api HARMFUL", harmful)
-
-			local native = frame.NativeAuras
-			local container = native and native.container
-			if (not container) then
+				"compact", frame.Auras and frame.Auras.partyAuraCompactWidth ~= nil)
+			if (not IsSecretValue(unit) and type(unit) == "string") then
+				for _, filter in ipairs({ "HELPFUL", "HARMFUL" }) do
+					local count, secretIDs, slots, secretTables, blocked = CountRawUnitAuras(unit, filter)
+					SafePrint("|cfff0f0f0", "  scan", filter, "readable", count, "secretIDs", secretIDs,
+						"slots", slots, "secretTables", secretTables, "blocked", blocked)
+				end
+			end
+			if (not frame.NativeAuras) then
 				SafePrint("|cfff0f0f0", "  native: none, the scanning element draws this frame")
-			else
-				SafePrint("|cfff0f0f0", "  native:", "unit", native.unit, "enabled", native.displayEnabled,
-					"shown", ProbeMethod(native, "IsShown"), "alpha", ProbeMethod(native, "GetAlpha"))
-				for _, groupKey in ipairs(groupKeys) do
-					local pool = ProbeMethod(container, "GetAuraGroupFrameCount", groupKey)
-					if (not IsSecretValue(pool) and type(pool) == "number" and pool > 0) then
-						local shown, secret, unreadable = 0, 0, 0
-						for index = 1, pool do
-							local button = ProbeMethod(container, "GetAuraGroupFrame", groupKey, index)
-							local isShown = ProbeIf(button, "IsShown")
-							-- Comparing a secret raises just like testing one, so it is sorted out first.
-							if (IsSecretValue(isShown)) then
-								secret = secret + 1
-							elseif (isShown == true) then
-								shown = shown + 1
-							elseif (isShown == nil) then
-								-- Aura buttons refuse addon calls once aura data is secret.
-								unreadable = unreadable + 1
+			end
+			for _, key in ipairs({ "NativeAuras", "NativeDebuffs" }) do
+				local native = frame[key]
+				local container = native and native.container
+				if (container) then
+					SafePrint("|cfff0f0f0", "  native:", key, "unit", native.unit, "enabled", native.displayEnabled,
+						"shown", ProbeMethod(native, "IsShown"), "visible", ProbeMethod(native, "IsVisible"),
+						"alpha", ProbeMethod(native, "GetAlpha"), "width", ProbeMethod(native, "GetWidth"),
+						"height", ProbeMethod(native, "GetHeight"))
+					for _, groupKey in ipairs(groupKeys) do
+						local pool = ProbeMethod(container, "GetAuraGroupFrameCount", groupKey)
+						if (not IsSecretValue(pool) and type(pool) == "number" and pool > 0) then
+							local shown, secret, unreadable = 0, 0, 0
+							for index = 1, pool do
+								local button = ProbeMethod(container, "GetAuraGroupFrame", groupKey, index)
+								local isShown = button
+								if (not IsSecretValue(button)) then
+									isShown = ProbeIf(button, "IsShown")
+								end
+								if (IsSecretValue(isShown)) then
+									secret = secret + 1
+								elseif (isShown == true) then
+									shown = shown + 1
+								elseif (isShown == nil) then
+									-- Aura buttons refuse addon calls once aura data is secret.
+									unreadable = unreadable + 1
+								end
 							end
+							SafePrint("|cfff0f0f0", "   ", groupKey, "shown", shown, "secret", secret, "unreadable", unreadable, "pool", pool)
 						end
-						SafePrint("|cfff0f0f0", "   ", groupKey, "shown", shown, "secret", secret, "unreadable", unreadable, "pool", pool)
 					end
 				end
 			end
@@ -3453,6 +3470,125 @@ local function DumpGroupFrameAuraSnapshot(styleSuffix, label)
 	end
 	if (dumped == 0) then
 		SafePrint("|cfff0f0f0", " no visible", label, "frames")
+	end
+end
+
+do
+	local panel
+	local markOfTheWildIDs = { 1126, 5232, 5234, 6756, 8907, 9884, 9885, 21849, 21850 }
+
+	local function FindMarkOfTheWild(unit)
+		for _, spellID in ipairs(markOfTheWildIDs) do
+			local ok, aura = API.TryCall(C_UnitAuras.GetUnitAuraBySpellID, unit, spellID)
+			if (ok and not IsSecretValue(aura) and type(aura) == "table") then
+				local caster = aura.sourceUnit
+				if (IsSecretValue(caster) or type(caster) ~= "string") then
+					caster = "unknown"
+				end
+				return spellID, caster
+			end
+		end
+	end
+
+	local function CreatePartyAuraComparisonRow(parent, label, offset, policy)
+		local iconSize = 20
+		local row = CreateFrame("AuraContainer", nil, parent, "CustomAuraContainerTemplate, DisableUntrustedLayoutScriptsTemplate")
+		row:SetEnabled(false)
+		row:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, offset)
+		row:SetFlowLayoutAnchorPoint("TOPLEFT")
+		row:SetAuraProcessingPolicy(policy)
+		row:AddAuraGroup("CompareHelpful", "HELPFUL", {
+			maxFrameCount = 1,
+			layout = { elementWidth = iconSize, elementHeight = iconSize, elementSpacing = 2 },
+			initializeFrame = function(button)
+				-- Flow layout reserves space and anchors the button, but does not size it.
+				button:SetSize(iconSize, iconSize)
+				button:EnableMouse(false)
+				local icon = button:CreateTexture(nil, "ARTWORK")
+				icon:SetAllPoints(button)
+				button:SetIcon(icon)
+			end
+		})
+		local title = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		title:SetPoint("BOTTOMLEFT", parent, "TOPLEFT", 0, offset + 2)
+		title:SetText(label)
+		return row
+	end
+
+	Debugging.PartyAuraCompare = function(self, unit)
+		unit = unit and unit:lower()
+		if (unit == "refresh") then
+			if (not panel or not panel.unit) then
+				print("AzeriteUI: Start aura comparison before combat.")
+				return
+			end
+			if (InCombatLockdown() and panel:IsProtected()) then
+				print("AzeriteUI: Comparison panel is protected during combat. Refresh skipped.")
+				return
+			end
+			-- The native AuraContainer OnHide and OnShow request a full rebuild.
+			-- Both rows get the same visibility transition through their shared parent.
+			panel:Hide()
+			panel:Show()
+			print("AzeriteUI: Requested a native rebuild of both comparison rows for " .. panel.unit .. ".")
+			return
+		end
+		if (unit ~= "off" and unit ~= "player" and not (unit and unit:match("^party[1-4]$"))) then
+			print("AzeriteUI: /azdebug auracompare <player|party1|party2|party3|party4|refresh|off>")
+			return
+		end
+		if (InCombatLockdown()) then
+			print("AzeriteUI: Start, switch or stop aura comparison after combat.")
+			return
+		end
+		if (unit == "off") then
+			if (panel) then
+				for _, row in ipairs(panel.rows) do row:SetEnabled(false) end
+				panel.unit = nil
+				panel:Hide()
+			end
+			return
+		end
+		local exists = UnitExists(unit)
+		if (IsSecretValue(exists) or not exists) then
+			print("AzeriteUI: No readable member for " .. unit .. ".")
+			return
+		end
+		local policies = CustomAuraContainerAuraProcessingPolicy
+		if (not policies or not policies.None or not policies.ProcessAura
+			or not C_UnitAuras or not C_UnitAuras.GetUnitAuraBySpellID
+			or not C_XMLUtil or not C_XMLUtil.GetTemplateInfo or not C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate")) then
+			print("AzeriteUI: Native aura comparison is unavailable on this client.")
+			return
+		end
+		local spellID, caster = FindMarkOfTheWild(unit)
+		if (not spellID) then
+			print("AzeriteUI: No readable Mark or Gift of the Wild on " .. unit .. ". Choose a nearby member with the buff.")
+			return
+		end
+		if (not panel) then
+			panel = CreateFrame("Frame", nil, UIParent, "DisableUntrustedLayoutScriptsTemplate")
+			panel:SetSize(440, 110)
+			panel:SetPoint("TOP", UIParent, "TOP", 0, -170)
+			panel:Hide()
+			panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+			panel.title:SetPoint("TOPLEFT")
+			panel.rows = {
+				CreatePartyAuraComparisonRow(panel, "HELPFUL", -42, policies.None),
+				CreatePartyAuraComparisonRow(panel, "HELPFUL + ProcessAura", -84, policies.ProcessAura)
+			}
+		end
+		panel.unit = unit
+		local description = ("MotW %d on %s (caster: %s)"):format(spellID, unit, caster)
+		panel.title:SetText(description)
+		local candidates = { includeSpellIDs = { [spellID] = true } }
+		for _, row in ipairs(panel.rows) do
+			row:SetAuraGroupCandidateFilters("CompareHelpful", candidates)
+			row:SetUnit(unit)
+			row:SetEnabled(true)
+		end
+		panel:Show()
+		print("AzeriteUI: Comparing " .. description .. ". Check both rows before combat.")
 	end
 end
 
@@ -3932,6 +4068,7 @@ local function PrintDebugHelp()
 	print("|cfff0f0f0  /azdebug dump tot|r")
 	print("|cfff0f0f0  /azdebug dump all|r")
 	print("|cfff0f0f0  /azdebug aurasnapshot [player|topright|target|party|raid5|both]|r")
+	print("|cfff0f0f0  /azdebug auracompare <player|party1|party2|party3|party4|refresh|off>|r  (Mark/Gift of the Wild on one unit)")
 	print("|cfff0f0f0  /azdebug auracost [perUnit]|status|stop|r  (what corner aura dots would cost; 32 in a party measures 160; /reload after)")
 	print("|cfff0f0f0  /azdebug sated|r  (who in the group has Sated/Exhaustion, read directly; run in and out of combat after a lust)")
 	print("|cfff0f0f0  /azdebug execute|r  (the execute marker on the target frame and the target's nameplate: size, crop, alpha)")
@@ -5366,6 +5503,9 @@ Debugging.DebugMenu = function(self, input)
 	if (cmd == "aurasnapshot" or cmd == "auras") then
 		local sub = rest:match("^(%S+)") or "both"
 		return DumpAuraSnapshot(sub)
+	end
+	if (cmd == "auracompare") then
+		return self:PartyAuraCompare(rest:match("^(%S+)"))
 	end
 	-- Render experiments (RenderProbe.lua): radial fills, addon SVG files, OnUpdate modes.
 	if (cmd == "radial" or cmd == "svg" or cmd == "onupdatemode") then
