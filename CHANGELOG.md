@@ -10,6 +10,24 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.57.0-JuNNeZ (2026-12-03) - Personal Resource Display Skins
+
+### Highlights
+
+- **Style the health and resource bars beneath your character.** Under `/az → Themes → Personal Resource Display skin`, choose **Azerite Nameplate**, **Miniature HUD**, **Split Rail** or **Combat Focus**. Blizzard is the default. Your choice is saved per character and applies after `/reload`.
+- **Move and preview the display in Blizzard's Edit Mode.** Use **Preview in Edit Mode** on the Themes page, then check **Personal Resource Display** to preview it at its saved position and adjust its layout.
+- **Less raid UI work during roster updates.** The Raid / Party panel skips summary updates while folded or hidden and refreshes when reopened. Large raid frames avoid repeating the same layout settings on a single refresh.
+
+### Development
+
+- Split Rail puts health and primary power side by side, with class and alternate resources below. It reconciles layout changes after Blizzard updates the bars and defers restricted geometry until it can safely retry.
+- Miniature HUD uses the active theme's cast-bar art when available. Combat Focus shows health as a percentage and falls back to Blizzard's text if the custom readout cannot render. The skins use Blizzard's existing health, power and prediction widgets.
+- Raid marker buttons reuse their configuration until the marker mode changes. Group filters still apply while the panel is folded.
+
+### Access and known limits
+
+- Offline checks cover all four skins, Edit Mode preview, combat deferral, raid layout writes and panel refreshes. In-game rendering, PvP behavior and raid stutter measurements are pending on the applicable clients.
+
 ## 5.56.2-JuNNeZ (2026-11-30) - Party Aura Refresh
 
 ### Highlights

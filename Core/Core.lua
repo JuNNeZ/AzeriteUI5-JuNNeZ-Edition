@@ -71,6 +71,7 @@ local type = type
 local defaults = {
 	char = {
 		profile = ns.Prefix,
+		personalResourceSkin = "blizzard",
 		showStartupMessage = true
 	},
 	global = {

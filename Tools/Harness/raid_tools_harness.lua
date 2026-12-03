@@ -231,6 +231,36 @@ module:OnEvent("GROUP_ROSTER_UPDATE")
 check(module.frame.shown and not module.buttons[1].enabled,"raid member sees overview with marking disabled")
 check(module.groupButtons[1].label.text=="1 (5)" and module.groupButtons[2].label.text=="2 (5)","subgroup counts")
 check(module:GetRaidGroupFilter()=="1,2,3,4,5,6,7,8","all groups initially selected")
+
+local summaryCalls, markerConfigurations = 0, 0
+local originalSummary, originalConfigureMarker = module.UpdateSummary, module.ConfigureMarker
+function module:UpdateSummary()
+    summaryCalls = summaryCalls + 1
+    return originalSummary(self)
+end
+function module:ConfigureMarker(button, index)
+    markerConfigurations = markerConfigurations + 1
+    return originalConfigureMarker(self, button, index)
+end
+module:OnEvent("GROUP_ROSTER_UPDATE")
+module:OnEvent("PLAYER_DIFFICULTY_CHANGED")
+check(summaryCalls==2 and markerConfigurations==0,"visible events refresh counts without rewriting marker attributes")
+module.toggle.scripts.OnClick()
+state.members=11
+module:OnEvent("GROUP_ROSTER_UPDATE")
+check(summaryCalls==2 and not module.panel.shown,"folded roster changes skip the summary")
+local foldedBridgeCalls=bridgeCalls
+module.db.profile.groups[3]=false
+module:UpdateSettings()
+check(bridgeCalls>foldedBridgeCalls and summaryCalls==2,"folded panel still applies changed raid filters")
+module.db.profile.groups[3]=true
+state.assist=true
+module.toggle.scripts.OnClick()
+check(summaryCalls==3 and module.memberCount.text=="11" and module.buttons[1].enabled,"reopening refreshes the current roster and permissions")
+state.assist,state.members=false,10
+module:OnEvent("GROUP_ROSTER_UPDATE")
+module.UpdateSummary, module.ConfigureMarker = originalSummary, originalConfigureMarker
+
 state.combat=true; before=mutations
 module:PerformAction("visibility")
 check(mutations==before and module.pending,"hide-groups intent queues during combat")
@@ -329,7 +359,18 @@ local group=options:GenerateRaidToolsOptions()
 check(bindings[group]=="RaidTools","settings retain module defaults binding")
 group.args.enabled.set(nil,false)
 check(not module.frame.shown,"options disable hides")
+summaryCalls = 0
+function module:UpdateSummary()
+    summaryCalls = summaryCalls + 1
+    return originalSummary(self)
+end
+local disabledSerial=module.rosterSerial
+module:OnEvent("GROUP_ROSTER_UPDATE")
+module:OnEvent("PLAYER_DIFFICULTY_CHANGED")
+check(summaryCalls==0 and module.rosterSerial==disabledSerial+1,"disabled panel skips summaries but still invalidates stale confirmations")
 group.args.enabled.set(nil,true)
+check(summaryCalls==1 and module.frame.shown,"re-enabled panel immediately refreshes its summary")
+module.UpdateSummary = originalSummary
 module:OnDisable()
 check(not module.frame.shown,"module disable hides")
 module.frame,module.anchor=nil,nil

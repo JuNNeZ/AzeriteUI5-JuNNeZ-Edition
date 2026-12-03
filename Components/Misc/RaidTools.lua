@@ -111,6 +111,7 @@ Tools.PrepareFrames = function(self)
     frame:EnableMouse(false)
     frame:Hide()
     self.frame = frame
+    self.configuredMarkerMode = nil
     local panel = CreateFrame("Frame", nil, frame)
     panel:SetSize(252, 500)
     panel:SetPoint("LEFT", 22, 0)
@@ -266,15 +267,28 @@ Tools.UpdateSettings = function(self)
     self:PrepareFrames()
     if (not self.frame) then return end
     local show = not self.suspended and self.db.profile.enabled and (IsInGroup() or self.preview)
+    local expanded = self.preview or not self.db.profile.collapsed
     self.frame:SetShown(show and true or false)
-    self.panel:SetShown(self.preview or not self.db.profile.collapsed)
+    self.panel:SetShown(expanded)
     local allowed = self:HasPermission() and not self.preview and not self.suspended and self.db.profile.enabled
+    local markerMode = self.db.profile.markerMode == "world" and "world" or "target"
+    local configureMarkers = self.configuredMarkerMode ~= markerMode
     for index, button in ipairs(self.buttons) do
-        self:ConfigureMarker(button, index)
+        if (configureMarkers) then self:ConfigureMarker(button, index) end
         button:SetEnabled(allowed and true or false)
     end
-    Enable(self.targetTab, true, self.db.profile.markerMode ~= "world")
-    Enable(self.worldTab, true, self.db.profile.markerMode == "world")
+    self.configuredMarkerMode = markerMode
+    local left, right = 0, 1
+    if (expanded) then left, right = 1, 0 end
+    self.toggle:GetNormalTexture():SetTexCoord(left, right, 0, 1)
+    self.toggle:GetHighlightTexture():SetTexCoord(left, right, 0, 1)
+    if (not show or not expanded) then
+        -- Reopening refreshes the summary. Raid filters also affect frames outside the panel.
+        self:ApplyRaidFilters()
+        return
+    end
+    Enable(self.targetTab, true, markerMode == "target")
+    Enable(self.worldTab, true, markerMode == "world")
     self:UpdateSummary()
     for key, button in pairs(self.controls) do
         local selected = key == "assist" and IsEveryoneAssistant and IsEveryoneAssistant()
@@ -284,10 +298,6 @@ Tools.UpdateSettings = function(self)
     self.controls.convert.label:SetText(IsInRaid() and (_G.PARTY or L["Party / Raid"]) or (_G.RAID or L["Raid"]))
     self.controls.visibility.label:SetText(self.db.profile.hideGroups and L["Show frames"] or L["Hide frames"])
     self.controls.visibility.tooltip = self.db.profile.hideGroups and L["Show raid frames"] or L["Hide raid frames"]
-    local left, right = 0, 1
-    if (self.preview or not self.db.profile.collapsed) then left, right = 1, 0 end
-    self.toggle:GetNormalTexture():SetTexCoord(left, right, 0, 1)
-    self.toggle:GetHighlightTexture():SetTexCoord(left, right, 0, 1)
     self:ApplyRaidFilters()
 end
 

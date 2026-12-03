@@ -714,6 +714,38 @@ local GenerateOptions = function()
 				order = 2.1, type = "description", fontSize = "medium",
 				hidden = function() return Effects():GetSelectedTheme() == Theme() end
 			},
+			personalResourceSkin = {
+				name = L["Personal Resource Display skin"],
+				desc = L["Style the display below your character. Move it and set its visibility in Blizzard's Edit Mode. Applies after a reload."],
+				order = 2.2, type = "select", width = "full",
+				hidden = function() return not _G.PersonalResourceDisplayFrame end,
+				values = {
+					blizzard = L["Blizzard"],
+					nameplate = L["Azerite Nameplate"],
+					miniature = L["Miniature HUD"],
+					split = L["Split Rail"],
+					focus = L["Combat Focus"]
+				},
+				sorting = { "blizzard", "nameplate", "miniature", "split", "focus" },
+				get = function() return ns.db.char.personalResourceSkin or "blizzard" end,
+				set = function(_, value) ns.db.char.personalResourceSkin = value end
+			},
+			personalResourcePreview = {
+				name = L["Preview in Edit Mode"],
+				desc = L["Open Edit Mode and check Personal Resource Display to preview the skin at its saved position. Reload after changing skins."],
+				order = 2.3, type = "execute", width = "full",
+				hidden = function() return not (_G.PersonalResourceDisplayFrame and _G.EditModeManagerFrame) end,
+				disabled = function()
+					local manager = _G.EditModeManagerFrame
+					return InCombatLockdown() or not (manager and manager:CanEnterEditMode())
+				end,
+				func = function()
+					local manager = _G.EditModeManagerFrame
+					if (InCombatLockdown() or not (manager and manager:CanEnterEditMode())) then return end
+					Options:CloseOptionsMenu()
+					ShowUIPanel(manager)
+				end
+			},
 			legacyShowLevels = {
 				name = L["Show levels"],
 				desc = L["Show levels before player, target and party names in the Legacy theme."],

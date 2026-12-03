@@ -2050,3 +2050,13 @@ L["Turn off any part of AzeriteUI you do not want. A part that is off is left to
 L["Most parts come back as soon as you turn them on. Turning a part off is immediate when it only uses AzeriteUI's own frames; one that changes Blizzard's frames needs a reload to give them back as Blizzard made them, and its switch says so. Parts with a page of their own use the same switch as on that page."] = "대부분의 구성 요소는 켜는 즉시 돌아옵니다. AzeriteUI 자체 프레임만 쓰는 구성 요소는 바로 꺼집니다. 블리자드 프레임을 바꾸는 구성 요소는 블리자드가 만든 그대로 되돌리려면 UI를 다시 불러와야 하며, 스위치에 그렇게 표시됩니다. 자체 페이지가 있는 구성 요소는 그 페이지와 같은 스위치를 사용합니다."
 L["Takes effect after a reload."] = "UI를 다시 불러온 후 적용됩니다."
 L["Off while %s is enabled: it does this job."] = "%s 애드온이 활성화된 동안 꺼져 있습니다. 해당 애드온이 이 역할을 합니다."
+
+-- Personal Resource Display skins.
+L["Personal Resource Display skin"] = "개인 자원 표시 스킨"
+L["Preview in Edit Mode"] = "편집 모드에서 미리 보기"
+L["Open Edit Mode and check Personal Resource Display to preview the skin at its saved position. Reload after changing skins."] = "편집 모드를 열고 개인 자원 표시를 선택하면 저장된 위치에서 스킨을 미리 볼 수 있습니다. 스킨을 바꾼 뒤 인터페이스를 다시 불러오세요."
+L["Style the display below your character. Move it and set its visibility in Blizzard's Edit Mode. Applies after a reload."] = "캐릭터 아래에 표시되는 자원 표시의 모양을 바꿉니다. 블리자드 편집 모드에서 위치와 표시 조건을 설정할 수 있습니다. 인터페이스를 다시 불러오면 적용됩니다."
+L["Azerite Nameplate"] = "아제라이트 이름표"
+L["Miniature HUD"] = "미니 HUD"
+L["Split Rail"] = "분할 막대"
+L["Combat Focus"] = "전투 집중"

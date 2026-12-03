@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.57.0-JuNNeZ",
+		items = {
+			{ text = "Choose one of four Personal Resource Display skins, then reload to apply it.", page = "Themes" },
+			{ text = "Preview and move the display at its saved position in Blizzard's Edit Mode.", page = "Themes" },
+			{ text = "Large raid frames and the folded Raid / Party panel do less work during roster updates." },
+		},
+	},
+	{
 		version = "5.56.0-JuNNeZ",
 		items = {
 			{ text = "Enable Compact aura layout to let party buffs and debuffs share rows.", page = "Group Frames", section = L["Party Frames"] },

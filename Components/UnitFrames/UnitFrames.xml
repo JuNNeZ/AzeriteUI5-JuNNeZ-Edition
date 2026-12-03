@@ -5,6 +5,7 @@
 	<Script file="Interrupts.lua"/>
 	<Script file="ExecuteRange.lua"/>
 	<Script file="HealthPrediction.lua"/>
+	<Script file="PersonalResourceDisplay.lua"/>
 	<Script file="GroupIndicators.lua"/>
 	<Script file="NameplateInterruptDB.lua"/>
 	<Script file="Tags.lua"/>

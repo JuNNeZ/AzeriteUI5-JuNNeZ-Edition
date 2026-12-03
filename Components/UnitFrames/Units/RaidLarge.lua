@@ -1462,8 +1462,6 @@ local CreateRaidModule = function(spec)
 	RaidMod.UpdateHeader = function(self)
 		local header = self:GetUnitFrameOrHeader()
 		if (not header) then return end
-		local profile = self.db and self.db.profile or defaults.profile
-		local db = GetSanitizedHeaderProfile(profile)
 		local config = ns.GetConfig("RaidFrames")
 
 		if (InCombatLockdown()) then
@@ -1473,18 +1471,9 @@ local CreateRaidModule = function(spec)
 		end
 
 		header:UpdateVisibilityDriver()
-		-- Set secure layout attributes from validated saved values only.
+		-- The visibility driver also writes the sorting, filter and layout attributes.
 		header:SetAttribute("initial-width", config.UnitSize[1])
 		header:SetAttribute("initial-height", config.UnitSize[2])
-		ns.GroupSorting.ApplyToHeader(header, profile.sortBy, profile.sortDir)
-		header:SetAttribute("groupFilter", GetActiveRaidGroupFilter())
-		header:SetAttribute("point", db.point)
-		header:SetAttribute("xOffset", db.xOffset)
-		header:SetAttribute("yOffset", db.yOffset)
-		header:SetAttribute("unitsPerColumn", db.unitsPerColumn)
-		header:SetAttribute("maxColumns", db.maxColumns)
-		header:SetAttribute("columnSpacing", db.columnSpacing)
-		header:SetAttribute("columnAnchorPoint", db.columnAnchorPoint)
 		header:ForceSecureUpdate()
 
 		self:GetFrame():SetSize(self:GetHeaderSize())

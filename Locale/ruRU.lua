@@ -2050,3 +2050,13 @@ L["Turn off any part of AzeriteUI you do not want. A part that is off is left to
 L["Most parts come back as soon as you turn them on. Turning a part off is immediate when it only uses AzeriteUI's own frames; one that changes Blizzard's frames needs a reload to give them back as Blizzard made them, and its switch says so. Parts with a page of their own use the same switch as on that page."] = "Большинство частей возвращаются сразу после включения. Отключение происходит сразу, если часть использует только собственные рамки AzeriteUI; часть, которая меняет рамки Blizzard, требует перезагрузки, чтобы вернуть их такими, как их сделала Blizzard, и её переключатель об этом сообщает. Части со своей страницей используют тот же переключатель, что и на этой странице."
 L["Takes effect after a reload."] = "Вступит в силу после перезагрузки."
 L["Off while %s is enabled: it does this job."] = "Отключено, пока включён %s: он выполняет эту задачу."
+
+-- Personal Resource Display skins.
+L["Personal Resource Display skin"] = "Стиль индикатора личных ресурсов"
+L["Preview in Edit Mode"] = "Предпросмотр в режиме редактирования"
+L["Open Edit Mode and check Personal Resource Display to preview the skin at its saved position. Reload after changing skins."] = "Откройте режим редактирования и отметьте индикатор личных ресурсов, чтобы увидеть стиль в сохранённой позиции. После смены стиля перезагрузите интерфейс."
+L["Style the display below your character. Move it and set its visibility in Blizzard's Edit Mode. Applies after a reload."] = "Настройте вид индикатора под персонажем. Его положение и видимость задаются в режиме редактирования Blizzard. Стиль применяется после перезагрузки интерфейса."
+L["Azerite Nameplate"] = "Индикатор имени Azerite"
+L["Miniature HUD"] = "Миниатюрный интерфейс"
+L["Split Rail"] = "Раздельная полоса"
+L["Combat Focus"] = "Боевой фокус"

@@ -90,3 +90,42 @@ CheckSelectionPolicy()
 ns.HideReplacedEditModeSelections()
 CheckSelectionPolicy()
 print("Elune: Extra Abilities keeps its native mover while the Encounter Bar overlay stays hidden")
+
+local resourceDisplay = { Selection = MakeSelection(), alpha = 1 }
+function resourceDisplay:GetAlpha() return self.alpha end
+function resourceDisplay:SetAlpha(alpha) self.alpha = alpha end
+PersonalResourceDisplayFrame = resourceDisplay
+local resourceCheckBox = MakeSelection()
+local raidCheckBox = MakeSelection()
+local accountSettings = {
+	SettingsContainer = {
+		PersonalResourceDisplay = resourceCheckBox,
+		RaidFrames = raidCheckBox
+	}
+}
+function accountSettings:LayoutSettings()
+	resourceCheckBox:Show()
+	raidCheckBox:Show()
+end
+EditModeManagerFrame = { AccountSettings = accountSettings }
+function EditModeManagerFrame:EnterEditMode()
+	HighlightSystem(resourceDisplay)
+	resourceDisplay:SetAlpha(1)
+end
+function EditModeManagerFrame:ExitEditMode()
+	resourceDisplay.Selection:Hide()
+end
+
+ns.HideReplacedEditModeSelections()
+ns.HideReplacedEditModeCheckboxes()
+ns.HideReplacedEditModePreviews()
+for _ = 1, 2 do
+	EditModeManagerFrame:EnterEditMode()
+	accountSettings:LayoutSettings()
+	assert(resourceCheckBox:IsShown(), "Personal Resource Display must keep its Edit Mode checkbox")
+	assert(resourceDisplay.Selection:IsShown(), "Personal Resource Display must keep its native mover")
+	assert(resourceDisplay:GetAlpha() == 1, "Personal Resource Display preview must stay visible")
+	assert(not raidCheckBox:IsShown(), "replaced Raid Frames checkbox must stay hidden")
+	EditModeManagerFrame:ExitEditMode()
+end
+print("Elune: Personal Resource Display keeps its native checkbox, mover and preview")

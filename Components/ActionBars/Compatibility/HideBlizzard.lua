@@ -60,8 +60,8 @@ end
 
 -- Blizzard frames AzeriteUI replaces or hides outside the action bars. The module name
 -- (when set) must be enabled, otherwise the player still needs Blizzard's overlay.
+-- Personal Resource Display keeps its native Edit Mode controls and preview.
 local EDIT_MODE_REPLACED = {
-	{ "PersonalResourceDisplayFrame" },
 	-- Replaced by the minimap's experience ring unless that part is off.
 	{ "MainStatusTrackingBarContainer", when = function() return not IsPartOff("PlayerStatusBars") end },
 	{ "SecondaryStatusTrackingBarContainer", when = function() return not IsPartOff("PlayerStatusBars") end },
@@ -115,7 +115,7 @@ end
 -- one force-shows Blizzard's copy of a frame AzeriteUI replaces. LayoutSettings re-shows
 -- the boxes whenever the panel is rebuilt, so hide them from a post-hook; writing
 -- checkButton.shouldHide instead would put addon-written state in Blizzard's layout path.
-local EDIT_MODE_CHECKBOXES = { "ArenaFrames", "RaidFrames", "PartyFrames", "PersonalResourceDisplay", "VehicleLeaveButton" }
+local EDIT_MODE_CHECKBOXES = { "ArenaFrames", "RaidFrames", "PartyFrames", "VehicleLeaveButton" }
 local checkboxesHooked = false
 
 local hideReplacedCheckboxes = function()
@@ -143,12 +143,11 @@ ns.HideReplacedEditModeCheckboxes = function()
 end
 
 -- Hiding a checkbox does not untick it: a box left ticked in an earlier session still
--- force-shows Blizzard's party, raid, arena and personal resource previews when Edit Mode
+-- force-shows Blizzard's party, raid and arena previews when Edit Mode
 -- opens. Fade those previews to nothing for as long as Edit Mode is active. Alpha is not
 -- protected state, and nothing here calls into or writes to Blizzard's Edit Mode tables.
 -- Entries: frame name, then the modules (any one enabled) that replace it; none = always.
 local EDIT_MODE_PREVIEWS = {
-	{ "PersonalResourceDisplayFrame" },
 	{ "CompactArenaFrame", "ArenaFrames" },
 	{ "CompactRaidFrameContainer", "RaidFrame5", "RaidFrame25", "RaidFrame40" },
 	{ "PartyFrame", "PartyFrames", "RaidFrame5" },

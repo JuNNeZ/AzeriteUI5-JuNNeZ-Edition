@@ -2050,3 +2050,13 @@ L["Turn off any part of AzeriteUI you do not want. A part that is off is left to
 L["Most parts come back as soon as you turn them on. Turning a part off is immediate when it only uses AzeriteUI's own frames; one that changes Blizzard's frames needs a reload to give them back as Blizzard made them, and its switch says so. Parts with a page of their own use the same switch as on that page."] = "大多數元件在開啟後會立即恢復。只使用 AzeriteUI 自有框架的元件會立即關閉；會改動暴雪框架的元件需要重新載入介面才能按暴雪原樣還給你，其開關會註明。擁有獨立頁面的元件與該頁面使用同一個開關。"
 L["Takes effect after a reload."] = "重新載入介面後生效。"
 L["Off while %s is enabled: it does this job."] = "啟用 %s 時關閉：由它負責此功能。"
+
+-- Personal Resource Display skins.
+L["Personal Resource Display skin"] = "個人資源顯示樣式"
+L["Preview in Edit Mode"] = "在編輯模式中預覽"
+L["Open Edit Mode and check Personal Resource Display to preview the skin at its saved position. Reload after changing skins."] = "開啟編輯模式並勾選個人資源顯示，即可在已儲存的位置預覽樣式。更改樣式後請重新載入介面。"
+L["Style the display below your character. Move it and set its visibility in Blizzard's Edit Mode. Applies after a reload."] = "自訂角色下方資源條的外觀。可在暴雪的編輯模式中設定位置與顯示條件。重新載入介面後生效。"
+L["Azerite Nameplate"] = "Azerite 名條"
+L["Miniature HUD"] = "迷你 HUD"
+L["Split Rail"] = "分欄資源條"
+L["Combat Focus"] = "戰鬥焦點"

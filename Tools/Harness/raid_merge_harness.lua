@@ -198,6 +198,46 @@ for _, raid in ipairs({ { r25, d25 }, { r40, d40 } }) do
 	check(ReadHeaderMaxColumns(module:GetHeaderAttributes()) == 8, module:GetName() .. " inherits the default for an absent raid setting")
 end
 
+-- A refresh writes the layout once, then forces a rebuild using those attributes.
+Load(root .. "/Components/UnitFrames/GroupSorting.lua", ns)
+_G.RegisterAttributeDriver = function() end
+_G.UnregisterAttributeDriver = function() end
+_G.GetTime = function() return 1 end
+ns.WoW10 = false
+for _, raid in ipairs({ { r25, d25 }, { r40, d40 } }) do
+	local module, defaults = raid[1], raid[2]
+	local header, attributes, writes = Auto(), { ["oUF-headerType"] = "group" }, {}
+	header.GetChildren = function() end
+	header.GetNumChildren = function() return 0 end
+	header.GetAttribute = function(_, key) return attributes[key] end
+	header.SetAttribute = function(_, key, value)
+		attributes[key] = value
+		writes[key] = (writes[key] or 0) + 1
+		if (key == "azeriteHeaderRefresh") then
+			check(attributes.point == defaults.profile.point and attributes.groupBy == "ASSIGNEDROLE"
+				and attributes.sortDir == "DESC" and attributes.groupFilter == "2,4"
+				and attributes["initial-width"] == 80 and attributes["initial-height"] == 40,
+				module:GetName() .. " rebuilds with the current layout, sorting and filter")
+		end
+	end
+	ns.oUF.SpawnHeader = function() return header end
+	ns.WoW12BlizzardQuarantine = { GetRaidGroupFilter = function() return "2,4" end }
+	module.db = { profile = Copy(defaults.profile) }
+	module.db.profile.sortDir = "DESC"
+	module.frame = false
+	module.IsNativeGroupFrame = function() return false end
+	module.GetUnitFrameOrHeader = function() return header end
+	module:CreateUnitFrames()
+	module:UpdateHeader()
+	local singleWrites = true
+	for _, key in ipairs({ "groupBy", "groupingOrder", "sortMethod", "sortDir", "groupFilter", "point",
+		"xOffset", "yOffset", "unitsPerColumn", "maxColumns", "columnSpacing", "columnAnchorPoint" }) do
+		singleWrites = singleWrites and writes[key] == 1
+	end
+	check(singleWrites, module:GetName() .. " writes each layout attribute once per refresh")
+	check(writes.azeriteHeaderRefresh == 1, module:GetName() .. " still forces a header refresh")
+end
+
 --------------------------------------------------------------------------
 -- Against the old files, when given.
 --------------------------------------------------------------------------
