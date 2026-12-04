@@ -217,6 +217,20 @@ local GenerateOptions = function()
 					return getmodule().db.profile.showBlizzardRaidBar
 				end
 			},
+			hideRaidFramesInBattlegrounds = {
+				name = L["Hide raid frames in battlegrounds"],
+				order = 21,
+				type = "toggle", width = "full",
+				hidden = isdisabled,
+				get = getter,
+				set = function(info, value)
+					getmodule().db.profile[info[#info]] = value
+					for _, name in ipairs({ "RaidFrame5", "RaidFrame25", "RaidFrame40" }) do
+						local module = getmodule(name)
+						if (module) then module:UpdateHeader() end
+					end
+				end
+			},
 			colorCastSpellTextByState = {
 				name = L["Color cast spell text by state"],
 				desc = L["Tint supported cast spell names by interrupt/protected state. Disable to keep spell names on their normal text color."],
@@ -2087,7 +2101,7 @@ end
 -- page of fifteen sections and over two hundred settings. Party and raid frames,
 -- what is drawn on them and Blizzard's raid bar go to Group Frames. The sub-groups
 -- move as they are, so each keeps its module binding and preview policy.
-local GROUP_KEYS = { "showBlizzardRaidBar", "party", "raid5", "raid25", "raid40", "groupIndicators" }
+local GROUP_KEYS = { "showBlizzardRaidBar", "hideRaidFramesInBattlegrounds", "party", "raid5", "raid25", "raid40", "groupIndicators" }
 
 local built
 local Build = function()

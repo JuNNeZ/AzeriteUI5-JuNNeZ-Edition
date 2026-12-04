@@ -722,11 +722,11 @@ local GenerateOptions = function()
 				values = {
 					blizzard = L["Blizzard"],
 					nameplate = L["Azerite Nameplate"],
-					miniature = L["Miniature HUD"],
+					crystal = L["Crystal Rail"],
 					split = L["Split Rail"],
 					focus = L["Combat Focus"]
 				},
-				sorting = { "blizzard", "nameplate", "miniature", "split", "focus" },
+				sorting = { "blizzard", "nameplate", "crystal", "split", "focus" },
 				get = function() return ns.db.char.personalResourceSkin or "blizzard" end,
 				set = function(_, value) ns.db.char.personalResourceSkin = value end
 			},

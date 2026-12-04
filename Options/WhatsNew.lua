@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.58.0-JuNNeZ",
+		items = {
+			{ text = "Try Crystal Rail for the Personal Resource Display, then reload to apply it.", page = "Themes" },
+			{ text = "Azerite Nameplate, Split Rail and Combat Focus have new fitted artwork.", page = "Themes" },
+			{ text = "Hide AzeriteUI raid frames in battlegrounds from Group Frames.", page = "Group Frames" },
+		},
+	},
+	{
 		version = "5.57.0-JuNNeZ",
 		items = {
 			{ text = "Choose one of four Personal Resource Display skins, then reload to apply it.", page = "Themes" },

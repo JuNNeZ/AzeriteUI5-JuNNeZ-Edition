@@ -453,6 +453,10 @@ local policies = {
 			frame = function() return PreferContent(_G.CompactRaidFrameManager) end,
 			explain = L["Blizzard's raid bar only appears in a party or raid."]
 		},
+		hideRaidFramesInBattlegrounds = {
+			kind = "family",
+			members = Members("RaidFrame5", "RaidFrame25", "RaidFrame40")
+		},
 		colorCastSpellTextByState = {
 			kind = "family",
 			members = CAST_TEXT_FRAMES,

@@ -745,6 +745,9 @@ ns.OnInitialize = function(self)
 	if (self.db.global.version < ns.SETTINGS_VERSION) then
 		self:ResetSettings(true)
 	end
+	if (self.db.char.personalResourceSkin == "miniature") then
+		self.db.char.personalResourceSkin = "nameplate"
+	end
 
 	self.db.RegisterCallback(self, "OnNewProfile", "RefreshConfig")
 	self.db.RegisterCallback(self, "OnProfileChanged", "RefreshConfig")

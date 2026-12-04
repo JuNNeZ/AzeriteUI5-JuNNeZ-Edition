@@ -44,6 +44,7 @@ local defaults = { profile = ns:Merge({
 	enabled = true,
 	disableAuraSorting = false,
 	showBlizzardRaidBar = false,
+	hideRaidFramesInBattlegrounds = false,
 	showIncomingHeals = true,
 	showOverhealIndicator = false,
 	showDamageAbsorbs = true,
@@ -291,6 +292,13 @@ local unitFrameDefaults = {
 
 ns.UnitFrames = {}
 ns.UnitFrame = {}
+
+ns.UnitFrame.ShouldHideRaidFramesInBattlegrounds = function()
+	local profile = UnitFrameMod.db and UnitFrameMod.db.profile
+	if (not (profile and profile.hideRaidFramesInBattlegrounds)) then return false end
+	local _, instanceType = IsInInstance()
+	return instanceType == "pvp"
+end
 ns.UnitFrame.defaults = unitFrameDefaults
 
 ns.UnitFrame.ShouldColorCastSpellTextByState = function()

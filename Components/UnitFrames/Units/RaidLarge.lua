@@ -1182,7 +1182,7 @@ local CreateRaidModule = function(spec)
 		local profile = RaidMod.db and RaidMod.db.profile or defaults.profile
 		local db = profile or defaults.profile
 		local headerProfile = GetSanitizedHeaderProfile(profile)
-		if (db.enabled) then
+		if (db.enabled and not ns.UnitFrame.ShouldHideRaidFramesInBattlegrounds()) then
 			-- Unit existence rather than [group:...]. ElvUI and GW2_UI both drive their
 			-- group headers this way, and it drops the dependency on how the group
 			-- conditional treats instance-only groups such as a solo queued Skirmish Arena,

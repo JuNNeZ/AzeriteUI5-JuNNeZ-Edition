@@ -47,11 +47,14 @@ Auto = function() return setmetatable({}, AutoMT) end
 
 _G.InCombatLockdown = function() return false end
 _G.UnitInRaid = nil
+_G.UnitExists = function() return false end
+_G.UnitName = function(unit) return unit end
 _G.GetRaidRosterInfo = nil
 _G.RAID = "Raid"
 _G.CreateFrame = function() return Auto() end
 _G.UIParent = Auto()
 _G.hooksecurefunc = function() end
+_G.LibStub = function() return Auto() end
 
 local function NewNamespace()
 	local modules = {}
@@ -66,7 +69,10 @@ local function NewNamespace()
 			GetMedia = function() return "" end,
 			GetFont = function() return {} end
 		}, AutoMT),
-		GetConfig = function(name) if (name == "RaidFrames") then return { UnitSize = { 80, 40 } } end return Auto() end
+		GetConfig = function(name)
+			if (name == "RaidFrames" or name == "Raid5Frames") then return { UnitSize = { 80, 40 } } end
+			return Auto()
+		end
 	}, AutoMT)
 	ns.Merge = function(self, target, source)
 		for k, v in pairs(source) do if (target[k] == nil) then target[k] = Copy(v) end end
@@ -144,6 +150,9 @@ end
 -- The shared file on its own.
 --------------------------------------------------------------------------
 local ns, modules = NewNamespace()
+Load(root .. "/Components/UnitFrames/UnitFrame.lua", ns)
+local unitFrames = modules.UnitFrames
+unitFrames.db = { profile = {} }
 Load(root .. "/Components/UnitFrames/Units/RaidLarge.lua", ns)
 local r25, r40 = modules.RaidFrame25, modules.RaidFrame40
 check(r25 and r40, "RaidLarge.lua builds RaidFrame25 and RaidFrame40")
@@ -236,6 +245,44 @@ for _, raid in ipairs({ { r25, d25 }, { r40, d40 } }) do
 	end
 	check(singleWrites, module:GetName() .. " writes each layout attribute once per refresh")
 	check(writes.azeriteHeaderRefresh == 1, module:GetName() .. " still forces a header refresh")
+end
+
+-- Instance transitions rebuild the visibility driver with the current profile.
+Load(root .. "/Components/UnitFrames/Units/Raid5.lua", ns)
+local r5 = modules.RaidFrame5
+ns.db = { global = {} }
+ns.UnitFrame.Spawn = function() return Auto() end
+r5.IsNativeGroupFrame = function() return false end
+r5.GetUnitFrameOrHeader = function(self) return self.frame and self.frame.content end
+r5.frame = false
+r5.db = { profile = Copy(r5:GenerateDefaults().profile) }
+r5:CreateUnitFrames()
+
+local content, inCombat
+_G.IsInInstance = function() return content ~= "none", content end
+_G.InCombatLockdown = function() return inCombat end
+for _, module in ipairs({ r5, r25, r40 }) do
+	local header = module:GetUnitFrameOrHeader()
+	module.UpdateUnits = function() end
+	module.ConfigureChildren = function() end
+	header.ForceSecureUpdate = function() end
+	content = "pvp"
+	unitFrames.db.profile.hideRaidFramesInBattlegrounds = nil
+	module:OnEvent("PLAYER_ENTERING_WORLD")
+	local ordinaryDriver = header.visibility
+	check(ordinaryDriver:match("^%[@raid26,exists%]"), module:GetName() .. " defaults to ordinary visibility in battlegrounds")
+	unitFrames.db.profile.hideRaidFramesInBattlegrounds = true
+	inCombat = true
+	module:OnEvent("PLAYER_ENTERING_WORLD")
+	check(header.visibility == ordinaryDriver and module.needHeaderUpdate, module:GetName() .. " defers a protected driver change")
+	inCombat = false
+	module:OnEvent("PLAYER_REGEN_ENABLED")
+	check(header.visibility == "hide", module:GetName() .. " hides on the combat retry in a battleground")
+	for _, instance in ipairs({ "party", "raid", "arena", "none" }) do
+		content = instance
+		module:OnEvent("PLAYER_ENTERING_WORLD")
+		check(header.visibility == ordinaryDriver, module:GetName() .. " restores ordinary visibility in " .. instance)
+	end
 end
 
 --------------------------------------------------------------------------

@@ -54,7 +54,7 @@ local sv = {
 	profiles = { Legacy = { frameScale = 1.2 } },
 	profileKeys = { [old] = "Legacy", [blank] = Azerite, [alt] = "Alt" },
 	char = {
-		[old] = { litePlus = true, offset = -9, prefs = { value = 2, enabled = true } },
+		[old] = { litePlus = true, offset = -9, personalResourceSkin = "miniature", prefs = { value = 2, enabled = true } },
 		[blank] = { offset = -4, pendingTheme = "Druid", prefs = { enabled = false } },
 		[alt] = { offset = 7 }
 	},
@@ -66,6 +66,7 @@ local sv = {
 local ns, db = boot(sv, true)
 check(db.keys.char == key and db:GetCurrentProfile() == "Legacy", "hidden realm restores legacy profile")
 check(db.char.litePlus and db.char.offset == -4 and db.char.pendingTheme == "Druid", "backfill while retaining current choices")
+check(db.char.personalResourceSkin == "nameplate", "Forever switches a saved Miniature HUD to Azerite Nameplate")
 check(db.char.prefs.value == 2 and db.char.prefs.enabled == false, "nested missing values and explicit false")
 check(db.profile.frameScale == 1.2 and sv.profileKeys[alt] == "Alt", "existing profiles and other characters")
 local quest = db:RegisterNamespace("QuestItemButton", { char = {} })
@@ -81,6 +82,7 @@ realm = "Restored Realm"
 ns, db = boot(sv, true)
 quest = db:RegisterNamespace("QuestItemButton", { char = {} })
 check(db.keys.char == key and db.char.prefs.value == 5 and quest.char.owner == "changed", "realm rename and reload use the same data")
+check(db.char.personalResourceSkin == "nameplate", "the migrated skin survives reload")
 check(db:GetCurrentProfile() == "New Profile", "profile stays selected after a realm rename")
 ns:ResetProfile()
 realm = ""
@@ -125,10 +127,14 @@ realm, surname = "Retail Realm", nil
 local retailKey = "Druinnez - Retail Realm"
 local retail = {
 	global = { version = 25 }, profileKeys = { [retailKey] = Azerite },
-	char = { [retailKey] = { offset = 12 } }
+	char = { [retailKey] = { offset = 12, personalResourceSkin = "miniature" } }
 }
 _, db = boot(retail, false)
 check(db.keys.char == retailKey and db.char.offset == 12 and retail.foreverCharacterAliases == nil, "Retail uses its existing key")
+check(db.char.personalResourceSkin == "nameplate", "Retail switches a saved Miniature HUD to Azerite Nameplate")
+db.char.personalResourceSkin = "crystal"
+_, db = boot(retail, false)
+check(db.char.personalResourceSkin == "crystal", "a supported skin stays selected on reload")
 regionalNames, realm = false, "Old Forever Realm"
 _, db = boot(nil, true)
 check(db.keys.char == "Druinnez - Old Forever Realm", "older Forever without regional names keeps legacy keys")

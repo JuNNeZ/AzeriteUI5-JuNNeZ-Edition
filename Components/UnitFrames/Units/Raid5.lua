@@ -1017,7 +1017,7 @@ GroupHeader.UpdateVisibilityDriver = function(self)
 	local headerProfile = GetSanitizedHeaderProfile(profile)
 	if (db.enabled and IsRuntimeTestMode()) then
 		table_insert(driver, "show")
-	elseif (db.enabled) then
+	elseif (db.enabled and not ns.UnitFrame.ShouldHideRaidFramesInBattlegrounds()) then
 		-- Unit existence rather than [group:...]. ElvUI and GW2_UI both drive their
 		-- group headers this way, and it drops the dependency on how the group
 		-- conditional treats instance-only groups such as a solo queued Skirmish Arena,

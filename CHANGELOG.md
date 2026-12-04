@@ -10,6 +10,23 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.58.0-JuNNeZ (2026-12-04) - Crystal Rail and Battleground Raid Visibility
+
+### Highlights
+
+- **New Crystal Rail skin.** Choose it in **Themes → Personal Resource Display skin** for a violet crystal, brass accents, and a slot between health and power for your class resource when available. Reload to apply the skin.
+- **Refined Personal Resource Display art.** Azerite Nameplate has tapered steel ends, Split Rail fills outward from its brass divider, and Combat Focus has a shorter frame with a centered health percentage. Saved Miniature HUD selections move to Azerite Nameplate on reload.
+- **Hide AzeriteUI raid frames in battlegrounds.** Enable **Group Frames → Hide raid frames in battlegrounds** to hide all three raid layouts in battlegrounds. Dungeons and raids continue to follow your group-size settings. The switch is off by default.
+
+### Development
+
+- Rebuilt the rails and end fittings around matching fill contours. The fills use material from AzeriteUI's nameplates, player bars, and Tracked Bars. Blizzard's health, power, absorbs, and cost predictions continue to drive the display.
+- Raid visibility rechecks the instance when you zone in. If combat lockdown delays a protected visibility change, it applies when combat ends.
+
+### Access and known limits
+
+- Offline checks covered full-fill alignment, end joints, skin migration, and raid visibility transitions. In-game rendering and combat behavior on Retail and Forever still need confirmation.
+
 ## 5.57.0-JuNNeZ (2026-12-03) - Personal Resource Display Skins
 
 ### Highlights
