@@ -54,6 +54,7 @@
 	<Script file="OptionsPages\ControlTypes.lua"/>
 	<Script file="OptionsPages\Debug.lua"/>
 	<Script file="OptionsPages\ExplorerMode.lua"/>
+	<Script file="OptionsPages\LayoutPresets.lua"/>
 	<Script file="OptionsPages\GameMenu.lua"/>
 	<Script file="OptionsPages\Info.lua"/>
 	<Script file="OptionsPages\MicroMenu.lua"/>

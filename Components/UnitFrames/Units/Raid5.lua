@@ -125,6 +125,7 @@ end
 
 local GetSanitizedHeaderProfile = function(profile)
 	local db = profile or defaults.profile
+	if (ns.LayoutPresets) then db = ns.LayoutPresets:GetHeaderProfile("RaidFrame5", db) end
 	local fallback = defaults.profile
 
 	return {
@@ -194,6 +195,7 @@ local ApplyTestUnitDrivers = function(self)
 	end
 
 	local profile = self.db and self.db.profile or defaults.profile
+	if (ns.LayoutPresets) then profile = ns.LayoutPresets:GetHeaderProfile("RaidFrame5", profile) end
 	local raidOrder, partyOrder = GetUnitTokens(profile)
 
 	for i = 1, 5 do
@@ -224,7 +226,9 @@ local ApplyTestUnitDrivers = function(self)
 end
 
 local RebuildUnitDriversIfDynamic = function(self)
-	if (HasDynamicUnitTokens(self.db and self.db.profile)) then
+	local profile = self.db and self.db.profile or defaults.profile
+	if (ns.LayoutPresets) then profile = ns.LayoutPresets:GetHeaderProfile("RaidFrame5", profile) end
+	if (HasDynamicUnitTokens(profile)) then
 		ApplyTestUnitDrivers(self)
 	end
 end
@@ -1013,7 +1017,7 @@ GroupHeader.UpdateVisibilityDriver = function(self)
 	local driver = {}
 
 	local profile = RaidFrame5Mod.db and RaidFrame5Mod.db.profile or defaults.profile
-	local db = profile or defaults.profile
+	local db = ns.LayoutPresets and ns.LayoutPresets:GetHeaderProfile("RaidFrame5", profile) or profile
 	local headerProfile = GetSanitizedHeaderProfile(profile)
 	if (db.enabled and IsRuntimeTestMode()) then
 		table_insert(driver, "show")

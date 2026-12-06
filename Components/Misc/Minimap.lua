@@ -1541,7 +1541,7 @@ MinimapMod.UpdateCustomElements = function(self)
 end
 
 MinimapMod.PostUpdatePositionAndScale = function(self)
-	local config = self.db.profile.savedPosition
+	local config = self:GetLayoutPosition()
 
 	self.widgetFrame:SetScale(ns.API.GetEffectiveScale() / config.scale)
 	self:UpdateCustomElements()
@@ -1569,13 +1569,22 @@ MinimapMod.UpdateAnchor = function(self)
 		if (self:PreUpdateAnchor()) then return end
 	end
 
-	local config = self.db.profile.savedPosition
+	local config = self:GetLayoutPosition()
 	if (config) then
 		local w,h = self.frame:GetSize()
-		self.anchor:SetSize(w + (16*2*ns.API.GetEffectiveScale())/config.scale, h + (16*2*ns.API.GetEffectiveScale())/config.scale)
-		self.anchor:SetScale(config.scale)
-		self.anchor:ClearAllPoints()
-		self.anchor:SetPoint(config[1], UIParent, config[1], config[2], config[3])
+		if (config.preset) then
+			self.anchor:SetSize(w, h)
+			self.anchor:ApplyPresetPosition(config)
+		else
+			self.anchor:SetSize(w + (16*2*ns.API.GetEffectiveScale())/config.scale, h + (16*2*ns.API.GetEffectiveScale())/config.scale)
+			if (self.anchor.IsUsingPresetPosition and self.anchor:IsUsingPresetPosition()) then
+				self.anchor:ApplyPresetPosition(config)
+			else
+				self.anchor:SetScale(config.scale)
+				self.anchor:ClearAllPoints()
+				self.anchor:SetPoint(config[1], UIParent, config[1], config[2], config[3])
+			end
+		end
 	end
 
 	if (self.PostUpdateAnchor) then
@@ -1593,13 +1602,14 @@ MinimapMod.UpdatePositionAndScale = function(self)
 
 	self.updateneeded = nil
 
-	local config = self.db.profile.savedPosition
+	local config = self:GetLayoutPosition()
 	if (config) then
 
 		local string_find = string.find
 
 		local x = string_find(config[1], "LEFT") and 16*ns.API.GetEffectiveScale() or string_find(config[1], "RIGHT") and -16*ns.API.GetEffectiveScale() or 0
 		local y = string_find(config[1], "TOP") and -16*ns.API.GetEffectiveScale() or string_find(config[1], "BOTTOM") and 16*ns.API.GetEffectiveScale() or 0
+		if (config.preset) then x, y = 0, 0 end
 
 		self.frame:SetScale(config.scale)
 		self.frame:ClearAllPoints()
@@ -1615,16 +1625,27 @@ end
 -- the player asked us to hide the minimap in.
 MinimapMod.ShouldAutoHide = function(self)
 	local db = self.db and self.db.profile
-	if (not db or not db.enabled or not db.autoHideEnabled) then return false end
+	if (not db or not db.enabled) then return false end
+	local preset = ns.LayoutPresets and ns.LayoutPresets:GetSettings("Minimap", db)
+	local hideInArena = not ns.IsForever and preset and preset.hideInArena
+	if (not db.autoHideEnabled and not hideInArena) then return false end
 
 	-- Step aside while the anchor is on screen, or the player would be
 	-- dragging an invisible minimap around in the frame mover.
 	if (self.anchor and self.anchor:IsShown()) then return false end
 
 	local _, instanceType = IsInInstance()
+	if (instanceType == "arena" and hideInArena) then return true end
 	local setting = instanceType and AutoHideSettings[instanceType]
 
-	return (setting and db[setting]) and true or false
+	return (db.autoHideEnabled and setting and db[setting]) and true or false
+end
+
+MinimapMod.RefreshLayoutPreset = function(self)
+	if (not self.frame) then return end
+	self:UpdateAnchor()
+	self:UpdatePositionAndScale()
+	self:UpdateAutoHide()
 end
 
 -- Kept apart from UpdateAutoHide so a combat lockdown can only postpone the
@@ -1663,10 +1684,8 @@ MinimapMod.UpdateAutoHideMouse = function(self)
 	end
 end
 
--- Alpha only for the exit button, never Show() or Hide(). A state driver owns
--- its visibility - "[@vehicle,exists,canexitvehicle][possessbar][mounted]
--- show;hide" - and it is a protected frame, so contesting that would be a
--- blocked call the moment the player is in combat.
+-- Alpha only for the exit button. VehicleExit.lua drives its visibility with a
+-- secure state driver, since Show() or Hide() can be blocked during combat.
 MinimapMod.UpdateVehicleExitAlpha = function(self)
 	local exitButton = GetVehicleExitButton()
 	if (not exitButton) then return end

@@ -129,24 +129,24 @@ ButtonBar.UpdateButtonConfig = function(self)
 	end
 end
 
-ButtonBar.UpdateButtonLayout = function(self)
+ButtonBar.UpdateButtonLayout = function(self, config)
 	if (InCombatLockdown()) then return end
+	config = config or self.config
 
 	local buttons = self.buttons
-	local numbuttons = self.numButtons or self.config.numbuttons or #buttons
+	local numbuttons = self.numButtons or config.numbuttons or #buttons
 
 	if (numbuttons == 0) then
 		self:SetSize(self.buttonWidth, self.buttonHeight)
 		return
 	end
 
-	local layout = self.config.layout
+	local layout = config.layout
 
 	if (layout == "zigzag") then
 
 		self:SetSize(2,2) -- Just set a temporary size to avoid positioning bugs
 
-		local config = self.config
 		local buttonWidth = self.buttonWidth
 		local buttonHeight = self.buttonHeight
 
@@ -239,8 +239,6 @@ ButtonBar.UpdateButtonLayout = function(self)
 		self:SetSize(math_abs(left - right), math_abs(top - bottom))
 
 	elseif (layout == "grid") then
-
-		local config = self.config
 
 		local buttonWidth = self.buttonWidth
 		local buttonHeight = self.buttonHeight

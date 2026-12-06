@@ -132,6 +132,7 @@ local validHeaderPoints = {
 
 local GetSanitizedHeaderProfile = function(profile)
 	local db = profile or defaults.profile
+	if (ns.LayoutPresets) then db = ns.LayoutPresets:GetHeaderProfile("PartyFrames", db) end
 	local fallback = defaults.profile
 
 	return {
@@ -277,7 +278,7 @@ local prefix = function(msg)
 end
 
 local GetPartyAuraProfile = function()
-	return PartyFrameMod and PartyFrameMod.db and PartyFrameMod.db.profile or defaults.profile
+	return PartyFrameMod.presetSettings or PartyFrameMod.db and PartyFrameMod.db.profile or defaults.profile
 end
 
 local GetPartyAuraSetting = function(profile, key, fallback)
@@ -1701,7 +1702,7 @@ GroupHeader.UpdateVisibilityDriver = function(self)
 	local driver = {}
 
 	local profile = PartyFrameMod.db and PartyFrameMod.db.profile or defaults.profile
-	local db = profile or defaults.profile
+	local db = ns.LayoutPresets and ns.LayoutPresets:GetHeaderProfile("PartyFrames", profile) or profile
 	if (db.enabled) then
 		if (TESTMODE) then
 			table_insert(driver, "show")
@@ -1886,6 +1887,7 @@ PartyFrameMod.ConfigureChildren = function(self)
 			columnUnitCount = 1
 		end
 
+		if (ns.LayoutPresets) then ns.LayoutPresets:UpdatePixelSnapping(unitButton, ns.LayoutPresets:ControlsMover("PartyFrames")) end
 		unitButton:SetSize(unitWidth, unitHeight)
 		unitButton:ClearAllPoints()
 		if (buttonNum == 1) then
@@ -1941,9 +1943,10 @@ end
 
 PartyFrameMod.UpdateUnits = function(self)
 	if (not self.frame) then return end
+	local profile = self.presetSettings or self.db.profile
 	for frame in next,Units do
 		ApplyHealthColorMode(frame, self.db.profile)
-		if (self.db.profile.showPriorityDebuff ~= false) then
+		if (profile.showPriorityDebuff ~= false) then
 			frame:EnableElement("PriorityDebuff")
 		else
 			frame:DisableElement("PriorityDebuff")
@@ -1951,7 +1954,7 @@ PartyFrameMod.UpdateUnits = function(self)
 		end
 		ApplyPartyAuraLayout(frame)
 		local native = frame.NativeAuras
-		if (self.db.profile.showAuras) then
+		if (profile.showAuras) then
 			if (native) then
 				-- Only one of the two may draw: the scanning element would duplicate the
 				-- native row out of combat and show nothing during it.
@@ -2177,6 +2180,9 @@ end
 PartyFrameMod.UpdateSettings = function(self)
 	if (self:IsNativeGroupFrame()) then return end
 	MigrateShowPlayer(self.db and self.db.profile)
+	local saved = self.db.profile
+	local settings = ns.LayoutPresets and ns.LayoutPresets:GetSettings("PartyFrames", saved) or saved
+	self.presetSettings = settings ~= saved and settings or nil
 
 	ns.UnitFrameModule.UpdateSettings(self)
 

@@ -343,9 +343,10 @@ local HIDDEN_FRAME_NAMES = {
 -- loaded for camelot, wrath and cata) with its own "Show Totem Action Bar" setting,
 -- and it only shows while the player has multi-cast totem spells. Leave it to
 -- Blizzard instead of fading it to nothing.
+-- Blizzard also owns Forever's possession cancel button (see VehicleExit.lua).
 if (ns.IsForever) then
 	for i = #HIDDEN_FRAME_NAMES, 1, -1 do
-		if (HIDDEN_FRAME_NAMES[i] == "MultiCastActionBarFrame") then
+		if (HIDDEN_FRAME_NAMES[i] == "MultiCastActionBarFrame" or HIDDEN_FRAME_NAMES[i] == "PossessActionBar") then
 			table.remove(HIDDEN_FRAME_NAMES, i)
 		end
 	end
@@ -610,8 +611,10 @@ BlizzardABDisabler.HideBlizzard = function(self)
 		quarantineFrame(_G["StanceButton" .. i])
 		quarantineFrame(_G["PetActionButton" .. i])
 	end
-	for i=1,2 do
-		quarantineFrame(_G["PossessButton" .. i])
+	if (not ns.IsForever) then
+		for i=1,2 do
+			quarantineFrame(_G["PossessButton" .. i])
+		end
 	end
 	-- Leaving these alone is what gives the player Blizzard's bottom micro menu back.
 	-- The AzeriteUI cog wheel keeps working either way: its buttons are proxies that

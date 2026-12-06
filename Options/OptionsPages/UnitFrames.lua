@@ -116,27 +116,28 @@ local GenerateSubOptions = function(moduleName)
 		}, nil, noop, getnil, noop, getnil, alwaysDisabled
 	end
 
-	local setter = function(info,val,noRefresh)
-		if (not module or not module.db or not module.db.profile) then return end
-		module.db.profile[info[#info]] = val
-		if (not noRefresh) then
-			module:UpdateSettings()
-		end
-	end
-	local getter = function(info)
-		if (not module or not module.db or not module.db.profile) then return end
-		return module.db.profile[info[#info]]
+	local getprofile = function()
+		local profile = module.db.profile
+		return ns.LayoutPresets and ns.LayoutPresets:GetSettings(moduleName, profile) or profile
 	end
 	local setoption = function(info,option,val,noRefresh)
 		if (not module or not module.db or not module.db.profile) then return end
-		module.db.profile[option] = val
+		if (not ns.LayoutPresets or not ns.LayoutPresets:SaveSetting(moduleName, option, val)) then
+			module.db.profile[option] = val
+		end
 		if (not noRefresh) then
 			module:UpdateSettings()
 		end
 	end
+	local setter = function(info,val,noRefresh)
+		setoption(info, info[#info], val, noRefresh)
+	end
 	local getoption = function(info,option)
 		if (not module or not module.db or not module.db.profile) then return end
-		return module.db.profile[option]
+		return getprofile()[option]
+	end
+	local getter = function(info)
+		return getoption(info, info[#info])
 	end
 	local isdisabled = function(info)
 		if (not module or not module.db or not module.db.profile) then return true end

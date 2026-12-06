@@ -641,6 +641,24 @@ ActionBarMod.CreateBars = function(self)
 
 end
 
+local GetBarPosition = function(bar)
+	local config = bar.config.savedPosition
+	return bar.anchor and ns.LayoutPresets and ns.LayoutPresets:GetPosition(bar.anchor:GetKey(), config, bar) or config
+end
+
+local UpdateBarAnchor = function(bar)
+	local anchor, pos = bar.anchor, GetBarPosition(bar)
+	if (not pos) then return end
+	anchor:SetSize(bar:GetSize())
+	if (pos.preset or (anchor.IsUsingPresetPosition and anchor:IsUsingPresetPosition())) then
+		anchor:ApplyPresetPosition(pos)
+	else
+		anchor:SetScale(pos.scale)
+		anchor:ClearAllPoints()
+		anchor:SetPoint(pos[1], UIParent, pos[1], pos[2], pos[3])
+	end
+end
+
 ActionBarMod.CreateAnchors = function(self)
 	if (not next(self.bars)) then return end
 	if (next(self.anchors)) then return end
@@ -669,11 +687,7 @@ ActionBarMod.CreateAnchors = function(self)
 		-- Update anchor according to current bar layout
 		-- This will be called before anchors are shown
 		anchor.PreUpdate = function(self)
-			local pos = self.bar.config.savedPosition
-			anchor:SetSize(self.bar:GetSize())
-			anchor:SetScale(pos.scale)
-			anchor:ClearAllPoints()
-			anchor:SetPoint(pos[1], UIParent, pos[1], pos[2], pos[3])
+			UpdateBarAnchor(self.bar)
 		end
 
 		-- Color the anchor according to anchor type
@@ -721,13 +735,7 @@ end
 ActionBarMod.UpdateAnchors = function(self)
 	for i,bar in next,self.bars do
 		if (bar.anchor) then
-			local config = self.db.profile.bars[i].savedPosition
-			if (config) then
-				bar.anchor:SetSize(bar:GetSize())
-				bar.anchor:SetScale(config.scale)
-				bar.anchor:ClearAllPoints()
-				bar.anchor:SetPoint(config[1], UIParent, config[1], config[2], config[3])
-			end
+			UpdateBarAnchor(bar)
 		end
 	end
 end
@@ -862,13 +870,20 @@ ActionBarMod.UpdatePositionAndScales = function(self)
 	self.updateneeded = nil
 
 	for i,bar in next,self.bars do
-		local config = bar.config.savedPosition
+		local config = GetBarPosition(bar)
 		if (config) then
+			if (ns.LayoutPresets) then ns.LayoutPresets:UpdatePixelSnapping(bar, config.preset) end
 			bar:SetScale(config.scale)
 			bar:ClearAllPoints()
 			bar:SetPoint(config[1], UIParent, config[1], config[2]/config.scale, config[3]/config.scale)
 		end
 	end
+end
+
+ActionBarMod.RefreshLayoutPreset = function(self)
+	self:UpdateBars()
+	self:UpdatePositionAndScales()
+	self:UpdateAnchors()
 end
 
 ActionBarMod.UpdateEnabled = function(self, event)
@@ -1001,6 +1016,11 @@ ActionBarMod.OnAnchorEvent = function(self, event, ...)
 	elseif (event == "MFM_PositionUpdated") then
 		local anchor, point, x, y = ...
 		if (not anchor.bar) then return end
+		local layout = ns.LayoutPresets
+		if (layout and layout:SavePosition(anchor:GetKey(), anchor.bar.config.savedPosition, anchor.bar, point, x, y)) then
+			self:UpdatePositionAndScales()
+			return
+		end
 
 		anchor.bar.config.savedPosition[1] = point
 		anchor.bar.config.savedPosition[2] = x
@@ -1011,6 +1031,11 @@ ActionBarMod.OnAnchorEvent = function(self, event, ...)
 	elseif (event == "MFM_ScaleUpdated") then
 		local anchor, scale = ...
 		if (not anchor.bar) then return end
+		local layout = ns.LayoutPresets
+		if (layout and layout:SavePosition(anchor:GetKey(), anchor.bar.config.savedPosition, anchor.bar, nil, nil, nil, scale)) then
+			self:UpdatePositionAndScales()
+			return
+		end
 
 		anchor.bar.config.savedPosition.scale = scale
 
@@ -1025,6 +1050,9 @@ ActionBarMod.OnAnchorEvent = function(self, event, ...)
 		end
 
 	elseif (event == "MFM_UIScaleChanged") then
+		if (ns.LayoutPresets and self.bars[1]) then
+			ns.LayoutPresets:RescaleStandard("ActionBars.bar1", self.bars[1].config.savedPosition, ...)
+		end
 		self:UpdateDefaults()
 	end
 end

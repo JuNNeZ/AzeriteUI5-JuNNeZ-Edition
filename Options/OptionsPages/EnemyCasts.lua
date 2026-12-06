@@ -38,16 +38,24 @@ local getmodule = function()
 end
 
 local setter = function(info, val)
-	getmodule().db.profile[info[#info]] = val
-	getmodule():UpdateSettings()
+	local module, key = getmodule(), info[#info]
+	if (not ns.LayoutPresets or not ns.LayoutPresets:SaveSetting("EnemyCasts", key, val)) then
+		module.db.profile[key] = val
+	end
+	module:UpdateSettings()
+end
+
+local getprofile = function()
+	local saved = getmodule().db.profile
+	return ns.LayoutPresets and ns.LayoutPresets:GetSettings("EnemyCasts", saved) or saved
 end
 
 local getter = function(info)
-	return getmodule().db.profile[info[#info]]
+	return getprofile()[info[#info]]
 end
 
 local isoff = function()
-	return not getmodule().db.profile.enabled
+	return not getprofile().enabled
 end
 
 local GenerateOptions = function()
@@ -108,7 +116,7 @@ local GenerateOptions = function()
 				desc = L["How many casts the list shows at once. The oldest casts come first."],
 				order = 40,
 				type = "range", width = "full", min = 1, max = 15, step = 1,
-				disabled = function() return isoff() or getmodule().db.profile.mode == "target" end,
+				disabled = function() return isoff() or getprofile().mode == "target" end,
 				set = setter,
 				get = getter
 			},

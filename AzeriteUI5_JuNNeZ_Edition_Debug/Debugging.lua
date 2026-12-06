@@ -5113,9 +5113,8 @@ end
 	turns into thousands of `ActionButton.lua:847` errors per session, plus
 	ADDON_ACTION_BLOCKED on `SetAttribute` from Blizzard's own update path.
 
-	`issecurevariable` names the addon responsible for each field, so this turns
-	"which addon tainted it" from a guess into an answer. Run it after the errors
-	have started, since a button can be clean until something touches it.
+	`issecurevariable` reports the owner of the taint on each field at snapshot
+	time. Compare a clean baseline with the first change and the client taint log.
 ]]
 --[[
 	Forever's stance bar update reaches EditModeManagerFrame:UpdateBottomActionBarPositions,
@@ -5203,6 +5202,62 @@ local function ReportEditModeTaint()
 	end
 end
 
+local NATIVE_ACTION_TAINT_FIELDS = {
+	MultiBarRight = { "UpdateShownButtons", "actionButtons", "shownButtonContainers", "numButtonsShowable",
+		"showAllButtons", "isShownExternal", "numButtons", "noSpacers" },
+	MultiBarRightButton1 = { "action", "bar", "index", "container", "GetAttribute", "GetShowGrid",
+		"HasAction", "SetShown", "UpdateAction", "CalculateAction", "OnActionBarSlotChanged" },
+	ActionButton10 = { "action", "spellID", "cooldown", "chargeCooldown", "lossOfControlCooldown", "enableLOCCooldown" },
+	ActionButton10Cooldown = { "SetCooldown" },
+	SettingsPanel = { "OpenToCategory", "SelectCategory" }
+}
+local NATIVE_FLYOUT_TAINT_FIELDS = { "action", "spellID", "flyoutID", "isFlyoutAction", "GetSingleSpellID",
+	"GetActiveSpellID", "EnumFlyoutSlotInfo", "UpdateFlyoutActionIcon", "OnEvent" }
+local NATIVE_SETTINGS_TAINT_FIELDS = { "locked", "SetValue" }
+
+local function ReportNativeActionPathTaint()
+	print("|cff33ff99", "Native action bar, class flyout and Settings paths:")
+	local controller = ns.NativeController
+	if (ns.IsForever and controller) then
+		local styleAPI = C_InputInterfaceStyle
+		local style = styleAPI and styleAPI.GetCurrentStyle and styleAPI.GetCurrentStyle()
+		print("|cfff0f0f0  interface style:", tostring(style), "| native controller at load:",
+			tostring(controller.IsActive()), "| direct party targeting at load:", tostring(controller.UsesPartyTargeting()))
+	end
+
+	local checked, found = 0, 0
+	local check = function(label, object, fields)
+		if (type(object) ~= "table") then return end
+		for _, field in ipairs(fields) do
+			local ok, secure, culprit = pcall(issecurevariable, object, field)
+			if (ok) then
+				checked = checked + 1
+				if (secure == false) then
+					found = found + 1
+					print("|cffffcc00  " .. label .. "." .. field .. " <- " .. tostring(culprit or "<unknown>"))
+				end
+			end
+		end
+	end
+
+	for name, fields in pairs(NATIVE_ACTION_TAINT_FIELDS) do
+		check(name, _G[name], fields)
+	end
+	local button = _G.MultiBarRightButton1
+	if (type(button) == "table") then
+		check("MultiBarRightButton1.container", rawget(button, "container"), { "SetShown" })
+	end
+	check("Gamepad left class button", _G.GamepadMainActionBarFramePageUnitLeftClassAction, NATIVE_FLYOUT_TAINT_FIELDS)
+	check("Gamepad right class button", _G.GamepadMainActionBarFramePageUnitRightClassAction, NATIVE_FLYOUT_TAINT_FIELDS)
+	if (_G.SettingsPanel and Settings and type(Settings.GetSetting) == "function") then
+		for index = 2, 8 do
+			local key = "PROXY_SHOW_ACTIONBAR_" .. index
+			check(key, Settings.GetSetting(key), NATIVE_SETTINGS_TAINT_FIELDS)
+		end
+	end
+	print("|cfff0f0f0  Focused snapshot:", found, "tainted field(s) across", checked, "checks.")
+end
+
 Debugging.PrintActionButtonTaintReport = function(self)
 	print("|cff33ff99", "AzeriteUI action button taint report:")
 
@@ -5212,6 +5267,7 @@ Debugging.PrintActionButtonTaintReport = function(self)
 	end
 
 	ReportEditModeTaint()
+	ReportNativeActionPathTaint()
 
 	-- The fields Blizzard's own update path reads on these buttons. A tainted
 	-- value in any of them drags Blizzard's execution insecure when it is used.
@@ -5275,8 +5331,7 @@ Debugging.PrintActionButtonTaintReport = function(self)
 		print("|cfff0f0f0     first:  " .. entry.first)
 	end
 
-	print("|cfff0f0f0  Blizzard rejects secret values under tainted execution, so any")
-	print("|cfff0f0f0  addon listed here can cause the ActionButton.lua:847 spam.")
+	print("|cfff0f0f0  Compare against an earlier snapshot and the taint log to trace the first write.")
 end
 
 Debugging.PrintGroupFrameReport = function(self)

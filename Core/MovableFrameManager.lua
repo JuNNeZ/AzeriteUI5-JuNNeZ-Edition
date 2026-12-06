@@ -463,6 +463,8 @@ end
 -- 'true' if the frame is in its default position and scale.
 Anchor.IsInDefaultPosition = function(self, diff)
 	local anchorData = AnchorData[self]
+	local layouts = ns.LayoutPresets
+	if (layouts and layouts:ControlsMover(anchorData.key)) then return not layouts:HasMoverAdjustment(anchorData.key) end
 	if (not anchorData.defaultPosition) then return end
 	local point2, x2, y2 = self:GetParsedDefaultPosition() -- unpack(anchorData.defaultPosition)
 	local point, x, y = getPosition(self, point2) -- compare with same anchor point
@@ -508,12 +510,15 @@ Anchor.ResetLastChange = function(self)
 	self:UpdatePosition(point, x, y)
 	self:UpdateText()
 
-	ns:Fire("MFM_PositionUpdated", self, point, x, y, anchorData.scale)
+	if (not anchorData.applyingPreset) then
+		ns:Fire("MFM_PositionUpdated", self, point, x, y, anchorData.scale)
+	end
 end
 
 -- Reset to default position.
 Anchor.ResetToDefault = function(self)
 	local anchorData = AnchorData[self]
+	if (ns.LayoutPresets and ns.LayoutPresets:ResetMover(anchorData.key)) then return end
 	if (not anchorData.defaultPosition) then return end
 
 	local point, x, y = self:GetParsedDefaultPosition() -- unpack(anchorData.defaultPosition)
@@ -622,7 +627,23 @@ Anchor.UpdateScale = function(self, scale)
 		self.Overlay:SetPoint(self:GetPoint())
 	end
 
-	ns:Fire("MFM_ScaleUpdated", self, anchorData.scale)
+	if (not anchorData.applyingPreset) then
+		ns:Fire("MFM_ScaleUpdated", self, anchorData.scale)
+	end
+end
+
+-- Applying a preset moves the preview without treating the move as a user edit.
+Anchor.ApplyPresetPosition = function(self, config)
+	local data = AnchorData[self]
+	data.applyingPreset = true
+	self:UpdateScale(config.scale)
+	self:UpdatePosition(config[1], config[2], config[3])
+	data.applyingPreset = nil
+	data.usingPresetPosition = config.preset
+end
+
+Anchor.IsUsingPresetPosition = function(self)
+	return AnchorData[self].usingPresetPosition
 end
 
 -- Anchor Getters
@@ -817,6 +838,10 @@ end
 --------------------------------------
 -- The links of the HUD in use: Legacy keeps its own positions, so it keeps its own links.
 local GetLinks = function(create)
+	if (ns.LayoutPresets) then
+		local links, preset = ns.LayoutPresets:GetLinks(create)
+		if (preset) then return links end
+	end
 	local profile = ns.db and ns.db.profile
 	if (not profile) then return end
 	local all = profile.moverLinks
@@ -1287,6 +1312,8 @@ MovableFramesManager.SetAnchorLink = function(self, anchor, target, point, relat
 		return true
 	end
 
+	local layouts = ns.LayoutPresets
+	if (layouts and layouts:IsCustom() and not layouts:ControlsMover(key)) then return false, "nokey" end
 	local targetKey = AnchorData[target] and AnchorData[target].key
 	if (not targetKey or not target:IsEnabled()) then return false, "target" end
 	point = point or "CENTER"
@@ -1306,6 +1333,8 @@ MovableFramesManager.GetLinkTargets = function(self, anchor)
 	local out = {}
 	local key = anchor and AnchorData[anchor] and AnchorData[anchor].key
 	if (not key) then return out end
+	local layouts = ns.LayoutPresets
+	if (layouts and layouts:IsCustom() and not layouts:ControlsMover(key)) then return out end
 	local links = GetLinks()
 	for targetKey, target in next, KeyedAnchors do
 		if (target ~= anchor and target:IsEnabled() and not ns.API.WouldLinkCycle(links, key, targetKey)) then
@@ -1512,8 +1541,14 @@ MovableFramesManager.GenerateMFMFrame = function(self)
 			type = "execute",
 			order = profileArgs.reset.order,
 			disabled = function() return InCombatLockdown() end,
-			confirm = function() return L["Reset the layout of this profile to default? The interface reloads."] end,
-			func = function() ns:ResetLayout() end
+			confirm = function()
+				if (ns.LayoutPresets and ns.LayoutPresets:IsCustom()) then return L["Restore the built-in positions for this preset?"] end
+				return L["Reset the layout of this profile to default? The interface reloads."]
+			end,
+			func = function()
+				if (ns.LayoutPresets and ns.LayoutPresets:IsCustom()) then return ns.LayoutPresets:ResetActivePositions() end
+				ns:ResetLayout()
+			end
 		}
 	end
 
@@ -1629,7 +1664,7 @@ MovableFramesManager.GenerateMFMFrame = function(self)
 		order = orderoffset + 44,
 		name = L["Copy layout from"],
 		desc = L["Copies frame positions, anchors and AzeriteUI Scale from another profile into this one. Every other setting stays as it is. The interface reloads."],
-		disabled = function() return InCombatLockdown() end,
+		disabled = function() return InCombatLockdown() or ns.LayoutPresets and ns.LayoutPresets:IsCustom() end,
 		values = function()
 			local values = {}
 			local current = ns:GetProfile()
@@ -2083,7 +2118,7 @@ MovableFramesManager.RescaleAnchors = function(self, factor)
 	for anchor,anchorData in next,AnchorData do
 
 		local point, x, y = anchor:GetPosition()
-		if (point) then
+		if (point and not (ns.LayoutPresets and ns.LayoutPresets:ControlsMover(anchor:GetKey()))) then
 			local nscale = anchor:GetScale() * factor
 			local npoint, nx, ny = point, x * factor, y * factor
 
@@ -2107,7 +2142,7 @@ MovableFramesManager.RescaleAnchors = function(self, factor)
 	-- While settling, the links take their offsets from the rescaled positions afterwards.
 	-- Scaling them here as well would count movers that do not exist yet.
 	if (SETTLING) then
-		ns:Fire("MFM_UIScaleChanged")
+		ns:Fire("MFM_UIScaleChanged", factor)
 		return
 	end
 
@@ -2122,7 +2157,7 @@ MovableFramesManager.RescaleAnchors = function(self, factor)
 	end
 	self:ApplyAllLinks()
 
-	ns:Fire("MFM_UIScaleChanged")
+	ns:Fire("MFM_UIScaleChanged", factor)
 end
 
 --- Sets the master scale (a fraction, 1 = normal) and zooms every mover by the change.

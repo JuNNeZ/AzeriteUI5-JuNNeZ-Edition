@@ -44,6 +44,7 @@
 	<Script file="ModulePrototype.lua"/>
 	<Script file="MovableFrameManager.lua"/>
 	<Script file="MovableFrameModulePrototype.lua"/>
+	<Script file="LayoutPresets.lua"/>
 	<Script file="FixBlizzardBugs.lua"/>
 	<Script file="ExplorerMode.lua"/>
 	<Script file="Development.lua"/>

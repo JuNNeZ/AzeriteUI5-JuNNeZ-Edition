@@ -502,8 +502,10 @@ PetBar.UpdateVisibilityDriver = function(self)
 
 		visdriver = "[petbattle]hide;"
 
-		-- Experimental change to avoid duplicate bars on some world quests.
-		visdriver = visdriver.."[@pet,exists,nopossessbar,nooverridebar,noshapeshift,novehicleui]show;"
+		-- Forever can expose a mind-controlled unit's actions through the pet slots.
+		-- Keep Retail's possession guard for world quests that show duplicate bars.
+		local possessionGuard = ns.IsForever and "" or "nopossessbar,"
+		visdriver = visdriver.."[@pet,exists,"..possessionGuard.."nooverridebar,noshapeshift,novehicleui]show;"
 
 		visdriver = visdriver.."hide"
 	end
@@ -776,6 +778,9 @@ PetBarMod.OnEvent = function(self, event, arg1)
 	elseif (event == "PET_BAR_UPDATE" or (event == "UNIT_PET" and arg1 == "player") or event == "PET_UI_UPDATE" or event == "UPDATE_VEHICLE_ACTIONBAR") then
 		self:QueuePetBarUpdate(true)
 
+	elseif (event == "UPDATE_POSSESS_BAR") then
+		self:QueuePetBarUpdate()
+
 	elseif (event == "PLAYER_CONTROL_LOST" or event == "PLAYER_CONTROL_GAINED" or event == "PLAYER_FARSIGHT_FOCUS_CHANGED" or event == "PET_BAR_UPDATE_USABLE" or event == "PLAYER_TARGET_CHANGED" or event == "PLAYER_MOUNT_DISPLAY_CHANGED") then
 		self:QueuePetBarUpdate()
 
@@ -882,6 +887,9 @@ PetBarMod.OnEnable = function(self)
 	self:RegisterEvent("PET_BAR_SHOWGRID", "OnEvent")
 	self:RegisterEvent("PET_BAR_HIDEGRID", "OnEvent")
 	self:RegisterEvent("PET_UI_UPDATE", "OnEvent")
+	if (ns.IsForever) then
+		self:RegisterEvent("UPDATE_POSSESS_BAR", "OnEvent")
+	end
 	self:RegisterEvent("PLAYER_CONTROL_LOST", "OnEvent")
 	self:RegisterEvent("PLAYER_CONTROL_GAINED", "OnEvent")
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")

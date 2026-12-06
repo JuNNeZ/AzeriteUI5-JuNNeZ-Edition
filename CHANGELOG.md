@@ -10,6 +10,26 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.59.0-JuNNeZ (2026-12-06) - Role Layout Presets
+
+### Highlights
+
+- **Pick a layout for the role you play.** Open `/az → Layout Presets` and choose **Tank**, **Healer**, **Arena** or **Explorer**. Choose **Standard / DPS** to return to your usual layout. Use `/lock` to adjust the active preset's frame positions and links.
+- **Switch layouts with your specialization.** Enable **Switch layout by specialization** on the Layout Presets page and assign a layout to each spec on your character. A manual selection lasts until your next spec change when automatic switching is enabled.
+- **Try the recommended settings for each preset.** Tank can show Enemy Casts and who loose mobs are attacking. Healer can highlight dispellable debuffs. Arena can turn off Enemy Casts, and Explorer can fade the HUD during quiet moments.
+- **Forever Mind Control controls.** AzeriteUI's Pet Bar can show the controlled creature's abilities when the game exposes them as pet actions. Use Blizzard's possession button to end Mind Control.
+
+### Development
+
+- The layouts fit existing frames into pixel-aligned slots. Healer has a horizontal party row and separate arrangements for 25- and 40-player raids. Arena mirrors the ally and enemy columns and keeps the allies in roster order.
+- Preset adjustments and mover links are stored separately from Standard. Display changes refit the active layout, and layout switches requested during combat apply after combat.
+- Forever uses Blizzard's possession bar for cancellation while AzeriteUI's exit button continues to handle vehicles and mounts. The Pet Bar refreshes as possession changes.
+
+### Access and known limits
+
+- Layout Presets are available with the Azerite HUD. Position the Objectives Tracker through Blizzard Edit Mode. The Arena minimap recommendation applies on Retail.
+- Offline checks covered preset geometry, spec changes, combat deferral, group layout and possession visibility. In-game placement, Mind Control abilities and possession cancellation still need confirmation.
+
 ## 5.58.0-JuNNeZ (2026-12-04) - Crystal Rail and Battleground Raid Visibility
 
 ### Highlights

@@ -87,6 +87,10 @@ local defaults = { profile = ns:Merge({
 	previewCasts = 3 -- example casts in the /lock and Edit Mode ghost
 }, ns.MovableModulePrototype.defaults) }
 
+local GetSettings = function(self)
+	return self.presetSettings or self.db.profile
+end
+
 -- Maintainer's placement (2026-11-25): middle right side, X -350, Y 85, scale 71.1 at
 -- 1080p (effective scale 768/1080). Stored as base values times the effective scale, as
 -- every module's default is, so it lands in the same place on other screens and scales.
@@ -544,7 +548,7 @@ end
 -- Sizes an example list like the real one and shows the configured number of examples,
 -- in the list's direction. Follows width, row count and direction changes live.
 EnemyCasts.LayoutExampleList = function(self, list)
-	local frame, db = self.frame, self.db.profile
+	local frame, db = self.frame, GetSettings(self)
 	if (not list or not frame) then return end
 	local width, height = frame:GetSize()
 	local boxWidth = list.box:GetWidth()
@@ -605,7 +609,7 @@ end
 
 EnemyCasts.SetPreviewShown = function(self, show)
 	if (not self.frame) then return end
-	if (show and not self.db.profile.enabled) then show = false end
+	if (show and not GetSettings(self).enabled) then show = false end
 	if (show and InCombatLockdown()) then show = false end
 	if (not show) then
 		if (self.previewBox) then self.previewBox:Hide() end
@@ -745,7 +749,7 @@ EnemyCasts.PositionRow = function(self, row, index)
 	local frame = self.frame
 	local offset = (index - 1) * (ROW_HEIGHT + ROW_SPACING)
 	row:ClearAllPoints()
-	if (self.db.profile.growUp) then
+	if (GetSettings(self).growUp) then
 		row:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 0, offset)
 		row:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, offset)
 	else
@@ -767,7 +771,7 @@ end
 
 -- Size and row positions; settings changes only, never per cast.
 EnemyCasts.UpdateLayout = function(self)
-	local frame, db = self.frame, self.db.profile
+	local frame, db = self.frame, GetSettings(self)
 	local width = math_max(160, tonumber(db.width) or 260)
 	local maxRows = math_max(1, tonumber(db.maxRows) or 5)
 	frame:SetSize(width, maxRows * ROW_HEIGHT + (maxRows - 1) * ROW_SPACING)
@@ -781,7 +785,7 @@ end
 
 -- Whether a unit token belongs in the list, and is not already listed under a better token.
 EnemyCasts.IsListed = function(self, unit, listed)
-	if (self.db.profile.mode == "target") then
+	if (GetSettings(self).mode == "target") then
 		return unit == "target"
 	end
 	if (not unit:match("^nameplate%d+$")) then
@@ -801,7 +805,7 @@ end
 
 -- Rebuilds which unit sits in which row. Only called on events, not every frame.
 EnemyCasts.UpdateRows = function(self)
-	local frame, db = self.frame, self.db.profile
+	local frame, db = self.frame, GetSettings(self)
 	local entries, listed = {}, {}
 	for _, unit in ipairs(SOURCE_UNITS) do
 		local cast = self.casts[unit]
@@ -883,7 +887,7 @@ EnemyCasts.UpdateRow = function(self, row)
 		row.Caster:SetText("")
 	end
 	UpdateRowMarker(row, unit)
-	UpdateRowSpellTarget(row, unit, self.db.profile.showSpellTarget)
+	UpdateRowSpellTarget(row, unit, GetSettings(self).showSpellTarget)
 end
 
 EnemyCasts.UpdateTimeTexts = function(self)
@@ -922,7 +926,7 @@ EnemyCasts.CheckCasts = function(self)
 	for _, row in ipairs(self.frame.rows) do
 		local cast = row.unit and self.casts[row.unit]
 		if (row:IsShown() and cast and not cast.interrupted) then
-			UpdateRowSpellTarget(row, row.unit, self.db.profile.showSpellTarget)
+			UpdateRowSpellTarget(row, row.unit, GetSettings(self).showSpellTarget)
 		end
 	end
 	-- Follows mover drags and /lock opening or closing (out of combat only).
@@ -950,7 +954,7 @@ end
 -- a target change does not reshuffle the list; units no longer scanned are dropped.
 EnemyCasts.ScanAll = function(self)
 	local seen = {}
-	if (self.db.profile.mode == "target") then
+	if (GetSettings(self).mode == "target") then
 		self:ScanUnit("target")
 		seen.target = true
 	else
@@ -1002,7 +1006,7 @@ local UPDATE_EVENTS = {
 
 EnemyCasts.OnCastEvent = function(self, event, unit)
 	if (START_EVENTS[event]) then
-		if (self.db.profile.mode == "target" and unit ~= "target") then return end
+		if (GetSettings(self).mode == "target" and unit ~= "target") then return end
 		if (not IsWatchedUnit(unit)) then return end
 		self.casts[unit] = nil -- a new cast is always a new row
 		self:ScanUnit(unit)
@@ -1101,7 +1105,7 @@ end
 -- The mover only while the list is on (VehicleExit.PostUpdateAnchor does the same).
 EnemyCasts.PostUpdateAnchor = function(self)
 	if (not self.anchor) then return end
-	if (self.db.profile.enabled) then
+	if (GetSettings(self).enabled) then
 		self.anchor:Enable()
 	else
 		self.anchor:Disable()
@@ -1110,10 +1114,13 @@ end
 
 EnemyCasts.UpdateSettings = function(self)
 	if (not self.frame) then return end
+	local profile = self.db.profile
+	local settings = ns.LayoutPresets and ns.LayoutPresets:GetSettings("EnemyCasts", profile) or profile
+	self.presetSettings = settings ~= profile and settings or nil
 	self:UpdateLayout()
 	self:PostUpdateAnchor()
 	self:UpdateMoverGhost()
-	local enabled = self.db.profile.enabled and true or false
+	local enabled = GetSettings(self).enabled and true or false
 	if (enabled and self.active) then
 		self:ScanAll() -- mode or row count changed
 	else
@@ -1127,7 +1134,7 @@ end
 EnemyCasts.OnEnable = function(self)
 	self:PrepareFrames()
 	-- Rows exist before the anchor measures the frame.
-	for index = 1, math_max(1, tonumber(self.db.profile.maxRows) or 5) do
+	for index = 1, math_max(1, tonumber(GetSettings(self).maxRows) or 5) do
 		self:GetRow(index)
 	end
 	self:UpdateLayout()

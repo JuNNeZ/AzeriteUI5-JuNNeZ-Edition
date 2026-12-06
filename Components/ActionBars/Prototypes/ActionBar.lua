@@ -662,7 +662,9 @@ ActionBar.UpdateButtonCount = function(self)
 end
 
 ActionBar.UpdateButtonLayout = function(self)
-	ButtonBar.UpdateButtonLayout(self)
+	local layout = ns.LayoutPresets
+	local config = layout and self.anchor and layout:GetBarLayout(self.anchor:GetKey(), self.config)
+	ButtonBar.UpdateButtonLayout(self, config)
 end
 
 ActionBar.UpdateBindings = function(self)

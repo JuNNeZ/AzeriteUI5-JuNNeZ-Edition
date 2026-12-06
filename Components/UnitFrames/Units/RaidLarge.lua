@@ -170,6 +170,7 @@ local CreateRaidModule = function(spec)
 
 	local GetSanitizedHeaderProfile = function(profile)
 		local db = profile or defaults.profile
+		if (ns.LayoutPresets) then db = ns.LayoutPresets:GetHeaderProfile(spec.moduleName, db) end
 		local fallback = defaults.profile
 		local unitsPerColumn = (type(db.unitsPerColumn) == "number" and db.unitsPerColumn > 0 and db.unitsPerColumn) or fallback.unitsPerColumn or 5
 		local maxColumns = (type(db.maxColumns) == "number" and db.maxColumns > 0 and db.maxColumns) or fallback.maxColumns or 1
@@ -402,13 +403,17 @@ local CreateRaidModule = function(spec)
 	-- Only for the size's own default layout: the 40 size lays each group out as a row,
 	-- one under the next; the 25 size lays each group out as a column, side by side.
 	local ConfigureSparseRaidGroups = function(self, header, buttons, db, unitWidth, unitHeight)
-		if ((db.point or spec.point) ~= spec.point or (db.columnAnchorPoint or spec.columnAnchorPoint) ~= spec.columnAnchorPoint) then
+		local healer = ns.LayoutPresets and ns.LayoutPresets:IsHealer()
+		local point = healer and "TOP" or spec.point
+		local columnPoint = healer and "LEFT" or spec.columnAnchorPoint
+		if (db.point ~= point or db.columnAnchorPoint ~= columnPoint) then
 			return false
 		end
+		local groupsAsColumns = healer or spec.groupsAsColumns
 
 		local columnSpacing = db.columnSpacing or 0
 		local slotStep, groupStep
-		if (spec.groupsAsColumns) then
+		if (groupsAsColumns) then
 			slotStep = math_max(1, unitHeight - (db.yOffset or 0))
 			groupStep = math_max(1, unitWidth + columnSpacing)
 		else
@@ -428,7 +433,7 @@ local CreateRaidModule = function(spec)
 
 			unitButton:SetSize(unitWidth, unitHeight)
 			unitButton:ClearAllPoints()
-			if (spec.groupsAsColumns) then
+			if (groupsAsColumns) then
 				unitButton:SetPoint("TOPLEFT", header, "TOPLEFT", (subgroup - 1) * groupStep, -((groupSlots[subgroup] - 1) * slotStep))
 			else
 				unitButton:SetPoint("TOPLEFT", header, "TOPLEFT", (groupSlots[subgroup] - 1) * slotStep, -((subgroup - 1) * groupStep))
@@ -750,7 +755,7 @@ local CreateRaidModule = function(spec)
 	local DispelHighlight_Update = function(self)
 		local element = self.DispelHighlight
 		if (not element) then return end
-		local profile = RaidMod.db and RaidMod.db.profile or defaults.profile
+		local profile = RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
 		if (profile.glowDispellableDebuffs == false or not self.unit) then
 			element:Hide()
 			return
@@ -1180,7 +1185,7 @@ local CreateRaidModule = function(spec)
 		local driver = {}
 
 		local profile = RaidMod.db and RaidMod.db.profile or defaults.profile
-		local db = profile or defaults.profile
+		local db = ns.LayoutPresets and ns.LayoutPresets:GetHeaderProfile(spec.moduleName, profile) or profile
 		local headerProfile = GetSanitizedHeaderProfile(profile)
 		if (db.enabled and not ns.UnitFrame.ShouldHideRaidFramesInBattlegrounds()) then
 			-- Unit existence rather than [group:...]. ElvUI and GW2_UI both drive their
@@ -1325,6 +1330,7 @@ local CreateRaidModule = function(spec)
 
 	RaidMod.GetHeaderSize = function(self)
 		local profile = self.db and self.db.profile or defaults.profile
+		if (ns.LayoutPresets) then profile = ns.LayoutPresets:GetHeaderProfile(spec.moduleName, profile) end
 		return self:GetCalculatedHeaderSize(GetRequiredRaidCapacity(profile, defaults.profile))
 	end
 
@@ -1365,7 +1371,7 @@ local CreateRaidModule = function(spec)
 				height = height + ((numColumns - 1) * math_abs(colyMulti) * (height + columnSpacing))
 			end
 		else
-			if (spec.groupsAsColumns) then
+			if (spec.groupsAsColumns or (ns.LayoutPresets and ns.LayoutPresets:IsHealer())) then
 				width = math_max(config.UnitSize[1]*5 + math_abs(db.columnSpacing * 4), 0.1)
 				height = math_max(config.UnitSize[2]*5 + math_abs(db.yOffset * 4), 0.1)
 			else
@@ -1388,6 +1394,10 @@ local CreateRaidModule = function(spec)
 		local unitWidth = config.UnitSize[1]
 		local unitHeight = config.UnitSize[2]
 		local buttons = getOrderedHeaderChildren(header)
+		if (ns.LayoutPresets) then
+			local snap = ns.LayoutPresets:ControlsMover(spec.moduleName)
+			for _, button in ipairs(buttons) do ns.LayoutPresets:UpdatePixelSnapping(button, snap) end
+		end
 		local numDisplayed = #buttons
 
 		if (numDisplayed == 0) then
@@ -1520,7 +1530,7 @@ local CreateRaidModule = function(spec)
 		if (not self:GetFrame()) then return end
 		for frame in next,Units do
 			ApplyHealthColorMode(frame, self.db.profile)
-			ApplyPriorityDebuffLayout(frame, self.db.profile)
+			ApplyPriorityDebuffLayout(frame, self.presetSettings or self.db.profile)
 			if (self.db.profile.useRangeIndicator) then
 				frame:EnableElement("Range")
 				ns.RangeFade.Apply(frame, self.db.profile.rangeIndicatorRange)
@@ -1598,6 +1608,9 @@ local CreateRaidModule = function(spec)
 
 	RaidMod.UpdateSettings = function(self)
 		if (self:IsNativeGroupFrame()) then return end
+		local saved = self.db.profile
+		local settings = ns.LayoutPresets and ns.LayoutPresets:GetSettings(spec.moduleName, saved) or saved
+		self.presetSettings = settings ~= saved and settings or nil
 		ns.UnitFrameModule.UpdateSettings(self)
 
 		local profile = self.db and self.db.profile

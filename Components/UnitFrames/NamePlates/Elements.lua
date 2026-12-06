@@ -245,7 +245,8 @@ local TankTarget_Update = function(self)
 	local profile = NamePlatesMod.db and NamePlatesMod.db.profile
 	local castbar = self.Castbar
 	local unit = self.unit
-	if (profile and profile.tankTargetNames and (state == "lost" or state == "cotank" or self.__AzeriteUI_RoleState == "loose")
+	local settings = NamePlatesMod.presetSettings or profile
+	if (settings and settings.tankTargetNames and (state == "lost" or state == "cotank" or self.__AzeriteUI_RoleState == "loose")
 		and type(unit) == "string" and not (castbar and castbar:IsShown())) then
 		local target = unit .. "target"
 		if (IsSafeTrue(UnitExists(target)) and not SafeUnitMatches(target, "player")) then

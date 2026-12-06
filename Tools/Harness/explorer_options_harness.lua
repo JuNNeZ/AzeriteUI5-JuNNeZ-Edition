@@ -31,11 +31,12 @@ local function check(ok, label)
 	end
 end
 
--- The module: only CheckForForcedState is used, called on a plain state table.
+-- Load the real forced-state and settings methods against a minimal namespace.
 local function LoadModule()
 	local module = {}
 	local ns = {
 		NewModule = function() return module end,
+		GetModule = function() end,
 		Merge = function(_, target) return target end,
 		MovableModulePrototype = { defaults = {} }
 	}
@@ -43,6 +44,8 @@ local function LoadModule()
 		LibStub = function() return {} end,
 		Enum = { PowerType = { Mana = 0 } },
 		C_ActionBar = {},
+		_G = { CHAT_FRAMES = {} },
+		InCombatLockdown = function() return false end,
 		UnitClass = function() return "Warrior", "WARRIOR" end,
 		UnitLevel = function() return 80 end
 	}, { __index = _G })
@@ -50,7 +53,7 @@ local function LoadModule()
 	setfenv(chunk, env)
 	chunk("AzeriteUI5_JuNNeZ_Edition", ns)
 	assert(type(module.CheckForForcedState) == "function", "CheckForForcedState not found")
-	return module
+	return module, ns
 end
 
 -- The page: Options:AddGroup hands over the generator; the module is a stub profile.
@@ -185,6 +188,25 @@ for _, friendly in ipairs({ true, false }) do
 		check(disabled == not canAct, "dead target switch greyed out exactly when it cannot act ("
 			.. Label(values) .. ": disabled=" .. tostring(disabled) .. ", canAct=" .. tostring(canAct) .. ")")
 	end
+end
+
+-- Selecting the preset in the open world samples health/mana immediately;
+-- a player with low resources may never get another event while idle.
+do
+	local explorer, ns = LoadModule()
+	local base = { enabled = false }
+	explorer.db = { profile = base }
+	explorer.EnableExplorerMode = function(self) self.enabled = true end
+	for _, key in ipairs({ "Instance", "MythicPlus", "Group", "Target", "Focus", "Vehicle", "Override", "Possess", "DragonRiding", "Cursor" }) do
+		explorer["Check" .. key] = function() end
+	end
+	explorer.CheckHealth = function(self) self.lowHealth = true end
+	explorer.CheckPower = function(self) self.lowPower = true end
+	ns.LayoutPresets = { GetSettings = function() return { enabled = true, fadeWithLowHealth = false, fadeWithLowMana = false } end }
+	explorer:UpdateSettings()
+	check(explorer.lowHealth and explorer.lowPower, "the Explorer preset reads current health and mana on entry")
+	check(explorer.FORCED == true, "the Explorer preset keeps the HUD visible at low resources")
+	check(base.enabled == false, "entering the Explorer preset leaves the Standard setting unchanged")
 end
 
 print(string.format("%d checks, %d failures", checks, failures))

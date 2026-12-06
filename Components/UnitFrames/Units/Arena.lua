@@ -82,6 +82,11 @@ local defaults = { profile = ns:Merge({
 
 }, ns.MovableModulePrototype.defaults) }
 
+local GetLayoutProfile = function(self)
+	local profile = self.db.profile
+	return ns.LayoutPresets and ns.LayoutPresets:GetHeaderProfile("ArenaFrames", profile) or profile
+end
+
 -- Generate module defaults on the fly
 -- to recalculate default values relying on
 -- changing factors like user interface scale.
@@ -1388,7 +1393,7 @@ end
 ArenaFrameMod.GetCalculatedHeaderSize = function(self, numDisplayed)
 
 	local config = ns.GetConfig("ArenaFrames")
-	local db = self.db.profile
+	local db = GetLayoutProfile(self)
 
 	local header = self:GetUnitFrameOrHeader()
 	local unitButtonWidth = config.UnitSize[1]
@@ -1440,7 +1445,7 @@ end
 ArenaFrameMod.ConfigureChildren = function(self)
 	if (InCombatLockdown()) then return end
 
-	local db = self.db.profile
+	local db = GetLayoutProfile(self)
 	local config = ns.GetConfig("ArenaFrames")
 	local header = self:GetUnitFrameOrHeader()
 	local frame = self:GetFrame()
@@ -1559,6 +1564,7 @@ ArenaFrameMod.CreateUnitFrames = function(self)
 end
 
 ArenaFrameMod.UpdateHeader = function(self)
+	local db = GetLayoutProfile(self)
 	local header = self:GetUnitFrameOrHeader()
 	if (not header) then return end
 
@@ -1574,15 +1580,15 @@ ArenaFrameMod.UpdateHeader = function(self)
 
 	header:SetAttribute("unitWidth", config.UnitSize[1])
 	header:SetAttribute("unitHeight", config.UnitSize[2])
-	header:SetAttribute("point", self.db.profile["point"])
-	header:SetAttribute("xOffset", self.db.profile["xOffset"])
-	header:SetAttribute("yOffset", self.db.profile["yOffset"])
-	header:SetAttribute("groupBy", self.db.profile["groupBy"])
-	header:SetAttribute("groupingOrder", self.db.profile["groupingOrder"])
-	header:SetAttribute("unitsPerColumn", self.db.profile["unitsPerColumn"])
-	header:SetAttribute("maxColumns", self.db.profile["maxColumns"])
-	header:SetAttribute("columnSpacing", self.db.profile["columnSpacing"])
-	header:SetAttribute("columnAnchorPoint", self.db.profile["columnAnchorPoint"])
+	header:SetAttribute("point", db["point"])
+	header:SetAttribute("xOffset", db["xOffset"])
+	header:SetAttribute("yOffset", db["yOffset"])
+	header:SetAttribute("groupBy", db["groupBy"])
+	header:SetAttribute("groupingOrder", db["groupingOrder"])
+	header:SetAttribute("unitsPerColumn", db["unitsPerColumn"])
+	header:SetAttribute("maxColumns", db["maxColumns"])
+	header:SetAttribute("columnSpacing", db["columnSpacing"])
+	header:SetAttribute("columnAnchorPoint", db["columnAnchorPoint"])
 
 	self:GetFrame():SetSize(self:GetHeaderSize())
 	self:ConfigureChildren()
@@ -1592,29 +1598,30 @@ ArenaFrameMod.UpdateHeader = function(self)
 end
 
 ArenaFrameMod.UpdateHeaderAnchorPoint = function(self)
+	local db = GetLayoutProfile(self)
 	local point = "TOPLEFT"
-	if (self.db.profile.columnAnchorPoint == "LEFT") then
-		if (self.db.profile.point == "TOP") then
+	if (db.columnAnchorPoint == "LEFT") then
+		if (db.point == "TOP") then
 			point = "TOPLEFT"
-		elseif (self.db.profile.point == "BOTTOM") then
+		elseif (db.point == "BOTTOM") then
 			point = "BOTTOMLEFT"
 		end
-	elseif (self.db.profile.columnAnchorPoint == "RIGHT") then
-		if (self.db.profile.point == "TOP") then
+	elseif (db.columnAnchorPoint == "RIGHT") then
+		if (db.point == "TOP") then
 			point = "TOPRIGHT"
-		elseif (self.db.profile.point == "BOTTOM") then
+		elseif (db.point == "BOTTOM") then
 			point = "BOTTOMRIGHT"
 		end
-	elseif (self.db.profile.columnAnchorPoint == "TOP") then
-		if (self.db.profile.point == "LEFT") then
+	elseif (db.columnAnchorPoint == "TOP") then
+		if (db.point == "LEFT") then
 			point = "TOPLEFT"
-		elseif (self.db.profile.point == "RIGHT") then
+		elseif (db.point == "RIGHT") then
 			point = "TOPRIGHT"
 		end
-	elseif (self.db.profile.columnAnchorPoint == "BOTTOM") then
-		if (self.db.profile.point == "LEFT") then
+	elseif (db.columnAnchorPoint == "BOTTOM") then
+		if (db.point == "LEFT") then
 			point = "BOTTOMLEFT"
-		elseif (self.db.profile.point == "RIGHT") then
+		elseif (db.point == "RIGHT") then
 			point = "BOTTOMRIGHT"
 		end
 	end

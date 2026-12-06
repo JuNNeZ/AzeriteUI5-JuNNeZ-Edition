@@ -2056,3 +2056,19 @@ L["Turn off any part of AzeriteUI you do not want. A part that is off is left to
 L["Most parts come back as soon as you turn them on. Turning a part off is immediate when it only uses AzeriteUI's own frames; one that changes Blizzard's frames needs a reload to give them back as Blizzard made them, and its switch says so. Parts with a page of their own use the same switch as on that page."] = true
 L["Takes effect after a reload."] = true
 L["Off while %s is enabled: it does this job."] = true
+
+-- /az -> Layout Presets.
+L["Layout Presets"] = true
+L["Standard / DPS"] = true
+L["Explorer"] = true
+L["Active layout"] = true
+L["Layout presets are available with the Azerite HUD."] = true
+L["Set the Objectives Tracker position in Blizzard Edit Mode."] = true
+L["Standard uses your current layout. Tank brings casts and party frames near the pull. Healer puts the group below your character. Arena puts both teams around Focus. Explorer clears the middle of the screen."] = true
+L["Layouts switch outside combat. A manual selection with automatic switching enabled lasts until your next specialization change."] = true
+L["Use recommended preset settings"] = true
+L["Use each preset's recommended visibility and highlights alongside its frame placement. Standard always uses your usual settings."] = true
+L["Switch layout by specialization"] = true
+L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = true
+L["Reset this preset's positions"] = true
+L["Restore the built-in positions for this preset?"] = true

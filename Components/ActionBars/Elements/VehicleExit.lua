@@ -45,6 +45,10 @@ local unpack = unpack
 -- WoW API. C_ActionBar since 12.0.0 on Retail and Forever; the global only
 -- survives in Blizzard's deprecation fallbacks (loadDeprecationFallbacks CVar).
 local IsPossessBarVisible = (C_ActionBar and C_ActionBar.IsPossessBarVisible) or _G.IsPossessBarVisible
+-- Forever's native PossessActionBar handles cancellation with CancelPetPossess.
+local IsDismissablePossession = function()
+	return not ns.IsForever and IsPossessBarVisible() and PetCanBeDismissed()
+end
 
 -- Addon API
 local Colors = ns.Colors
@@ -96,7 +100,7 @@ local ExitButton_OnEnter = function(self)
 		GameTooltip:AddLine(TAXI_CANCEL_DESCRIPTION, unpack(Colors.green))
 	elseif (IsMounted()) then
 		GameTooltip:AddLine(BINDING_NAME_DISMOUNT)
-	elseif (IsPossessBarVisible() and PetCanBeDismissed()) then
+	elseif (IsDismissablePossession()) then
 		GameTooltip:AddLine(PET_DISMISS)
 		GameTooltip:AddLine(NEWBIE_TOOLTIP_UNIT_PET_DISMISS, unpack(Colors.green))
 	else
@@ -113,7 +117,7 @@ end
 local ExitButton_PostClick = function(self, button)
 	if (UnitOnTaxi("player") and (not InCombatLockdown())) then
 		TaxiRequestEarlyLanding()
-	elseif (IsPossessBarVisible() and PetCanBeDismissed()) then
+	elseif (IsDismissablePossession()) then
 		PetDismiss()
 	end
 end
@@ -239,7 +243,8 @@ VehicleExit.OnEnable = function(self)
 
 	button:SetAttribute("macrotext", "/leavevehicle [@vehicle,exists,canexitvehicle]\n/dismount [mounted]")
 	button:RegisterForClicks("AnyUp", "AnyDown")
-	RegisterStateDriver(button, "visibility", "[@vehicle,exists,canexitvehicle][possessbar][mounted]show;hide")
+	local possession = ns.IsForever and "" or "[possessbar]"
+	RegisterStateDriver(button, "visibility", "[@vehicle,exists,canexitvehicle]"..possession.."[mounted]show;hide")
 
 	local texture = button:CreateTexture(nil, "ARTWORK", nil, 1)
 	texture:SetPoint(unpack(config.VehicleExitButtonTexturePosition))

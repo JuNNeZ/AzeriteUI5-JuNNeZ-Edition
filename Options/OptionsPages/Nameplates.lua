@@ -1270,8 +1270,11 @@ local GenerateOptions = function()
 						},
 						sorting = { "auto", "tank", "healer", "dps", "off" },
 						set = function(info, val)
-							setter(info, val)
 							local module = getmodule()
+							if (module and ns.LayoutPresets and ns.LayoutPresets:SaveSetting("NamePlates", "threatRole", val)) then
+								return module:RefreshLayoutPreset()
+							end
+							setter(info, val)
 							if (module and module.OnThreatRoleContextChanged) then
 								module:OnThreatRoleContextChanged("SETTING")
 							end
@@ -1323,8 +1326,18 @@ local GenerateOptions = function()
 						desc = L["In tank and healer mode, a mob you do not hold, or one hitting someone who is not a tank, shows the name of the player it is attacking under its health bar."],
 						order = 3,
 						type = "toggle", width = "full",
-						set = setter,
-						get = getter
+						set = function(info, value)
+							local module = getmodule()
+							if (module and ns.LayoutPresets and ns.LayoutPresets:SaveSetting("NamePlates", "tankTargetNames", value)) then
+								return module:RefreshLayoutPreset()
+							end
+							setter(info, value)
+						end,
+						get = function(info)
+							local module = getmodule()
+							if (module and type(module.presetSettings) == "table") then return module.presetSettings.tankTargetNames end
+							return getter(info)
+						end
 					},
 					threatPercentPlates = {
 						name = L["Show threat percent"],

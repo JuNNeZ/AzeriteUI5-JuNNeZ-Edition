@@ -123,6 +123,11 @@ Module.UpdateDefaults = function(self)
 	self:SetDefaults(defaults)
 end
 
+Module.GetLayoutPosition = function(self)
+	local config = self.db.profile.savedPosition
+	return ns.LayoutPresets and ns.LayoutPresets:GetPosition(self:GetName(), config, self.frame) or config
+end
+
 -- Called when anchor needs to be updated.
 Module.UpdateAnchor = function(self)
 	if (not self.anchor) then return end
@@ -131,12 +136,17 @@ Module.UpdateAnchor = function(self)
 		if (self:PreUpdateAnchor()) then return end
 	end
 
-	local config = self.db.profile.savedPosition
+	local config = self:GetLayoutPosition()
 	if (config) then
 		self.anchor:SetSize(self.frame:GetSize())
-		self.anchor:SetScale(config.scale)
-		self.anchor:ClearAllPoints()
-		self.anchor:SetPoint(config[1], UIParent, config[1], config[2], config[3])
+		if (config.preset or (self.anchor.IsUsingPresetPosition and self.anchor:IsUsingPresetPosition())) then
+			self.anchor:ApplyPresetPosition(config)
+			self:UpdatePositionAndScale()
+		else
+			self.anchor:SetScale(config.scale)
+			self.anchor:ClearAllPoints()
+			self.anchor:SetPoint(config[1], UIParent, config[1], config[2], config[3])
+		end
 	end
 
 	if (self.PostUpdateAnchor) then
@@ -159,8 +169,9 @@ Module.UpdatePositionAndScale = function(self)
 
 	self.updateneeded = nil
 
-	local config = self.db.profile.savedPosition
+	local config = self:GetLayoutPosition()
 	if (config) then
+		if (ns.LayoutPresets) then ns.LayoutPresets:UpdatePixelSnapping(self.frame, config.preset) end
 		setScale(self.frame, config.scale)
 		clearSetPoint(self.frame, config[1], UIParent, config[1], config[2]/config.scale, config[3]/config.scale)
 	end
@@ -230,6 +241,11 @@ Module.OnAnchorEvent = function(self, event, ...)
 	elseif (event == "MFM_PositionUpdated") then
 		local anchor, point, x, y = ...
 		if (anchor ~= self.anchor) then return end
+		local layout = ns.LayoutPresets
+		if (layout and layout:SavePosition(self:GetName(), self.db.profile.savedPosition, self.frame, point, x, y)) then
+			self:UpdatePositionAndScale()
+			return
+		end
 
 		if (self.db.profile.savedPosition) then
 			self.db.profile.savedPosition.lockAnchorPoint = self.anchor:IsAnchorPointLocked()
@@ -243,6 +259,11 @@ Module.OnAnchorEvent = function(self, event, ...)
 	elseif (event == "MFM_ScaleUpdated") then
 		local anchor, scale = ...
 		if (anchor ~= self.anchor) then return end
+		local layout = ns.LayoutPresets
+		if (layout and layout:SavePosition(self:GetName(), self.db.profile.savedPosition, self.frame, nil, nil, nil, scale)) then
+			self:UpdatePositionAndScale()
+			return
+		end
 
 		if (self.db.profile.savedPosition) then
 			self.db.profile.savedPosition.scale = scale
@@ -256,6 +277,9 @@ Module.OnAnchorEvent = function(self, event, ...)
 		end
 
 	elseif (event == "MFM_UIScaleChanged") then
+		if (ns.LayoutPresets) then
+			ns.LayoutPresets:RescaleStandard(self:GetName(), self.db.profile.savedPosition, ...)
+		end
 		self:UpdateDefaults()
 	end
 

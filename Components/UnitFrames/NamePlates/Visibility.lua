@@ -508,6 +508,8 @@ local GetPlayerThreatRole = function()
 end
 
 local GetThreatRoleSetting = function()
+	local settings = NamePlatesMod and NamePlatesMod.presetSettings
+	if (settings and THREAT_ROLE_MODES[settings.threatRole]) then return settings.threatRole end
 	local profile = NamePlatesMod and NamePlatesMod.db and NamePlatesMod.db.profile
 	if (not profile) then
 		return "auto"

@@ -511,4 +511,121 @@ for _, snippets in ipairs({true, false}) do
 	end
 end
 
+-- Exercise the Pet Bar's actual driver registration for both execution paths.
+for _, forever in ipairs({true, false}) do
+	for _, snippets in ipairs({true, false}) do
+		local env = setmetatable({}, { __index = _G })
+		local module = { db = { profile = { enabled = true } } }
+		local state, driver
+		env.NUM_PET_ACTION_SLOTS = 0 -- No button art is needed to exercise the driver.
+		env.InCombatLockdown = function() return false end
+		env.UnregisterStateDriver = function() end
+		env.RegisterStateDriver = function(_, name, conditions) state, driver = name, conditions end
+		env.LibStub = function() return { GetLocale = function() return {} end } end
+		local ns = {
+			IsForever = forever, HasSecureSnippets = snippets, Prefix = "Test",
+			API = {
+				IsAddOnEnabled = function() return false end,
+				GetEffectiveScale = function() return 1 end,
+				RegisterVisibilityDriver = function(frame, conditions)
+					env.RegisterStateDriver(frame, "visibility", conditions)
+				end
+			},
+			Widgets = {}, MovableModulePrototype = {},
+			ButtonBar = { prototype = {}, Create = function() return { SetAttribute = function() end } end },
+			GetConfig = function() return { ButtonSize = { 44, 44 } } end,
+			NewModule = function() return module end,
+			Merge = function(_, defaults) return defaults end
+		}
+		run("Components/ActionBars/Elements/PetBar.lua", env, ns)
+		module:CreateBar()
+		module.bar:UpdateVisibilityDriver()
+		local possessGuard = forever and "" or "nopossessbar,"
+		check(driver == "[petbattle]hide;[@pet,exists," .. possessGuard
+			.. "nooverridebar,noshapeshift,novehicleui]show;hide", "pet visibility during possession for each client")
+		check(state == (snippets and "vis" or "visibility"), "pet visibility uses the supported state")
+		module.db.profile.enabled = false
+		module.bar:UpdateVisibilityDriver()
+		check(driver == "hide", "the disabled pet bar stays hidden during possession")
+		module.ScheduleTimer = function(_, method, delay)
+			check(method == "OnPetBarUpdateTimer" and delay == 0, "possession queues a next-frame refresh")
+			return true
+		end
+		local refreshed = false
+		module.UpdatePetButtons = function() refreshed = true end
+		module:OnEvent("UPDATE_POSSESS_BAR")
+		module:OnPetBarUpdateTimer()
+		check(refreshed, "possession refreshes pet buttons without rebuilding the driver")
+	end
+end
+
+-- Forever uses Blizzard's real possession cancel button. Check both the native
+-- frame suppression and AzeriteUI's vehicle button so there is one owner.
+for _, forever in ipairs({true, false}) do
+	local env = setmetatable({}, { __index = _G })
+	env._G = env
+	local alpha, mouse, scripts = {}, {}, {}
+	local function nativeFrame()
+		return {
+			SetAlpha = function(frame, value) alpha[frame] = value end,
+			EnableMouse = function(frame, value) mouse[frame] = value end
+		}
+	end
+	env.PossessActionBar, env.PossessButton1, env.PossessButton2 = nativeFrame(), nativeFrame(), nativeFrame()
+	env.PetActionBar = nativeFrame()
+	env.InCombatLockdown = function() return false end
+	env.C_AddOns = { IsAddOnLoaded = function() return false end }
+	env.hooksecurefunc = function() end
+	local modules, noop = {}, function() end
+	local ns = {
+		IsForever = forever, Prefix = "Test",
+		API = { IsAddOnEnabled = function() return false end },
+		NewModule = function(_, name)
+			local module = { RegisterEvent = noop, SecureHook = noop, CreateAnchor = noop }
+			modules[name] = module
+			return module
+		end,
+		MovableModulePrototype = { OnEnable = noop },
+		Merge = function(_, defaults) return defaults end,
+		GetConfig = function()
+			return { VehicleExitButtonPosition = {}, VehicleExitButtonSize = {}, VehicleExitButtonTexturePosition = {},
+				VehicleExitButtonTextureSize = {} }
+		end
+	}
+	run("Components/ActionBars/Compatibility/HideBlizzard.lua", env, ns)
+	modules.BlizzardABDisabler:HideBlizzard()
+	for _, frame in ipairs({env.PossessActionBar, env.PossessButton1, env.PossessButton2}) do
+		if (forever) then
+			check(alpha[frame] == nil and mouse[frame] == nil, "Forever leaves Blizzard's possession controls interactive")
+		else
+			check(alpha[frame] == 0 and mouse[frame] == false, "Retail retains possession suppression")
+		end
+	end
+	check(alpha[env.PetActionBar] == 0, "AzeriteUI still owns the pet ability bar")
+
+	env.LibStub = function() return { GetLocale = function() return {} end } end
+	local visibility, macro
+	env.RegisterStateDriver = function(_, _, driver) visibility = driver end
+	local dismissed = false
+	env.IsPossessBarVisible = function() return true end
+	env.PetCanBeDismissed = function() return true end
+	env.PetDismiss = function() dismissed = true end
+	env.UnitOnTaxi = function() return false end
+	env.CreateFrame = function()
+		return {
+			SetFrameStrata = noop, SetFrameLevel = noop, SetPoint = noop, SetSize = noop, RegisterForClicks = noop,
+			SetScript = function(_, name, script) scripts[name] = script end,
+			SetAttribute = function(_, key, value) if (key == "macrotext") then macro = value end end,
+			CreateTexture = function() return { SetPoint = noop, SetSize = noop, SetTexture = noop } end
+		}
+	end
+	run("Components/ActionBars/Elements/VehicleExit.lua", env, ns)
+	modules.VehicleExit:OnEnable()
+	local possession = forever and "" or "[possessbar]"
+	check(visibility == "[@vehicle,exists,canexitvehicle]" .. possession .. "[mounted]show;hide", "exit visibility keeps vehicles and mounts")
+	check(macro == "/leavevehicle [@vehicle,exists,canexitvehicle]\n/dismount [mounted]", "exit macro keeps vehicle and mount actions")
+	scripts.PostClick()
+	check(dismissed == not forever, "pet dismissal stays with the correct possession owner")
+end
+
 print("Client compatibility: " .. checks .. " checks passed")

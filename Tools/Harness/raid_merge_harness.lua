@@ -64,6 +64,7 @@ local function NewNamespace()
 		Colors = Auto(),
 		UnitFrameModule = {},
 		MovableModulePrototype = { defaults = { enabled = true } },
+		LayoutPresets = false, -- keep the permissive stub from inventing an active preset
 		API = setmetatable({
 			GetEffectiveScale = function() return 1 end,
 			GetMedia = function() return "" end,
@@ -284,6 +285,33 @@ for _, module in ipairs({ r5, r25, r40 }) do
 		check(header.visibility == ordinaryDriver, module:GetName() .. " restores ordinary visibility in " .. instance)
 	end
 end
+
+-- Arena's ally column leaves the player in the separate player frame. The
+-- actual Raid5 unit-driver path must use the preset on roster changes too.
+local ownRaidToken, firstDriver = "raid1", nil
+local oldExists, oldIsUnit, oldRegister = UnitExists, UnitIsUnit, RegisterAttributeDriver
+_G.UnitExists = function(unit) return unit == "raid1" or unit == "raid2" or unit == "party1" end
+_G.UnitIsUnit = function(unit, other) return unit == ownRaidToken and other == "player" end
+local child = Auto()
+local r5Header = r5:GetUnitFrameOrHeader()
+r5Header.GetAttribute = function(_, key) if (key == "child1") then return child end end
+_G.RegisterAttributeDriver = function(frame, key, driver)
+	if (frame == child and key == "unit") then firstDriver = driver end
+end
+ns.LayoutPresets = { GetHeaderProfile = function(_, name, profile)
+	if (name ~= "RaidFrame5") then return profile end
+	return setmetatable({ showPlayerInParty = false, showPlayerInRaid = false }, { __index = profile })
+end }
+r5:Update()
+check(firstDriver and firstDriver:find("[group:raid]raid2", 1, true)
+	and firstDriver:find("[nogroup:raid]party1", 1, true), "Arena ally driver skips the player")
+ownRaidToken = "raid2"
+r5:OnEvent("GROUP_ROSTER_UPDATE")
+check(firstDriver and firstDriver:find("[group:raid]raid1", 1, true), "Arena ally driver tracks a roster reorder")
+ns.LayoutPresets = false
+r5:Update()
+check(firstDriver and firstDriver:find("[nogroup:raid]player", 1, true), "Standard ally driver restores the saved player setting")
+_G.UnitExists, _G.UnitIsUnit, _G.RegisterAttributeDriver = oldExists, oldIsUnit, oldRegister
 
 --------------------------------------------------------------------------
 -- Against the old files, when given.

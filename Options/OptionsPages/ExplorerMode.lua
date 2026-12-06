@@ -41,21 +41,28 @@ local getmodule = function()
 end
 
 local setter = function(info,val)
-	getmodule().db.profile[info[#info]] = val
-	getmodule():UpdateSettings()
+	local module, key = getmodule(), info[#info]
+	if (not ns.LayoutPresets or not ns.LayoutPresets:SaveSetting("ExplorerMode", key, val)) then
+		module.db.profile[key] = val
+	end
+	module:UpdateSettings()
+end
+
+local getprofile = function()
+	local saved = getmodule().db.profile
+	return ns.LayoutPresets and ns.LayoutPresets:GetSettings("ExplorerMode", saved) or saved
 end
 
 local getter = function(info)
-	return getmodule().db.profile[info[#info]]
+	return getprofile()[info[#info]]
 end
 
 local setterReverse = function(info,val)
-	getmodule().db.profile[info[#info]] = not val
-	getmodule():UpdateSettings()
+	setter(info, not val)
 end
 
 local getterReverse = function(info)
-	return not getmodule().db.profile[info[#info]]
+	return not getter(info)
 end
 
 -- These switches show the opposite of what they store. The panel is told, so it
@@ -66,11 +73,11 @@ if (ns.OptionsKit and ns.OptionsKit.Defaults and ns.OptionsKit.Defaults.SetInver
 end
 
 local isdisabled = function(info)
-	return info[#info] ~= "enabled" and not getmodule().db.profile.enabled
+	return info[#info] ~= "enabled" and not getprofile().enabled
 end
 
 local getoption = function(info,option)
-	return getmodule().db.profile[option]
+	return getprofile()[option]
 end
 
 local GenerateOptions = function()

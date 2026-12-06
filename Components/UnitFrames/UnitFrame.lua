@@ -594,7 +594,7 @@ ns.UnitFrameModule = ns:Merge({
 	end,
 
 	PostUpdatePositionAndScale = function(self)
-		local config = self.db.profile.savedPosition
+		local config = self:GetLayoutPosition()
 		if (not config) then return end
 
 		local frame = self.frame
@@ -602,12 +602,14 @@ ns.UnitFrameModule = ns:Merge({
 		-- Used by group frames
 		local header = self.frame.content
 		if (header) then
+			if (ns.LayoutPresets) then ns.LayoutPresets:UpdatePixelSnapping(header, config.preset) end
 			header:SetScale(config.scale)
 		end
 
 		-- Used by boss frames
 		if (frame.units) then
 			for i,unitFrame in next,frame.units do
+				if (ns.LayoutPresets) then ns.LayoutPresets:UpdatePixelSnapping(unitFrame, config.preset) end
 				if (not header or unitFrame:GetParent() ~= header) then
 					unitFrame:SetScale(config.scale)
 				end

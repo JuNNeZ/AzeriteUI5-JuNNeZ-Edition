@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.59.0-JuNNeZ",
+		items = {
+			{ text = "Try Tank, Healer, Arena or Explorer. Pick Standard / DPS to return to your usual layout.", page = "Layout Presets" },
+			{ text = "Assign a layout to each specialization on this character.", page = "Layout Presets" },
+			{ text = "Use /lock to adjust frame positions in the active layout.", run = OpenMovers, label = "/lock" },
+		},
+	},
+	{
 		version = "5.58.0-JuNNeZ",
 		items = {
 			{ text = "Try Crystal Rail for the Personal Resource Display, then reload to apply it.", page = "Themes" },

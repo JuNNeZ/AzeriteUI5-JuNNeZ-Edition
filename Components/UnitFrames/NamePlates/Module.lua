@@ -387,6 +387,13 @@ NamePlatesMod.UpdateSettings = function(self)
 	end
 end
 
+NamePlatesMod.RefreshLayoutPreset = function(self)
+	local saved = self.db.profile
+	local settings = ns.LayoutPresets and ns.LayoutPresets:GetSettings("NamePlates", saved) or saved
+	self.presetSettings = settings ~= saved and settings or nil
+	self:OnThreatRoleContextChanged()
+end
+
 -- Content settings, for the options page. Which kind of content is being edited is the page's own
 -- state for the session, opening on the one the player is in.
 NamePlatesMod.GetContentTypes = function(self)

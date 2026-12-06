@@ -118,10 +118,27 @@ end
 
 ExplorerMode.UpdateSettings = function(self, forceRefresh)
 
-	local db = self.db.profile
+	local profile = self.db.profile
+	local db = ns.LayoutPresets and ns.LayoutPresets:GetSettings("ExplorerMode", profile) or profile
+	self.presetSettings = db ~= profile and db or nil
 
 	if (db.enabled and not self.enabled) then
 		self:EnableExplorerMode()
+		if (self.presetSettings) then
+			self.inCombat = InCombatLockdown()
+			self:CheckInstance()
+			self:CheckMythicPlus()
+			self:CheckGroup()
+			self:CheckTarget()
+			self:CheckFocus()
+			self:CheckVehicle()
+			self:CheckOverride()
+			self:CheckPossess()
+			self:CheckDragonRiding()
+			self:CheckHealth()
+			self:CheckPower()
+			self:CheckCursor()
+		end
 	elseif (not db.enabled and self.enabled) then
 		self:DisableExplorerMode()
 	end
@@ -404,7 +421,7 @@ ExplorerMode.UpdateSettings = function(self, forceRefresh)
 end
 
 ExplorerMode.CheckForForcedState = function(self)
-	local db = self.db.profile
+	local db = self.presetSettings or self.db.profile
 
 	if (self.delayTimer) then
 		return true
