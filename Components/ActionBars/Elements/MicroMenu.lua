@@ -203,11 +203,15 @@ MicroMenu.SpawnButtons = function(self)
 					if (castondown and not down) or (not castondown and down) then return end
 					if (not GameMenuFrame:IsShown()) then
 						if (not AreAllPanelsDisallowed or not AreAllPanelsDisallowed()) then
+							local trace = ns.TaintTrace
+							if (trace) then trace:Mark("Cog Game Menu: before closing panels") end
 							if (SettingsPanel and SettingsPanel:IsShown()) then
 								SettingsPanel:Close()
+								if (trace) then trace:Mark("Cog Game Menu: after Settings close") end
 							end
 							CloseMenus()
 							CloseAllWindows()
+							if (trace) then trace:Mark("Cog Game Menu: after closing other panels") end
 							PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
 							ShowUIPanel(GameMenuFrame)
 						end

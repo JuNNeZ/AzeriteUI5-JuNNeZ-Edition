@@ -135,6 +135,33 @@ ns.RegisterConfig("RaidFrames", {
 	GroupNumberJustifyV = "BOTTOM",
 	GroupNumberPlace = { "BOTTOMLEFT", 2, 2 },
 
+	-- Auras
+	-----------------------------------------
+	-- One row in the strip under the health bar (UnitSize keeps 16px for it), from the
+	-- bar's left edge. Mouse off: the row sits inside the secure unit button, and
+	-- tooltips there would swallow click-casting. 4 x 14 + 3 x 2 = 62 of the bar's 75.
+	AurasPosition = { "BOTTOMLEFT", 14, 0 },
+	AurasSize = { 75, 14 },
+	AuraSize = 14,
+	AuraSpacing = 2,
+	AurasNumBuffs = 4,
+	AurasNumDebuffs = 4,
+	AurasNumTotal = 4,
+	AurasDisableMouse = true,
+	AurasDisableCooldown = false,
+	AurasOnlyShowPlayer = false,
+	AurasShowStealableBuffs = false,
+	AurasInitialAnchor = "TOPLEFT",
+	AurasSpacingX = 2,
+	AurasSpacingY = 2,
+	AurasGrowthX = "RIGHT",
+	AurasGrowthY = "DOWN",
+	AurasTooltipAnchor = "ANCHOR_BOTTOMLEFT",
+	AurasSortMethod = "TIME_REMAINING",
+	AurasSortDirection = "DESCENDING",
+	-- Own buffs at most this long: HoTs and shields, not hour-long raid buffs.
+	AurasOwnMaxDuration = 60,
+
 	-- RaidTarget Indicator
 	-----------------------------------------
 	RaidTargetTexture = GetMedia("raid_target_icons_small"),

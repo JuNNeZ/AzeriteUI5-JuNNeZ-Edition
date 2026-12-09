@@ -626,14 +626,13 @@ FramePanel.OpenMore = function(self)
 	local panel = Kit.Panel
 	if (not spec or not spec.section or not panel) then return end
 
-	-- The full settings take over: this panel closes, and Blizzard's Edit Mode closes
-	-- too when it is open, out of combat only. Through its own close path (the X and
-	-- Escape use it), so unsaved Edit Mode changes bring up Blizzard's own "unsaved
-	-- changes" dialog instead of being thrown away. securecallfunction keeps whatever
-	-- that runs from coming back into this code.
 	self:Close()
 	local editMode = EditModeManagerFrame
-	if (type(editMode) == "table" and editMode.IsEditModeActive and editMode:IsEditModeActive() and not InCombatLockdown()) then
+	local editModeActive = type(editMode) == "table" and editMode.IsEditModeActive and editMode:IsEditModeActive()
+	-- Closing Edit Mode on Forever can rebuild the native action-bar anchors
+	-- under addon taint. Leave the layout and its save/discard flow to Blizzard.
+	local keepEditMode = ns.IsForever and editModeActive
+	if (editModeActive and not keepEditMode and not InCombatLockdown()) then
 		local close = editMode.onCloseCallback
 		if (type(close) == "function") then
 			if (securecallfunction) then securecallfunction(close) else close() end
@@ -642,6 +641,9 @@ FramePanel.OpenMore = function(self)
 		end
 	end
 
+	local trace = keepEditMode and ns.TaintTrace
+	if (trace) then trace:Mark("More Settings: before opening AzeriteUI options") end
 	if (panel.SetTab) then panel:SetTab("options") end
-	panel:OpenSection(spec.section[1], spec.section)
+	panel:OpenSection(spec.section[1], spec.section, keepEditMode)
+	if (trace) then trace:Mark("More Settings: after opening AzeriteUI options") end
 end

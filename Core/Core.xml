@@ -48,6 +48,7 @@
 	<Script file="FixBlizzardBugs.lua"/>
 	<Script file="ExplorerMode.lua"/>
 	<Script file="Development.lua"/>
+	<Script file="TaintTrace.lua"/>
 	<!-- /azdebug and the probes load on demand from AzeriteUI5_JuNNeZ_Edition_Debug. -->
 	<Script file="DebugLoader.lua"/>
 	<Script file="Experimental.lua"/>

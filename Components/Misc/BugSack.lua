@@ -296,7 +296,7 @@ BugSackClipboard.CreateCopyWindow = function(self)
 				if (frame:IsShown()) then
 					frame:Hide()
 				end
-				print("|cff33ff99", "AzeriteUI BugSack:", "current session copied and popup closed.")
+				print("|cff33ff99", frame.CopyConfirmation)
 			end)
 		end
 	end)
@@ -318,14 +318,23 @@ BugSackClipboard.CreateCopyWindow = function(self)
 			current:SetFrameLevel(bugSackFrame:GetFrameLevel() + 20)
 		end
 		current:Raise()
-		local box = current.EditBox
-		current.ScrollFrame:SetVerticalScroll(0)
-		box:SetFocus()
-		box:HighlightText()
 	end)
 
 	self.CopyFrame = frame
 	return frame
+end
+
+BugSackClipboard.ShowCopyText = function(self, title, text, confirmation)
+	local frame = self:CreateCopyWindow()
+	frame.TitleText:SetText(title)
+	frame.CopyConfirmation = confirmation
+	local editBox = frame.EditBox
+	editBox:SetText(text)
+	editBox:SetCursorPosition(0)
+	frame:Show()
+	frame.ScrollFrame:SetVerticalScroll(0)
+	editBox:SetFocus()
+	editBox:HighlightText()
 end
 
 BugSackClipboard.ShowCopyWindow = function(self, mode)
@@ -339,12 +348,8 @@ BugSackClipboard.ShowCopyWindow = function(self, mode)
 	if (text == "" or not text) then
 		text = "No bugs found, try again later :)"
 	end
-	local frame = self:CreateCopyWindow()
-	local editBox = frame.EditBox
-	editBox:SetText(text)
-	editBox:SetCursorPosition(0)
-	frame.ScrollFrame:SetVerticalScroll(0)
-	frame:Show()
+	local title = mode == "all" and "BugSack All Errors" or "BugSack Current Session"
+	self:ShowCopyText(title, text, "AzeriteUI BugSack: report copied and popup closed.")
 end
 
 BugSackClipboard.InstallCopyButton = function(self)

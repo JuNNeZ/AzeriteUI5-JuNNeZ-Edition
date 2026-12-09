@@ -90,6 +90,7 @@ local CreateRaidModule = function(spec)
 		useRangeIndicator = true,
 		rangeIndicatorRange = 40, -- fade distance in yards, 40 uses the game's own group check
 		useSpecIcons = false,
+		showAuras = true, -- the row under the health bar: your HoTs and shields, debuffs
 		showPriorityDebuff = true,
 		priorityDebuffScale = 100,
 		glowDispellableDebuffs = true, -- tint the frame by debuff type while you can dispel it
@@ -763,9 +764,13 @@ local CreateRaidModule = function(spec)
 		ns.API.UpdateDispelHighlight(element, self.unit, .95)
 	end
 
-	local UnitFrame_PostUpdate = function(self)
+	local UnitFrame_PostUpdate = function(self, event)
 		TargetHighlight_Update(self)
 		DispelHighlight_Update(self)
+		-- A header button learns its unit here; point the native aura row at it.
+		if (ns.PlayerAuraContainers and ns.PlayerAuraContainers.UpdateGroupFrameUnit) then
+			ns.PlayerAuraContainers.UpdateGroupFrameUnit(self, event)
+		end
 	end
 
 	local UnitFrame_OnEvent = function(self, event, unit, ...)
@@ -956,6 +961,92 @@ local CreateRaidModule = function(spec)
 		self.PriorityDebuff.PostUpdate = PriorityDebuff_PostUpdate
 		ApplyPriorityDebuffLayout(self, RaidMod.db and RaidMod.db.profile or defaults.profile)
 		ns.API.CreatePrivateAuras(self, self.Health, spec.privateAuraSize, 3)
+
+		-- Auras
+		--------------------------------------------
+		-- The same pair as Raid5.lua: the scanning element, and the native row that
+		-- replaces it where the client has one (it keeps working in combat). Until
+		-- 2026-12-09 these frames had neither, so HoTs never showed on 6-40 raids.
+		local auras = CreateFrame("Frame", nil, overlay)
+		auras:SetSize(unpack(db.AurasSize))
+		auras:SetPoint(unpack(db.AurasPosition)) -- the overlay covers the frame
+		auras.size = db.AuraSize
+		auras.spacing = db.AuraSpacing
+		auras.numBuffs = db.AurasNumBuffs
+		auras.numDebuffs = db.AurasNumDebuffs
+		auras.numTotal = db.AurasNumTotal
+		auras.disableMouse = db.AurasDisableMouse
+		auras.disableCooldown = db.AurasDisableCooldown
+		auras.onlyShowPlayer = db.AurasOnlyShowPlayer
+		auras.showStealableBuffs = db.AurasShowStealableBuffs
+		auras.initialAnchor = db.AurasInitialAnchor
+		auras["spacing-x"] = db.AurasSpacingX
+		auras["spacing-y"] = db.AurasSpacingY
+		auras["growth-x"] = db.AurasGrowthX
+		auras["growth-y"] = db.AurasGrowthY
+		auras.tooltipAnchor = db.AurasTooltipAnchor
+		auras.sortMethod = db.AurasSortMethod
+		auras.sortDirection = db.AurasSortDirection
+		auras.reanchorIfVisibleChanged = true
+		auras.allowCombatUpdates = true
+		auras.CreateButton = ns.AuraStyles.CreateButton
+		auras.PostUpdateButton = ns.AuraStyles.ArenaPostUpdateButton
+		auras.CustomFilter = ns.AuraFilters.ArenaAuraFilter -- classic
+		auras.FilterAura = ns.AuraFilters.ArenaAuraFilter -- retail
+		auras.filter = "RAID" -- Buffs the player can apply and debuffs the player can dispell
+		auras.buffFilter = nil
+		auras.debuffFilter = nil
+		if (ns:GetModule("UnitFrames").db.profile.disableAuraSorting) then
+			auras.PreSetPosition = ns.AuraSorts.Alternate -- only in classic
+			auras.SortAuras = ns.AuraSorts.AlternateFuncton -- only in retail
+		else
+			auras.PreSetPosition = ns.AuraSorts.Default -- only in classic
+			auras.SortAuras = ns.AuraSorts.DefaultFunction -- only in retail
+		end
+
+		-- Your short buffs first (HoTs, shields), then what a raid healer reads off a
+		-- frame: dispellable, boss and other debuffs. The display clips what does not fit.
+		local nativeGroups = ns.PlayerAuraContainers and ns.PlayerAuraContainers.GroupFrameGroup
+		if (nativeGroups and ns.PlayerAuraContainers.CreateForGroupUnit) then
+			local native = ns.PlayerAuraContainers.CreateForGroupUnit(overlay, unit, {
+				width = db.AurasSize[1],
+				height = db.AurasSize[2],
+				size = db.AuraSize,
+				spacing = db.AuraSpacing,
+				spacingX = db.AurasSpacingX,
+				spacingY = db.AurasSpacingY,
+				initialAnchor = db.AurasInitialAnchor,
+				growthX = db.AurasGrowthX,
+				growthY = db.AurasGrowthY,
+				maxAuras = db.AurasNumTotal,
+				disableMouse = db.AurasDisableMouse,
+				disableCooldown = db.AurasDisableCooldown,
+				tooltipAnchor = db.AurasTooltipAnchor,
+				groupKeys = {
+					[nativeGroups.HelpfulOwn] = true,
+					[nativeGroups.HarmfulDispel] = true,
+					[nativeGroups.HarmfulBoss] = true,
+					[nativeGroups.HarmfulOther] = true
+				},
+				ownMaxDuration = db.AurasOwnMaxDuration,
+				showExternal = false,
+				showRaid = false
+			})
+			if (native) then
+				native:SetPoint(unpack(db.AurasPosition))
+				self.NativeAuras = native
+			end
+		end
+
+		-- Buttons the header adds when the raid grows are styled after UpdateUnits ran,
+		-- so each frame takes the switch here. Only one of the two rows is attached.
+		if (self.NativeAuras) then
+			auras:Hide()
+			local profile = RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
+			self.NativeAuras:SetDisplayEnabled(profile.showAuras ~= false)
+		else
+			self.Auras = auras
+		end
 
 		-- Absorb Bar (Retail)
 		--------------------------------------------
@@ -1275,6 +1366,12 @@ local CreateRaidModule = function(spec)
 			self:UpdateUnits()
 		elseif (event == "PLAYER_REGEN_ENABLED") then
 			if (InCombatLockdown()) then return end
+			-- An aura row switched on or off during combat only changed its alpha.
+			for frame in next,Units do
+				if (frame.NativeAuras) then
+					frame.NativeAuras:ApplyPendingShownState()
+				end
+			end
 			if (self.needHeaderUpdate) then
 				self.needHeaderUpdate = nil
 				self:UpdateHeader()
@@ -1538,6 +1635,21 @@ local CreateRaidModule = function(spec)
 				ns.RangeFade.Release(frame)
 				frame:DisableElement("Range")
 				frame:SetAlpha(1)
+			end
+			-- Only one of the two aura rows may draw, as on Raid5 and the party frames.
+			local native = frame.NativeAuras
+			if ((self.presetSettings or self.db.profile).showAuras ~= false) then
+				if (native) then
+					native:SetDisplayEnabled(true)
+					native:ForceUpdate()
+				elseif (frame.Auras) then
+					frame:EnableElement("Auras")
+					frame.Auras:ForceUpdate()
+				end
+			elseif (native) then
+				native:SetDisplayEnabled(false)
+			elseif (frame.Auras) then
+				frame:DisableElement("Auras")
 			end
 			frame:UpdateAllElements("RefreshUnit")
 			DispelHighlight_Update(frame)

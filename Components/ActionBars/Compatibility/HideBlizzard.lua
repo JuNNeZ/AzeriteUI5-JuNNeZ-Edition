@@ -553,6 +553,72 @@ BlizzardABDisabler.NPE_LoadUI = function(self)
 	Tutorials.AutoPushSpellWatcher:Complete()
 end
 
+-- BEGIN micro alert fade (Tools/Harness/micro_alert_taint_probe.lua loads this block)
+-- Blizzard's micro-button alerts point at the strip AzeriteUI keeps invisible, so
+-- their help tips are faded and made click-through. They must not be closed from
+-- here: HelpTip:HideAllSystem, Close and Hide all run MainMenuMicroButton_OnAlertClose
+-- under AzeriteUI's taint. That callback rewrites Blizzard's alert state, which the
+-- spellbook reads as it opens and closes, just before MultiActionBar_ShowAllGrids.
+-- The grid update then relays out the bottom action bars under taint, writes their
+-- snap links, and the next stance cooldown update is blocked at
+-- MainActionBar:SetPointBase() (Forever trace, FixLog 2026-12-09). Blizzard still
+-- owns every alert and clears it through its own code; only widget calls are made here.
+local MICRO_ALERT_SYSTEM = "MicroButtons"
+local fadedHelpTips = setmetatable({}, { __mode = "k" })
+
+local IsMouseOn = function(widget)
+	if (not widget or not widget.IsMouseEnabled) then return nil end
+	return widget:IsMouseEnabled() and true or false
+end
+
+local SetMouseOn = function(widget, enabled)
+	if (widget and widget.EnableMouse and enabled ~= nil) then
+		widget:EnableMouse(enabled)
+	end
+end
+
+local FadeHelpTip = function(frame)
+	if (fadedHelpTips[frame]) then return end
+	fadedHelpTips[frame] = {
+		alpha = frame:GetAlpha(),
+		mouse = IsMouseOn(frame),
+		close = IsMouseOn(frame.CloseButton),
+		okay = IsMouseOn(frame.OkayButton)
+	}
+	frame:SetAlpha(0)
+	SetMouseOn(frame, false)
+	SetMouseOn(frame.CloseButton, false)
+	SetMouseOn(frame.OkayButton, false)
+end
+
+local RestoreHelpTip = function(frame)
+	local state = fadedHelpTips[frame]
+	if (not state) then return end
+	fadedHelpTips[frame] = nil
+	frame:SetAlpha(state.alpha or 1)
+	SetMouseOn(frame, state.mouse)
+	SetMouseOn(frame.CloseButton, state.close)
+	SetMouseOn(frame.OkayButton, state.okay)
+end
+
+-- Runs after every HelpTip:Show. Pooled frames are reused by other systems, so a
+-- frame faded for a micro alert gets its own look back once it shows anything else.
+-- Reads Blizzard's pool and info tables only; EnumerateActive is a plain pairs().
+local FadeMicroAlertTips = function()
+	local HelpTip = _G.HelpTip
+	local pool = HelpTip and HelpTip.framePool
+	if (type(pool) ~= "table" or type(pool.EnumerateActive) ~= "function") then return end
+	for frame in pool:EnumerateActive() do
+		local info = type(frame) == "table" and frame.info
+		if (type(info) == "table" and info.system == MICRO_ALERT_SYSTEM) then
+			FadeHelpTip(frame)
+		elseif (type(frame) == "table") then
+			RestoreHelpTip(frame)
+		end
+	end
+end
+-- END micro alert fade
+
 BlizzardABDisabler.HideBlizzard = function(self)
 
 	-- The minimap status ring still replaces XP/reputation in native mode.
@@ -645,14 +711,10 @@ BlizzardABDisabler.HideBlizzard = function(self)
 		self.npeHooked = true
 	end
 
-	if (not self.microAlertHooked and _G.MainMenuMicroButton_ShowAlert) then
-		local HideAlerts = function()
-			local HelpTip = _G.HelpTip
-			if (HelpTip) then
-				HelpTip:HideAllSystem("MicroButtons")
-			end
-		end
-		_G.hooksecurefunc("MainMenuMicroButton_ShowAlert", HideAlerts)
+	local HelpTip = _G.HelpTip
+	if (not self.microAlertHooked and type(HelpTip) == "table" and type(HelpTip.Show) == "function") then
+		_G.hooksecurefunc(HelpTip, "Show", FadeMicroAlertTips)
+		FadeMicroAlertTips()
 		self.microAlertHooked = true
 	end
 

@@ -18,7 +18,7 @@ strings.utf8sub = function(text, first, last)
 	for char in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do chars[#chars + 1] = char end
 	return table.concat(chars, "", first, math.min(last, #chars))
 end
-strings.utf8lower = string.lower
+strings.utf8lower = function(text) return (text:lower():gsub("Ñ", "ñ")) end
 E.string = strings
 function GetLocale() return "enUS" end
 local location = { map = 1, key = false }
@@ -259,6 +259,50 @@ module.db.profile = savedProfile
 module.nameContext, module.editedNameContext = nil, nil
 eq(tag("npc"), "M. Dughan", "saved rules survive reload-style state reset")
 eq(module:GetEditedNameContext(), "default", "editor returns to default rules")
+local titleOption, titleInfo = group.args.showSurnameForTitles, { "names", "showSurnameForTitles" }
+eq(titleOption.hidden(), not forever, "title filter visible only on Forever")
+eq(titleOption.get(titleInfo), false, "title filter off by default")
+if forever then
+	group.args.friendlyPlayer.set({}, "first")
+	group.args.enemyPlayer.set({}, "first")
+	units.friend[1], units.friend[2] = "Sir", "Abaddon"
+	units.enemy[1], units.enemy[2] = "dOcToR", "Abraxas"
+	units.combined[1], units.combined[2] = "Professor Abrakadaver", nil
+	plate.unit = "friend"
+	eq(tag("friend"), "Sir", "disabled filter uses first name")
+	titleOption.set(titleInfo, true)
+	eq(titleOption.get(titleInfo), true, "title filter saved in profile")
+	eq(plate.Name.text, "Abaddon", "title toggle refreshes visible plate")
+	eq(tag("enemy"), "Abraxas", "case-insensitive title on hostile player")
+	eq(tag("combined"), "Abrakadaver", "title filter handles combined player name")
+	eq(tag("npc"), "M. Dughan", "title filter does not affect an NPC")
+	for _, case in ipairs({
+		{ "SEÑOR", "Abascál", "Abascál" },
+		{ "Sirena", "Abaddon", "Sirena" },
+		{ "Name", "Doctor", "Name" },
+		{ "Sir", "", "Sir" },
+		{ "Sir", SECRET, "Sir" },
+		{ "Sir", nil, "Sir" }
+	}) do
+		units.friend[1], units.friend[2] = case[1], case[2]
+		eq(tag("friend"), case[3], "title filter with " .. case[1] .. " / " .. tostring(case[2]))
+	end
+	units.friend[2] = "Abaddon"
+	group.args.friendlyPlayer.set({}, "full")
+	eq(plate.Name.text, "Sir Abaddon", "title filter preserves full name")
+	group.args.friendlyPlayer.set({}, "initial")
+	eq(plate.Name.text, "S. Abaddon", "title filter preserves abbreviated name")
+	group.args.editedNameContext.set({}, "world")
+	group.args.friendlyPlayer.set({}, "first")
+	eq(plate.Name.text, "Abaddon", "title filter applies to context override")
+	titleOption.set(titleInfo, false)
+	eq(plate.Name.text, "Sir", "turning filter off restores first name live")
+else
+	profile.showSurnameForTitles = true
+	units.friend[1], units.friend[2] = "Sir", "Retail Realm"
+	group.args.friendlyPlayer.set({}, "full")
+	eq(tag("friend"), "Sir", "title setting cannot display a Retail realm")
+end
 profile.enabled = false
 eq(group.hidden({ "names" }), true, "disabled module hides controls")
 eq(fallbackCalls > 0, true, "current display fallback exercised")

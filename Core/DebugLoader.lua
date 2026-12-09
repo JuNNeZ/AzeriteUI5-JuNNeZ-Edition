@@ -137,6 +137,10 @@ DebugLoader.OnInitialize = function(self)
 		self:RegisterChatCommand(command, function(input) return self:Dispatch(command, input) end)
 	end
 	self:ApplySavedSwitches()
+	if (ns.TaintTrace) then
+		self:RegisterChatCommand("aztaint", function(input) ns.TaintTrace:Command(input) end)
+		ns.TaintTrace:Resume()
+	end
 	if (ns.WoW10) then
 		self:RegisterEvent("SETTINGS_LOADED", "OnEvent")
 	end

@@ -75,6 +75,14 @@ local CLASS_SUGGESTIONS = {
 	EVOKER = { TOPLEFT = "364343" },                   -- Echo
 	PALADIN = { TOPLEFT = "53563" }                    -- Beacon of Light
 }
+-- Forever has no Atonement, Riptide, Renewing Mist, Echo or Beacon. These three exist on
+-- both clients as rank 1; ExpandRanks below adds the player's other ranks.
+if (ns.IsForever) then
+	CLASS_SUGGESTIONS = {
+		DRUID = { TOPLEFT = "774" },                    -- Rejuvenation
+		PRIEST = { TOPLEFT = "139", TOPRIGHT = "17" }   -- Renew, Power Word: Shield
+	}
+end
 GroupIndicators.ClassSuggestions = CLASS_SUGGESTIONS
 
 local frames = {}
@@ -118,6 +126,68 @@ GroupIndicators.ParseSpellList = function(text)
 		end
 	end
 	return spells, unknown, count
+end
+
+--[[ Spell ranks (Forever) ]]--
+
+-- Forever gives every rank its own spell ID, and a corner matches exact IDs, so a list
+-- holding Rejuvenation rank 1 (774) missed the rank actually cast. Every rank the player
+-- knows is in the spellbook API; "Show all spell ranks" only filters the spellbook frame
+-- (Blizzard_SpellBookFrame.lua IsHidingLowRank). Ranks the player does not know, from
+-- other healers with "Only mine" off, can still be listed by ID.
+local rankMap
+
+local BuildRankMap = function()
+	local map = {}
+	local book = C_SpellBook
+	local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player
+	local spellType = Enum and Enum.SpellBookItemType and Enum.SpellBookItemType.Spell
+	if (not book or not book.GetNumSpellBookSkillLines or not book.GetSpellBookSkillLineInfo
+		or not book.GetSpellBookItemInfo or bank == nil or spellType == nil) then
+		return map
+	end
+	for line = 1, book.GetNumSpellBookSkillLines() or 0 do
+		local info = book.GetSpellBookSkillLineInfo(line)
+		local offset, count = info and info.itemIndexOffset, info and info.numSpellBookItems
+		if (type(offset) == "number" and type(count) == "number") then
+			for slot = offset + 1, offset + count do
+				local item = book.GetSpellBookItemInfo(slot, bank)
+				local spellID, name = item and item.spellID, item and item.name
+				if (item and item.itemType == spellType and not IsSecret(spellID) and not IsSecret(name)
+					and type(spellID) == "number" and type(name) == "string" and name ~= "") then
+					local ranks = map[name]
+					if (not ranks) then
+						ranks = {}
+						map[name] = ranks
+					end
+					ranks[#ranks + 1] = spellID
+				end
+			end
+		end
+	end
+	return map
+end
+
+-- Adds to a parsed list every known rank of each spell in it. Forever only; elsewhere
+-- the list comes back as it went in.
+GroupIndicators.ExpandRanks = function(spells)
+	if (not ns.IsForever or type(spells) ~= "table" or not C_Spell or not C_Spell.GetSpellName) then
+		return spells
+	end
+	if (not rankMap) then
+		local ok, built = pcall(BuildRankMap)
+		rankMap = ok and built or {}
+	end
+	local expanded = {}
+	for spellID in pairs(spells) do
+		expanded[spellID] = true
+		local ok, name = pcall(C_Spell.GetSpellName, spellID)
+		local ranks = ok and not IsSecret(name) and type(name) == "string" and rankMap[name]
+		if (ranks) then
+			for _, rankID in ipairs(ranks) do expanded[rankID] = true end
+		end
+	end
+	return expanded
 end
 
 --[[ Sated ]]--
@@ -304,6 +374,7 @@ local GetCornerConfig = function(profile)
 	for _, corner in ipairs(CORNERS) do
 		local text = profile["groupCornerSpells" .. corner] or ""
 		local spells, _, count = GroupIndicators.ParseSpellList(text)
+		if (count > 0) then spells = GroupIndicators.ExpandRanks(spells) end
 		spellsByCorner[corner] = count > 0 and spells or nil
 		local ids = {}
 		for id in pairs(spells) do ids[#ids + 1] = id end
@@ -409,6 +480,17 @@ GroupIndicators.Refresh = function()
 	for frame in pairs(frames) do
 		Update(frame, "Refresh")
 	end
+end
+
+-- A new rank learned changes what the corners match. The spellbook is read again on
+-- the next update; corners whose list did not change keep their filters.
+if (ns.IsForever) then
+	local spellWatcher = CreateFrame("Frame")
+	spellWatcher:RegisterEvent("SPELLS_CHANGED")
+	spellWatcher:SetScript("OnEvent", function()
+		rankMap = nil
+		if (GetProfile().groupCorners) then GroupIndicators.Refresh() end
+	end)
 end
 
 -- For the harness.

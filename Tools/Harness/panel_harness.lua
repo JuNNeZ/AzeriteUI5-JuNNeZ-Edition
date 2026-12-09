@@ -3513,28 +3513,60 @@ do
 		check(not FramePanel:IsShown(), "and closes the frame settings panel")
 		Panel:Close()
 
-		-- In Edit Mode: More settings leaves it through Blizzard's own close path, out of combat only.
-		local closes, editActive = 0, true
+		-- Forever keeps the native editor open. Retail continues to use its close callback.
+		local closes, hides, editActive = 0, 0, true
+		local window = _G[ns.Prefix .. "OptionsPanel"]
+		local setFrameStrata = window.SetFrameStrata
+		local strata
+		window.SetFrameStrata = function(self, value)
+			strata = value
+			return setFrameStrata(self, value)
+		end
+		local oldTrace = ns.TaintTrace
+		local marks = {}
+		ns.TaintTrace = { Mark = function(_, label) marks[#marks + 1] = label end }
+		local oldHideUIPanel = HideUIPanel
+		_G.HideUIPanel = function() hides = hides + 1 end
 		_G.EditModeManagerFrame = {
 			IsEditModeActive = function() return editActive end,
 			onCloseCallback = function() closes = closes + 1 end
 		}
 		FramePanel:Open(anchor)
 		FramePanel:OpenMore()
-		check(closes == 1, "More settings closes Edit Mode through its own close path", closes)
+		local expectedCloses = ns.IsForever and 0 or 1
+		check(closes == expectedCloses, "More settings uses the native close callback only on Retail", closes)
+		check(Panel:IsShown() and Panel.selected == FramePanel.Settings[anchor:GetKey()].section[1],
+			"More settings opens the selected frame's full options in Edit Mode", Panel.selected)
+		check(strata == (ns.IsForever and "DIALOG" or "HIGH"), "only the Forever Edit Mode handoff raises the options strata", strata)
+		check((ns.IsForever and #marks == 2 and marks[2]:find("after opening", 1, true)) or (not ns.IsForever and #marks == 0),
+			"Forever traces the options handoff before and after the open")
+		Panel:Close()
+		Panel:Open()
+		check(strata == "HIGH", "a normal options open restores the standard strata", strata)
+		Panel:Close()
+
+		_G.EditModeManagerFrame.onCloseCallback = nil
+		FramePanel:Open(anchor)
+		FramePanel:OpenMore()
+		local expectedHides = ns.IsForever and 0 or 1
+		check(hides == expectedHides, "More settings uses the panel-hide fallback only on Retail", hides)
 		Panel:Close()
 		local realLockdown = InCombatLockdown
 		_G.InCombatLockdown = function() return true end
 		FramePanel:Open(anchor)
 		FramePanel:OpenMore()
-		check(closes == 1, "in combat Edit Mode is left alone", closes)
+		check(closes == expectedCloses and hides == expectedHides, "in combat Edit Mode is left open", hides)
+		Panel:Close()
 		_G.InCombatLockdown = realLockdown
 		editActive = false
 		FramePanel:Open(anchor)
 		FramePanel:OpenMore()
-		check(closes == 1, "outside Edit Mode nothing is closed", closes)
+		check(closes == expectedCloses and hides == expectedHides and strata == "HIGH", "outside Edit Mode the standard options open leaves the native frame alone")
 		Panel:Close()
 		_G.EditModeManagerFrame = nil
+		_G.HideUIPanel = oldHideUIPanel
+		ns.TaintTrace = oldTrace
+		window.SetFrameStrata = setFrameStrata
 
 		-- Debug tools -> Smooth bars -> Toggle preview builds the side-by-side bars and toggles them.
 		local debugGroup = options.args["Debug tools"]

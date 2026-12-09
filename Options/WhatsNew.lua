@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.60.0-JuNNeZ",
+		items = {
+			{ text = "25- and 40-player raid frames show your HoTs and important debuffs under each health bar.", page = "Group Frames" },
+			{ text = "Forever: corner dots now match every rank of the spells you list.", page = "Group Frames" },
+			{ text = "Forever: nameplates can show the surname when a first name is a title.", page = "Nameplates" },
+		},
+	},
+	{
 		version = "5.59.0-JuNNeZ",
 		items = {
 			{ text = "Try Tank, Healer, Arena or Explorer. Pick Standard / DPS to return to your usual layout.", page = "Layout Presets" },

@@ -10,6 +10,28 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.60.0-JuNNeZ (2026-12-09) - Raid Frame Auras and Forever Fixes
+
+### Highlights
+
+- **Buffs and debuffs on the 25- and 40-player raid frames.** Each member now has a row under the health bar. It shows your own short buffs, such as heal-over-time spells and shields, and dispellable, boss and other debuffs. Before, only the large center debuff appeared. Long raid buffs are left out so that your heals stay visible. Turn the row off under `/az → Group Frames → Raid Frames (25)` or `(40)` → **Show auras**. The icons ignore the mouse, so click-casting on the frames still works.
+- **Corner dots recognize every spell rank on Forever.** Forever gives each rank of a spell its own ID, so a corner listing rank 1 of Rejuvenation missed the rank you actually cast. Each spell in a corner list now covers every rank you know, and newly learned ranks are picked up automatically. **Use my class's suggestions** on Forever now fills only spells that exist there.
+- **Use surnames for titles on Forever nameplates.** Enable it under `/az → Nameplates → Names` when you use **First name only**. Players whose first name is a title, such as Sir or Doctor, then show their surname.
+- **Forever action bars no longer break after opening the spellbook.** AzeriteUI closed Blizzard's micro-menu tips itself, which could block the action bars in combat after the spellbook was opened. The tips are now only made invisible and click-through, and Blizzard closes them itself.
+- **More Settings keeps Forever Edit Mode open.** On Forever, choosing **More Settings** from a mover's quick settings opens the full AzeriteUI options above Edit Mode. Save or discard your Edit Mode changes with Blizzard's own buttons.
+
+### Development
+
+- Traced the intermittent Forever action-bar block to its source. `/aztaint on` starts an opt-in recorder that stays on across reloads. It records when Blizzard's action-bar fields first become tainted, and what happened just before. `/aztaint export` opens the report for copying, and `/aztaint off` stops recording. The first captured report pointed at the micro-menu tip handling. An isolated model of Blizzard's real tip and action-bar code confirmed that origin and the fix.
+- Prepared the Target castbar for the Retail 12.2 PTR, which restricts how secret timer values may crop textures. Where that restriction applies, the castbar falls back to its native timer texture and keeps its fill direction and spark.
+- The raid aura row uses the same client-side aura list as the party and 5-player raid frames, so it keeps updating in combat. Rank matching reads the spellbook, which lists every rank even when the spellbook window hides lower ones.
+
+### Access and known limits
+
+- All changes were checked offline. Placement of the raid aura row, click-casting through it, corner dots with higher ranks, and the Forever action-bar and Edit Mode fixes still need in-game confirmation.
+- Corner dots match only the ranks your character knows. To track another healer's ranks with **Only mine** off, add their spell IDs.
+- The missing incoming-heal overlay reported on Forever raid frames is still being investigated.
+
 ## 5.59.0-JuNNeZ (2026-12-06) - Role Layout Presets
 
 ### Highlights

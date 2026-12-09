@@ -455,6 +455,13 @@ local GenerateOptions = function()
 					},
 					friendlyPlayer = NameFormatOption("friendlyPlayer", L["Friendly player names"], 2),
 					enemyPlayer = NameFormatOption("enemyPlayer", L["Enemy player names"], 3),
+					showSurnameForTitles = {
+						name = L["Use surnames for titles"],
+						desc = L["In First name only mode, show the surname if a player's first name is a title such as Sir or Doctor."],
+						order = 3.5, type = "toggle", width = "full",
+						hidden = function() return not ns.IsForever end,
+						set = setter, get = getter
+					},
 					friendlyNPC = NameFormatOption("friendlyNPC", L["Friendly NPC names"], 4),
 					enemyNPC = NameFormatOption("enemyNPC", L["Enemy NPC names"], 5),
 					showLevels = {

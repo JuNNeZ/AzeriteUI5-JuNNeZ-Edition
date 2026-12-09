@@ -41,6 +41,7 @@ local API = ns.API
 -- Lua API
 local math_floor = math.floor
 local string_gsub = string.gsub
+local string_utf8lower = string.utf8lower
 local tonumber = tonumber
 local unpack = unpack
 
@@ -116,6 +117,7 @@ local defaults = { profile = ns:Merge({
 	-- Forever's UnitName returns a surname instead of a realm as its second result.
 	friendlyPlayerNameFormat = "first",
 	enemyPlayerNameFormat = "first",
+	showSurnameForTitles = false,
 	abbreviateNPCNames = false,
 	-- Empty rules inherit the previous global choices; context overrides inherit the defaults.
 	nameFormats = {},
@@ -767,6 +769,19 @@ local CONTENT_DEFAULTS = defaults.profile.contentSettings
 -- Name contexts are independent of distance/alpha contexts, so adding cities does not change CVars.
 local NAME_CONTEXTS = { "default", "city", "world", "dungeon", "mythicplus", "raid", "battleground", "arena" }
 local NAME_KINDS = { friendlyPlayer = true, enemyPlayer = true, friendlyNPC = true, enemyNPC = true }
+-- Exact first-name matches for Forever players using titles as names.
+local TITLE_FIRST_NAMES = {
+	sir = true, dame = true, mister = true, mr = true, miss = true, mrs = true, ms = true,
+	doctor = true, dr = true, professor = true, prof = true,
+	doktor = true, herr = true, frau = true, monsieur = true, madame = true,
+	["señor"] = true, ["señora"] = true, senor = true, senora = true,
+	lord = true, lady = true, baron = true, baroness = true, count = true, countess = true,
+	duke = true, duchess = true, prince = true, princess = true, king = true, queen = true,
+	emperor = true, empress = true,
+	captain = true, admiral = true, commander = true, general = true, marshal = true,
+	colonel = true, major = true, lieutenant = true, sergeant = true, sgt = true, corporal = true,
+	bishop = true, brother = true, sister = true, father = true, mother = true, saint = true, reverend = true
+}
 local IsPlayerNameKind = function(kind)
 	return kind == "friendlyPlayer" or kind == "enemyPlayer"
 end
@@ -851,8 +866,12 @@ local GetNamePlateDisplayName = function(unit)
 				name, surname = first, last
 			end
 		end
-		if (mode == "first") then return name end
+		if (mode == "first") then
+			local profile = NamePlatesMod.db and NamePlatesMod.db.profile
+			if (not (profile and profile.showSurnameForTitles and TITLE_FIRST_NAMES[string_utf8lower(name)])) then return name end
+		end
 		if (IsSecretValue(surname) or type(surname) ~= "string" or surname == "") then return name end
+		if (mode == "first") then return surname end
 		if (mode == "initial") then return string.utf8sub(name, 1, 1) .. ". " .. surname end
 		return name .. " " .. surname
 	end

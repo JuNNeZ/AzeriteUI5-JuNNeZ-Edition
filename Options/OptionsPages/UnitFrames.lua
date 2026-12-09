@@ -1768,6 +1768,11 @@ local GenerateOptions = function()
 			desc = L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."],
 			order = 15, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
 		}
+		suboptions.args.showAuras = {
+			name = L["Show auras"],
+			desc = L["Show buffs and debuffs on this unit frame."],
+			order = 16, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
+		}
 		options.args.raid25 = suboptions
 	end
 
@@ -1815,6 +1820,11 @@ local GenerateOptions = function()
 			name = L["Glow frame for dispellable debuffs"],
 			desc = L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."],
 			order = 15, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
+		}
+		suboptions.args.showAuras = {
+			name = L["Show auras"],
+			desc = L["Show buffs and debuffs on this unit frame."],
+			order = 16, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
 		}
 		options.args.raid40 = suboptions
 	end

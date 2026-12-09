@@ -1176,10 +1176,9 @@ ns.GetTargetCastCropMode = GetTargetCastCropMode
 -- GetElapsedPercent. Goldpaw's "trick to avoiding math on secret values" comment
 -- is on the SetAllPoints line for this reason.
 --
--- The percent is never read. SetTexCoord is the one primitive documented
--- `SecretArguments = "AllowedWhenTainted"`, so a secret percent can be handed
--- straight to it -- required, because UnitCastingDuration is `SecretReturns`.
--- Do not compare or do arithmetic on `percent` anywhere in here.
+-- The percent is passed through without reading it. On clients with secret
+-- tags, SetTexCoord additionally requires secret coordinates to be Quantity.
+local secretQuantityTag = Enum and Enum.SecretTag and Enum.SecretTag.Quantity
 local ApplyTargetOverlayCastFill = function(cast, durationPayload)
 	if (not cast) then
 		return false
@@ -1208,7 +1207,14 @@ local ApplyTargetOverlayCastFill = function(cast, durationPayload)
 		end
 		return durationPayload:GetElapsedPercent(0)
 	end)
-	if (not okPercent or percent == nil) then
+	if (not okPercent) then
+		return false
+	end
+	if (issecretvalue and issecretvalue(percent)) then
+		if (hassecrettag and secretQuantityTag and not hassecrettag(percent, secretQuantityTag)) then
+			return false
+		end
+	elseif (percent == nil) then
 		return false
 	end
 
@@ -1303,14 +1309,12 @@ local ApplyTargetNativeCastVisualFromTimer = function(cast, durationPayload, sou
 	if (overlayMode) then
 		overlayApplied = ApplyTargetOverlayCastFill(cast, durationPayload)
 	end
-	if (overlayMode) then
+	if (overlayMode and (overlayApplied or not (hassecrettag and secretQuantityTag))) then
 		-- The statusbar texture is now nothing but a geometry driver. It must stay
 		-- shown so the engine keeps resizing it -- the overlay is anchored to it --
 		-- but it must not be seen, or the uncropped art shows through underneath.
 		--
-		-- This happens whether or not the crop resolved. A frame where the duration
-		-- object yields nothing should hold the overlay at its last texcoord, not
-		-- flash the uncropped statusbar art.
+		-- Older clients can hold the last crop when the duration yields nothing.
 		if (nativeTexture and nativeTexture.SetAlpha) then
 			nativeTexture:SetAlpha(0)
 		end
@@ -1322,9 +1326,8 @@ local ApplyTargetNativeCastVisualFromTimer = function(cast, durationPayload, sou
 		end
 		ApplyTargetFakeCastVertexColor(cast)
 	else
-		-- Legacy path: the statusbar's own texture is the visible art. Known to
-		-- scale rather than fill on a timer-driven bar; kept only so the two can
-		-- be compared with `/azdebugtarget crop native`.
+		-- Show the native timer art when requested or when a client with secret
+		-- tags cannot provide a usable crop. The texture can scale with the fill.
 		if (nativeTexture and nativeTexture.SetAlpha) then
 			nativeTexture:SetAlpha(1)
 		end

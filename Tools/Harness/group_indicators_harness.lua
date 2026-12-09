@@ -244,5 +244,72 @@ local fresh = NewFrame("AzeriteUIRaid25", "raid2")
 fresh:PostUpdate("ForceUpdate")
 check(fresh.CornerIndicators == nil, "no container template: no corners, no error")
 
+-- Retail: lists are matched as written, no spellbook read.
+check(GI.ExpandRanks({ [774] = true })[1058] == nil, "Retail: no rank expansion")
+check(GI.ClassSuggestions.PRIEST.BOTTOMLEFT == "194384", "Retail: Atonement suggested")
+
+-- Forever: every rank has its own ID (2026-12-09, Neil's raid corner dots). Load the
+-- module again as Forever, with a spellbook holding three Rejuvenation ranks.
+C_XMLUtil = { GetTemplateInfo = function(name) return name == "CustomAuraContainerTemplate" and {} or nil end }
+Enum = { SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, Flyout = 4 } }
+local book = {
+	{ spellID = 774, name = "Rejuvenation", itemType = 1 },
+	{ spellID = 1058, name = "Rejuvenation", itemType = 1 },
+	{ spellID = 139, name = "Renew", itemType = 1 },
+	{ spellID = 1430, name = "Rejuvenation", itemType = 1 },
+	{ spellID = 9999, name = "Rejuvenation", itemType = 4 },   -- a flyout, not a spell
+	{ spellID = secret(5), name = "Rejuvenation", itemType = 1 } -- never read
+}
+C_SpellBook = {
+	GetNumSpellBookSkillLines = function() return 1 end,
+	GetSpellBookSkillLineInfo = function() return { itemIndexOffset = 0, numSpellBookItems = #book } end,
+	GetSpellBookItemInfo = function(slot) return book[slot] end
+}
+local names = { [774] = "Rejuvenation", [1058] = "Rejuvenation", [1430] = "Rejuvenation", [139] = "Renew", [17] = "Power Word: Shield" }
+C_Spell.GetSpellName = function(id) return names[id] end
+
+local foreverCallback, watcher
+local foreverNS = {
+	Prefix = "AzeriteUI", IsForever = true,
+	oUF = { RegisterInitCallback = function(_, fn) foreverCallback = fn end },
+	GetModule = function(_, name) if name == "UnitFrames" then return { db = { profile = profile } } end end
+}
+local plainCreateFrame = CreateFrame
+CreateFrame = function(kind, ...)
+	local w = plainCreateFrame(kind, ...)
+	function w:RegisterEvent(event) self.registered = event end
+	function w:SetScript(_, fn) self.onEvent = fn; watcher = self end
+	return w
+end
+assert(loadfile(root .. "/Components/UnitFrames/GroupIndicators.lua"))("AzeriteUI5_JuNNeZ_Edition", foreverNS)
+local FGI = foreverNS.GroupIndicators
+
+local expanded = FGI.ExpandRanks({ [774] = true })
+check(expanded[774] and expanded[1058] and expanded[1430], "Forever: rank 1 brings every known rank")
+check(not expanded[139], "Forever: another spell is not added")
+check(not expanded[9999], "Forever: flyouts are not ranks")
+check(FGI.ClassSuggestions.PRIEST.BOTTOMLEFT == nil and FGI.ClassSuggestions.SHAMAN == nil, "Forever: no Retail-only suggestions")
+check(FGI.ClassSuggestions.DRUID.TOPLEFT == "774", "Forever: Rejuvenation suggested")
+check(watcher and watcher.registered == "SPELLS_CHANGED", "Forever: watches SPELLS_CHANGED")
+
+callback = foreverCallback
+profile.groupCorners, profile.groupCornerOnlyMine = true, true
+profile.groupCornerSpellsTOPLEFT, profile.groupCornerSpellsTOPRIGHT = "774", ""
+profile.groupCornerSpellsBOTTOMLEFT, profile.groupCornerSpellsBOTTOMRIGHT = "", ""
+local druidRaid = NewFrame("AzeriteUIRaid25", "raid3")
+druidRaid:PostUpdate("ForceUpdate")
+local corner = druidRaid.CornerIndicators and druidRaid.CornerIndicators.TOPLEFT
+local include = corner and corner.group.opts.candidateFilters.includeSpellIDs
+check(include and include[774] and include[1058] and include[1430], "Forever: the corner matches every rank")
+
+-- A rank learned later reaches the corner after SPELLS_CHANGED.
+book[#book + 1] = { spellID = 2090, name = "Rejuvenation", itemType = 1 }
+names[2090] = "Rejuvenation"
+check(not FGI.ExpandRanks({ [774] = true })[2090], "Forever: spellbook is cached")
+watcher.onEvent(watcher, "SPELLS_CHANGED")
+include = corner.group.opts.candidateFilters.includeSpellIDs
+check(include[2090], "Forever: a new rank reaches the corner after SPELLS_CHANGED")
+CreateFrame = plainCreateFrame
+
 print(string.format("Group indicators: %d checks, %d failures (offline only).", checks, failures))
 if (failures > 0) then os.exit(1) end

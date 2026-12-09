@@ -37,6 +37,7 @@ local env = setmetatable({}, { __index = _G })
 env.type = function(v) return secrets[v] or type(v) end
 env.issecretvalue = function(v) return secrets[v] ~= nil end
 env.IsSecretValue = env.issecretvalue
+env.Enum = { SecretTag = { Quantity = 0 }, StatusBarTimerDirection = { ElapsedTime = 0, RemainingTime = 1 } }
 local API = {
 	TryCall = function(fn, ...) return pcall(fn, ...) end,
 	IsSafeNumber = function(v) return not env.issecretvalue(v) and type(v) == "number" end,
@@ -103,6 +104,7 @@ end
 env.GetTargetBarGrowth = function(cast) return cast.growth end
 env.ApplyTargetNativeCastVertexColor = function(cast) cast.nativeColorCalls = (cast.nativeColorCalls or 0) + 1 end
 env.ApplyTargetFakeCastVertexColor = function(cast) cast.fakeColorCalls = (cast.fakeColorCalls or 0) + 1 end
+env.UpdateTargetBarSpark = function(cast) cast.sparkUpdates = (cast.sparkUpdates or 0) + 1 end
 env.ns = { API = API, UnitFrame = { ShouldColorCastSpellTextByState = function() return false end } }
 local function compile(text)
 	local chunk = assert(loadstring(text, "=target castbar helpers"))
@@ -111,11 +113,13 @@ end
 compile(slice(read("Components/UnitFrames/Functions.lua"), "local InterruptVisualColors =", "local InterruptCastBarRefreshFrame ="))
 local T = compile("local GetTargetCastVisualGrowth = GetTargetBarGrowth\n"
 	.. slice(target, "local GetTargetCastCropDriver = function", "local ApplyTargetFakeCastVertexColor\n")
-	.. slice(target, "local ApplyTargetOverlayCastFill = function", "local IsTargetCastBarInterruptColorEnabled = function")
+	.. slice(target, "local GetTargetCastCropMode = function", "local IsTargetCastBarInterruptColorEnabled = function")
+	.. slice(target, "local ApplyTargetNativeCastVisualFromTimer = function", "local ShouldPreferTimerDriverForTargetCast = function")
 	.. slice(target, "local IsTargetCastBarInterruptColorEnabled = function", "GetTargetCastVisualGrowth = function")
 	.. slice(target, "local ShouldColorTargetCastBarByInterruptState = function", "local Cast_PostCastInterruptible = function")
 	.. "\nreturn { Driver = GetTargetCastCropDriver, Fill = ApplyTargetSimpleCastFakeFillByPercent,"
-	.. " Overlay = ApplyTargetOverlayCastFill, Refresh = Cast_RefreshInterruptVisuals, ReadFlag = GetTargetCurrentNotInterruptible }\n")
+	.. " Overlay = ApplyTargetOverlayCastFill, Timer = ApplyTargetNativeCastVisualFromTimer,"
+	.. " Refresh = Cast_RefreshInterruptVisuals, ReadFlag = GetTargetCurrentNotInterruptible }\n")
 -- The text switch is a separate unchanged feature; only the bar colour is under test.
 env.ShouldColorTargetSpellTextByState = function() return false end
 
@@ -125,6 +129,7 @@ local function Cast()
 	function cast:GetWidth() return self.width end
 	function cast:GetStatusBarTexture() return self.native end
 	function cast:SetStatusBarColor(...) self.colorApplied = { ... } end
+	function cast:SetTimerDuration(payload, smoothing, direction) self.timer, self.direction = payload, direction end
 	function cast.Text:SetTextColor(...) self.colorApplied = { ... } end
 	return cast
 end
@@ -166,6 +171,27 @@ T.Fill(cast, .6)
 check(cast.FakeFill.anchorWrites == writes, "same fallback driver avoids repeated anchor mutations")
 duration.GetElapsedPercent = function() return secret("number") end
 check(T.Overlay(cast, duration) and env.issecretvalue(cast.FakeFill.coords[1]), "normal timer overlay still forwards secret crop untouched")
+
+local taggedPercent, untaggedPercent = secret("number"), secret("number")
+env.hassecrettag = function(value, tag) return tag == env.Enum.SecretTag.Quantity and value == taggedPercent end
+local setTexCoord = cast.FakeFill.SetTexCoord
+function cast.FakeFill:SetTexCoord(a, b, ...)
+	assert(a ~= untaggedPercent and b ~= untaggedPercent, "PTR rejects untagged secret coordinates")
+	setTexCoord(self, a, b, ...)
+end
+duration.GetElapsedPercent = function() return untaggedPercent end
+check(T.Timer(cast, duration) and cast.native.alpha == 1 and not cast.FakeFill.shown,
+	"untagged secret elapsed percent falls back to native art without writing coordinates")
+check(cast.timer == duration and cast.direction == env.Enum.StatusBarTimerDirection.ElapsedTime and cast.sparkUpdates == 1,
+	"native fallback retains elapsed timer and spark update")
+cast.channeling = true
+duration.GetRemainingPercent = function() return taggedPercent end
+check(T.Timer(cast, duration) and cast.native.alpha == 0 and cast.FakeFill.shown and cast.FakeFill.coords[1] == taggedPercent
+	and cast.direction == env.Enum.StatusBarTimerDirection.RemainingTime, "tagged channel keeps cropped art and remaining timer")
+duration.GetRemainingPercent = function() return .45 end
+check(T.Timer(cast, duration) and cast.FakeFill.coords[1] == .45, "readable channel crop still works on tagged clients")
+duration.GetRemainingPercent = function() return nil end
+check(T.Timer(cast, duration) and cast.native.alpha == 1 and not cast.FakeFill.shown, "missing crop does not reuse stale art on tagged clients")
 
 -- Actual shared resolver plus target refresh. Cached status deliberately contradicts raw status.
 cast = Cast()

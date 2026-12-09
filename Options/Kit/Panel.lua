@@ -2406,7 +2406,7 @@ end
 --------------------------------------------------------------------------
 -- Entry points
 --------------------------------------------------------------------------
-Panel.Open = function(self, key)
+Panel.Open = function(self, key, asDialog)
 	local options = GetOptions()
 	if (not options) then return false end
 
@@ -2424,6 +2424,7 @@ Panel.Open = function(self, key)
 	self.changedByPage = {}
 	self:BuildRail()
 
+	frame:SetFrameStrata(asDialog and "DIALOG" or "HIGH")
 	frame:Show()
 	frame:Raise()
 
@@ -2443,8 +2444,8 @@ end
 -- A full path is unambiguous, including nested sections with the same name.
 -- Existing What's New links can keep using a heading label; resolve those from
 -- the complete structure so even an inactive tab can be opened.
-Panel.OpenSection = function(self, key, label)
-	if (not self:Open(key)) then return false end
+Panel.OpenSection = function(self, key, label, asDialog)
+	if (not self:Open(key, asDialog)) then return false end
 	local options = GetOptions()
 	local moved = not (options and Config.GetSubOption(options, key)) and MovedPage(key)
 	key = ResolvePageKey(options, key)
