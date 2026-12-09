@@ -249,6 +249,58 @@ end
 -- secure header children and recycled nameplate frames. No library edits.
 ns.oUF:RegisterInitCallback(Initialize)
 
+-- Read-only report for /azdebug healpred: every gate between a frame and drawn
+-- incoming heals, in the order Initialize, Update and Layout check them. Secret
+-- values are reported as secret, never read. (Raid 25 drew nothing on Forever for
+-- Neil while party frames worked, 2026-12-09; no difference was found offline.)
+API.DescribeHealthPrediction = function(self)
+	local IsSecret = function(v) return type(issecretvalue) == "function" and issecretvalue(v) or false end
+	local Read = function(v) if (IsSecret(v)) then return "<secret>" end return v end
+	local lines = {}
+	local Add = function(key, value) lines[#lines + 1] = { key, tostring(value) } end
+	local health, element = self.Health, self.HealthPrediction
+	Add("style", self.style)
+	Add("unit", Read(self.unit))
+	Add("health", health ~= nil)
+	Add("element", element ~= nil)
+	if (not health or not element) then return lines end
+	Add("elementEnabled", self.IsElementEnabled and self:IsElementEnabled("HealthPrediction") or false)
+	Add("values (oUF Enable ran)", element.values ~= nil)
+	Add("api calculator", CreateUnitHealPredictionCalculator ~= nil)
+	Add("api detailed", UnitGetDetailedHealPrediction ~= nil)
+	Add("health.CreateMaskTexture", health.CreateMaskTexture ~= nil)
+	Add("element.SetAlphaFromBoolean", element.SetAlphaFromBoolean ~= nil)
+	Add("shapedPrediction (Initialize ran)", element.shapedPrediction == true)
+	Add("registered for refresh", frames[self] == true)
+	local native = health:GetStatusBarTexture()
+	local path = health._cachedTexture or (native and native:GetTexture())
+	Add("bar texture", Read(path))
+	Add("shape", type(path) == "string" and shapes[path:lower()] or "none (Layout hides)")
+	Add("orientation", Read(health:GetOrientation()))
+	Add("health width", Read(health:GetWidth()))
+	local profile = GetProfile()
+	Add("showIncomingHeals", profile.showIncomingHeals ~= false)
+	Add("disabled by global switch", _G.__AzeriteUI_DISABLE_HEALTH_PREDICTION and true or false)
+	if (not element.shapedPrediction) then return lines end
+	Add("layout cached", element.shapedLayout ~= nil)
+	if (element.shapedLayout) then Add("layout width", element.shapedLayout.width) end
+	local calc = element.shapedValues
+	local unit = self.unit
+	if (calc and unit and not IsSecret(unit) and UnitExists(unit)) then
+		UnitGetDetailedHealPrediction(unit, "player", calc)
+		local incoming = calc:GetIncomingHeals()
+		Add("incoming now", Read(incoming))
+		Add("maximum now", Read(calc:GetMaximumHealth()))
+	end
+	local driver = element.healingAll
+	Add("heal driver shown/visible", tostring(driver:IsShown()) .. "/" .. tostring(driver:IsVisible()))
+	Add("heal art shown", driver.Art:IsShown())
+	Add("heal driver level / health level", tostring(driver:GetFrameLevel()) .. " / " .. tostring(health:GetFrameLevel()))
+	Add("heal driver width", Read(driver:GetWidth()))
+	Add("heal driver alpha / art alpha", tostring(Read(driver:GetEffectiveAlpha())) .. " / " .. tostring(Read(driver.Art:GetAlpha())))
+	return lines
+end
+
 -- Refresh display preferences immediately, including nameplates and headers.
 API.RefreshHealthPrediction = function()
 	for frame in pairs(frames) do

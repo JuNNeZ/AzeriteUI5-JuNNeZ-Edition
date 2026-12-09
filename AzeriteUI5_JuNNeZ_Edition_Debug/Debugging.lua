@@ -3627,6 +3627,38 @@ local function FindUnitButtonUnderMouse()
 	return nil
 end
 
+-- /azdebug healpred: hover a unit frame or nameplate; prints each gate between the
+-- frame and its drawn incoming heals (Components/UnitFrames/HealthPrediction.lua).
+local function DumpHealPredictionDiagnostics()
+	local foci = GetMouseFoci and GetMouseFoci()
+	local frame = (type(foci) == "table" and foci[1]) or (GetMouseFocus and GetMouseFocus()) or nil
+	for _ = 1, 12 do
+		if (type(frame) ~= "table") then break end
+		if (rawget(frame, "HealthPrediction") or (frame.HealthPrediction and frame.style)) then break end
+		frame = ProbeMethod(frame, "GetParent")
+	end
+	if (type(frame) ~= "table" or not frame.HealthPrediction) then
+		SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", "hover a unit frame with a health bar first.")
+		return
+	end
+	local describe = ns.API and ns.API.DescribeHealthPrediction
+	if (not describe) then
+		SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", "this build has no prediction report.")
+		return
+	end
+	local element = frame.HealthPrediction
+	if (element.ForceUpdate) then pcall(element.ForceUpdate, element) end
+	local ok, lines = pcall(describe, frame)
+	if (not ok) then
+		SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", "report failed:", tostring(lines))
+		return
+	end
+	SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", tostring(frame:GetName() or frame.style))
+	for _, line in ipairs(lines) do
+		SafePrint("|cfff0f0f0", " " .. line[1] .. ":", line[2])
+	end
+end
+
 -- Read-only copies of the unit classification in SECURE_ACTIONS.togglemenu, the right
 -- click action oUF gives AzeriteUI unit frames, and in CompactUnitFrame_OpenMenu, the
 -- function behind Blizzard's raid frames. A flag the client hides reads as false.
@@ -4077,6 +4109,7 @@ local function PrintDebugHelp()
 	print("|cfff0f0f0  /azdebug onupdatemode|r  (a new frame's OnUpdate mode)")
 	print("|cfff0f0f0  /azdebug editmode|r  (what Edit Mode is showing: previews, overlays, checkboxes)")
 	print("|cfff0f0f0  /azdebug tooltips|r  (what the compare tooltip joins and the aura tooltip style last did)")
+	print("|cfff0f0f0  /azdebug healpred|r  (hover a unit frame; why incoming heals do or do not draw)")
 	print("|cfff0f0f0  /azdebug unitmenu|r  (hover a unit frame; which menu it opens, replaced menu code)")
 	print("|cfff0f0f0  /azdebug unitmenu trace [on|off|toggle]|r")
 	print("|cfff0f0f0  /azdebug nameplates [unit]|r")
@@ -5604,6 +5637,9 @@ Debugging.DebugMenu = function(self, input)
 		if (ns.PrintEditModeDiagnostics) then return ns.PrintEditModeDiagnostics() end
 		print("|cff33ff99", "AzeriteUI /azdebug editmode:", "not loaded.")
 		return
+	end
+	if (cmd == "healpred") then
+		return DumpHealPredictionDiagnostics()
 	end
 	if (cmd == "unitmenu") then
 		local sub, token = rest:match("^(%S*)%s*(%S*)")

@@ -103,19 +103,31 @@ end
 
 --[[ Spell lists ]]--
 
+local LookUpName = function(name)
+	if (name == "" or not C_Spell or not C_Spell.GetSpellIDForSpellIdentifier) then return end
+	local ok, id = pcall(C_Spell.GetSpellIDForSpellIdentifier, name)
+	if (ok and not IsSecret(id) and type(id) == "number") then return id end
+end
+
 -- "774, Renew; 61295" -> { [774] = true, [139] = true, [61295] = true }. Names go
 -- through the client's own lookup; anything it does not know is dropped and reported
 -- by GroupIndicators.ParseSpellList's second return.
+-- People also write a note after the ID ("21850 Rank 2 GotW") or a rank after the
+-- name ("Thorns (Rank 6)", "Renew Rank 3"). Both used to be refused whole, and a
+-- refused field is not saved, so the list looked accepted and was gone on the next
+-- open (Neil, Forever, 2026-12-09). A leading ID wins; a name is tried as written,
+-- then without its rank (on Forever every rank is matched anyway, see ExpandRanks).
 GroupIndicators.ParseSpellList = function(text)
 	local spells, unknown, count = {}, {}, 0
 	if (type(text) ~= "string") then return spells, unknown, 0 end
 	for word in text:gmatch("[^,;\n]+") do
 		word = word:match("^%s*(.-)%s*$")
 		if (word ~= "") then
-			local spellID = tonumber(word)
-			if (not spellID and C_Spell and C_Spell.GetSpellIDForSpellIdentifier) then
-				local ok, id = pcall(C_Spell.GetSpellIDForSpellIdentifier, word)
-				if (ok and not IsSecret(id) and type(id) == "number") then spellID = id end
+			local spellID = tonumber(word) or tonumber(word:match("^(%d+)[%s%(%-:]"))
+			if (not spellID) then
+				spellID = LookUpName(word)
+					or LookUpName((word:gsub("%s*%b()%s*$", "")))
+					or LookUpName((word:gsub("%s+[Rr]ank%s*%d+%s*$", "")))
 			end
 			if (spellID and spellID > 0 and spellID == math.floor(spellID)) then
 				if (not spells[spellID]) then count = count + 1 end

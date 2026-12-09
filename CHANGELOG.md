@@ -10,6 +10,22 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.60.1-JuNNeZ (2026-12-09) - Corner Spell Lists and Heal Prediction Readout
+
+### Highlights
+
+- **Corner spell lists keep notes you add.** An entry such as `21850 Rank 2 GotW` was refused, and the box emptied after you pressed Return. The leading ID is now kept and the note ignored. A spell name followed by a rank, such as `Rejuvenation (Rank 5)` or `Thorns Rank 6`, is also recognized. Entries that match no spell are still refused. Set the lists under `/az → Group Frames → Group Indicators`.
+- **`/aztaint clear`** starts a fresh taint recording without turning the recorder on or off, so a new test begins with an empty report.
+
+### Development
+
+- Added `/azdebug healpred` to find why the incoming-heal overlay is missing on the 25-player raid frames on Forever while party frames show it. Hover a unit frame and run it. It lists each step between the frame and the drawn overlay: whether the element is active, the bar's shape and size, the healing incoming right now (hidden values stay hidden), and whether the overlay is shown and visible. Comparing a raid frame with a party frame during a heal shows where the raid frame stops.
+- Reproduced the lost corner list with the real options controls before the fix: the refused entry was not saved, and the box emptied on its next refresh.
+
+### Access and known limits
+
+- Checked offline only. The missing incoming-heal overlay on the 25-player raid frames is not fixed yet; the readout is there to find the cause.
+
 ## 5.60.0-JuNNeZ (2026-12-09) - Raid Frame Auras and Forever Fixes
 
 ### Highlights

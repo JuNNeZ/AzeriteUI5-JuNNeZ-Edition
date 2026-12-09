@@ -254,6 +254,14 @@ function Trace:Command(input)
 		if (capture) then capture.enabled = nil end
 		self:Stop()
 		print("AzeriteUI taint trace is off. Use /aztaint export to copy the saved capture.")
+	elseif (command == "clear") then
+		-- Starts a fresh capture (first observations, blocks, history) and keeps on/off.
+		local wasRunning = self.states and true
+		self:Stop()
+		ns.db.global.taintTrace = { history = {}, first = {}, firstTransition = {}, blocks = 0,
+			enabled = capture and capture.enabled or nil }
+		if (wasRunning) then self:Start("Recording cleared") end
+		print("AzeriteUI taint trace cleared.")
 	elseif (command == "export") then
 		if (not capture) then
 			print("AzeriteUI taint trace: no capture. Use /aztaint on to start.")
@@ -267,6 +275,6 @@ function Trace:Command(input)
 		end
 	else
 		print("AzeriteUI taint trace: " .. (self.states and "on" or "off") .. ". Matching blocks: " .. (capture and capture.blocks or 0))
-		print("/aztaint on | off | status | export")
+		print("/aztaint on | off | status | export | clear")
 	end
 end

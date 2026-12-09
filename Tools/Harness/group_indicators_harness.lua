@@ -244,6 +244,16 @@ local fresh = NewFrame("AzeriteUIRaid25", "raid2")
 fresh:PostUpdate("ForceUpdate")
 check(fresh.CornerIndicators == nil, "no container template: no corners, no error")
 
+-- A note after an ID, or a rank after a name, is not a reason to refuse the list
+-- (2026-12-09: "21850 Rank 2 GotW" was refused whole, so nothing was saved).
+spellNames["Thorns"] = 9910
+local noted, noteUnknown = GI.ParseSpellList("21850 Rank 2 GotW, 9910 Rank 6 Thorns")
+check(noted[21850] and noted[9910] and #noteUnknown == 0, "an ID followed by a note keeps the ID")
+local ranked, rankUnknown = GI.ParseSpellList("Thorns (Rank 6); Renew Rank 3")
+check(ranked[9910] and ranked[139] and #rankUnknown == 0, "a name with a rank is looked up without it")
+local _, junk = GI.ParseSpellList("12abc, Not A Spell")
+check(#junk == 2, "text that is neither is still refused")
+
 -- Retail: lists are matched as written, no spellbook read.
 check(GI.ExpandRanks({ [774] = true })[1058] == nil, "Retail: no rank expansion")
 check(GI.ClassSuggestions.PRIEST.BOTTOMLEFT == "194384", "Retail: Atonement suggested")

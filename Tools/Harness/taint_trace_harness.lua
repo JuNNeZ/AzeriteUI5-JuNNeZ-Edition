@@ -133,5 +133,13 @@ check(#resumedTickers == 1 and capture.firstBlock == firstBlock, "saved opt-in r
 tag(globals.MultiBarRight, "showAllButtons")
 resumedTickers[1].callback()
 check(capture.firstTransition["MultiBarRight.showAllButtons"]:find("periodic", 1, true), "periodic sample catches changes without an event")
+resumed.aztaint("clear")
+local cleared = saved.taintTrace
+check(cleared ~= capture and cleared.enabled and cleared.blocks == 0 and not cleared.firstBlock
+	and not next(cleared.firstTransition) and cleared.session:find("Recording cleared", 1, true)
+	and cleared.first["MultiBarRight.showAllButtons"]:find("baseline", 1, true), "clear starts a fresh capture and re-reads current taint")
+check(resumedTickers[1].cancelled and #resumedTickers == 2, "clear restarts the sampler once")
 resumed.aztaint("off")
+resumed.aztaint("clear")
+check(not saved.taintTrace.enabled and saved.taintTrace.blocks == 0, "clear while off stays off")
 print(string.format("Taint trace: %d checks passed (offline)", checks))
