@@ -162,10 +162,24 @@ ns.RegisterConfig("PartyFrames", {
 	-- Tools/Build-PartyIndicatorPlaceholders.py; the brief for the final art is
 	-- Docs/Party Indicator Icons Brief.md. Same names and sizes, no code change.
 	-- Leader and assistant share the role plate's top right edge (never both).
-	LeaderIndicatorPosition = { "TOP", 24, -4 },
+	-- The plate's ring is centred 20px under the frame's top; { 24, -4 } left the
+	-- crown floating beside it, half under the plate (Luciful, 2026-12-10).
+	LeaderIndicatorPosition = { "TOP", 15, 5 },
 	LeaderIndicatorSize = { 22, 22 },
 	LeaderIndicatorTexture = GetMedia("party-indicator-leader"),
 	AssistantIndicatorTexture = GetMedia("party-indicator-assistant"),
+	-- Party pets (Party.lua PartyPet_Style). The button's own size and anchor are in
+	-- Components/UnitFrames/Units/PartyPet.xml (84x26, 2px under the owner); the
+	-- row height pushes a downward aura row clear of it. The bar is the party bar's
+	-- cast_bar/cast_back pair at 80% of its size.
+	PartyPetRowHeight = 28,
+	PartyPetHealthBarSize = { 64, 10 },
+	PartyPetHealthBarPosition = { "CENTER", 0, 0 },
+	PartyPetHealthBackdropSize = { 112, 64 },
+	PartyPetHealthBackdropPosition = { "CENTER", 1, -1 },
+	PartyPetNameFont = GetFont(11, true),
+	PartyPetNameColor = { Colors.offwhite[1], Colors.offwhite[2], Colors.offwhite[3], .9 },
+
 	-- Over the portrait, like the ready check and resurrect icons. White art,
 	-- tinted per status.
 	SummonIndicatorPosition = { "CENTER", 0, -7 + 10 },

@@ -31,6 +31,8 @@
 	<Script file="Units\ToT.lua"/>
 	<Script file="Units\Focus.lua"/>
 	<Script file="Units\Boss.lua"/>
+	<!-- Before Party.lua: the pet button template its header buttons inherit. -->
+	<Include file="Units\PartyPet.xml"/>
 	<Script file="Units\Party.lua"/>
 	<!-- After Party.lua: uses its style (PartyFrameMod.StylePlayer). -->
 	<Script file="Units\PlayerParty.lua"/>

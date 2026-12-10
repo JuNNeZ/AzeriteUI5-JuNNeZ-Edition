@@ -2714,7 +2714,7 @@ end
 -- Update player frame based on player level.
 local UnitFrame_UpdateTextures = function(self)
 	local playerLevel = playerLevel or UnitLevel("player")
-	local key = ns.API.GetLevelTier(playerLevel, playerXPDisabled)
+	local key = ns.API.GetPlayerLevelTier(playerLevel, playerXPDisabled)
 	local config = ns.GetConfig("PlayerFrame")
 	local db = config[key]
 	local profile = PlayerFrameMod and PlayerFrameMod.db and PlayerFrameMod.db.profile or nil
@@ -3324,7 +3324,7 @@ local style = function(self, unit)
 	local config = ns.GetConfig("PlayerFrame")
 	-- Pick the same profile key used by UnitFrame_UpdateTextures so we have
 	-- non-nil sizing/texture data before the first PostUpdate runs.
-	local key = ns.API.GetLevelTier(playerLevel, playerXPDisabled)
+	local key = ns.API.GetPlayerLevelTier(playerLevel, playerXPDisabled)
 	local db = config[key] or config.Seasoned or config.Hardened or config.Novice or config
 
 	self:SetSize(unpack(config.Size))

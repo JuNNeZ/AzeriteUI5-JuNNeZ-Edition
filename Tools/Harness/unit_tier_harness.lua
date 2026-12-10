@@ -43,6 +43,7 @@ local function client(opts)
 		if (type(func) ~= "function") then return false end
 		return pcall(func, ...)
 	end } }
+	if (opts.profile) then ns.db = { profile = opts.profile } end
 	local chunk = assert(loadfile(root .. "/Core/API/Frames.lua"))
 	setfenv(chunk, env)
 	chunk("AzeriteUI5_JuNNeZ_Edition", ns)
@@ -72,7 +73,8 @@ for _, cap in ipairs({ 60, 80, 90 }) do
 	api = client({ rulesCap = cap, playerLevel = cap })
 	check(api.GetLevelTier(1) == "Novice", "level 1 Novice at cap " .. cap)
 	check(api.GetLevelTier(9) == "Novice", "level 9 Novice at cap " .. cap)
-	check(api.GetLevelTier(10) == "Hardened", "level 10 Hardened at cap " .. cap)
+	check(api.GetLevelTier(29) == "Novice", "level 29 Novice (wooden art to 30) at cap " .. cap)
+	check(api.GetLevelTier(30) == "Hardened", "level 30 Hardened at cap " .. cap)
 	check(api.GetLevelTier(cap - 1) == "Hardened", "cap-1 Hardened at cap " .. cap)
 	check(api.GetLevelTier(cap) == "Seasoned", "cap Seasoned at cap " .. cap)
 	check(api.GetLevelTier(cap + 5) == "Seasoned", "above cap (timerunner) Seasoned")
@@ -84,6 +86,29 @@ for _, cap in ipairs({ 60, 80, 90 }) do
 	check(api.GetLevelTier(nil) == "Hardened", "missing level")
 	check(api.IsPlayerAtEffectiveMaxLevel(), "player at cap")
 end
+-- Wooden art level (core profile noviceArtLevel) and the player's pinned art.
+api = client({ rulesCap = 90, profile = {} })
+check(api.GetNoviceArtLevel() == 30, "wooden art level defaults to 30")
+check(api.GetPlayerLevelTier(20) == "Novice" and api.GetPlayerLevelTier(90) == "Seasoned", "player tier is automatic by default")
+api = client({ rulesCap = 90, profile = { noviceArtLevel = 10 } })
+check(api.GetLevelTier(9) == "Novice" and api.GetLevelTier(10) == "Hardened", "wooden art level 10 restores the old rule")
+api = client({ rulesCap = 90, profile = { noviceArtLevel = 1 } })
+check(api.GetLevelTier(1) == "Hardened", "wooden art level 1 turns wood off")
+check(api.GetLevelTier(-1) == "Seasoned", "?? still Seasoned with wood off")
+api = client({ rulesCap = 90, profile = { noviceArtLevel = 500 } })
+check(api.GetNoviceArtLevel() == 90, "wooden art level clamped")
+api = client({ rulesCap = 90, profile = { noviceArtLevel = "x" } })
+check(api.GetNoviceArtLevel() == 30, "bad saved value falls back to 30")
+for _, tier in ipairs({ "Novice", "Hardened", "Seasoned" }) do
+	api = client({ rulesCap = 90, profile = { playerFrameArt = tier } })
+	check(api.GetPlayerLevelTier(5) == tier and api.GetPlayerLevelTier(90) == tier and api.GetPlayerLevelTier(SECRET) == tier, "player art pinned to " .. tier)
+	check(api.GetLevelTier(5) == "Novice", "pinned player art leaves other units alone (" .. tier .. ")")
+end
+api = client({ rulesCap = 90, profile = { playerFrameArt = "bogus" } })
+check(api.GetPlayerLevelTier(50) == "Hardened", "unknown pinned art is automatic")
+api = client({ rulesCap = 90 })
+check(api.GetNoviceArtLevel() == 30 and api.GetPlayerLevelTier(20) == "Novice", "no saved variables yet")
+
 check(api.GetSafeLevel(SECRET) == nil and api.GetSafeLevel("12") == nil and api.GetSafeLevel(12) == 12, "safe level")
 check(not api.IsLevelAtEffectiveMaxLevel(SECRET_LEVEL), "secret level not at cap")
 
@@ -123,9 +148,11 @@ for _, path in ipairs({
 }) do
 	local text = read(path)
 	check(not text:find("< 10 and \"Novice\"", 1, true), path .. ": no private tier math")
-	check(text:find("API.GetLevelTier(", 1, true), path .. ": uses GetLevelTier")
+	check(text:find("LevelTier(", 1, true), path .. ": uses the shared tier helpers")
 	check(text:find("GetSafeLevel(unit) or UnitLevel(\"player\")", 1, true), path .. ": level-up reads the payload")
 end
+check(read("Components/UnitFrames/Units/Player.lua"):find("API.GetPlayerLevelTier(", 1, true), "Player: honours the pinned art")
+check(read("Components/UnitFrames/Units/PlayerAlternate.lua"):find("API.GetPlayerLevelTier(", 1, true), "PlayerAlternate: honours the pinned art")
 local target = read("Components/UnitFrames/Units/Target.lua")
 check(not target:find("creatureType == \"Critter\"", 1, true), "Target: no localized critter compare")
 check(target:find("API.IsUnitCritterType(unit)", 1, true), "Target: critter by type id")

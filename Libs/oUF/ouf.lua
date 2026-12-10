@@ -627,6 +627,19 @@ do
 			RegisterUnitWatch(child)
 		end
 
+		-- AzeriteUI: the secure body walks self:GetChildList(), so a template's
+		-- unit buttons (a `unitsuffix` child, such as party pets) are set up too.
+		-- Same here; layouts without such children are unaffected.
+		for _, sub in next, { child:GetChildren() } do
+			if(sub.GetAttribute and sub:GetAttribute('unitsuffix')
+				and not sub:GetAttribute('oUF-onlyProcessChildren')) then
+				sub:SetAttribute('*type1', 'target')
+				sub:SetAttribute('*type2', 'togglemenu')
+				sub:SetAttribute('oUF-guessUnit', guessUnit(header, sub))
+				RegisterUnitWatch(sub)
+			end
+		end
+
 		header:styleFunction(child:GetName())
 	end
 

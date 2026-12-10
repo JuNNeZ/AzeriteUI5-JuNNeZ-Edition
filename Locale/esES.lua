@@ -2079,3 +2079,28 @@ L["Switch layout by specialization"] = "Cambiar diseño por especialización"
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "Elige abajo un diseño para cada especialización de este personaje. Las especializaciones sin asignar usan Estándar."
 L["Reset this preset's positions"] = "Restablecer posiciones de este diseño"
 L["Restore the built-in positions for this preset?"] = "¿Restablecer las posiciones originales de este diseño?"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "Diseño por nivel"
+L["Wooden art below level"] = "Diseño de madera por debajo del nivel"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "Los marcos de jugador y objetivo usan el diseño de madera de nivel bajo por debajo de este nivel. 1 lo desactiva. Predeterminado 30."
+L["Player frame art"] = "Diseño del marco del jugador"
+L["Follow your level, or always show one art set on your own frame."] = "Seguir tu nivel o mostrar siempre un mismo diseño en tu propio marco."
+L["Low level (wooden)"] = "Nivel bajo (madera)"
+L["Mid level"] = "Nivel medio"
+L["Max level"] = "Nivel máximo"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "Mostrar mascotas del grupo"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "Muestra una pequeña barra de salud de la mascota de cada miembro del grupo bajo su marco. Haz clic para seleccionarla o sanarla. Las auras bajo el marco bajan para dejar espacio."
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "Posición de la mascota"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "En qué lado del marco de su dueño aparece la mascota. Si se cambia en combate, se mueve al terminar."
+L["Below"] = "Debajo"
+L["Above"] = "Encima"
+L["Pet X offset"] = "Desplazamiento X de la mascota"
+L["Pet Y offset"] = "Desplazamiento Y de la mascota"
+L["Party Pets"] = "Mascotas del grupo"
+L["Show pets of these classes"] = "Mostrar mascotas de estas clases"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "Desmarca una clase para ocultar sus mascotas, por ejemplo si no sanas a las mascotas de brujo. Se comprueba fuera de combate: un miembro que se une en combate sigue el filtro cuando este termina."

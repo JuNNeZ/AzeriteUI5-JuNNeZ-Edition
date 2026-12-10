@@ -2079,3 +2079,28 @@ L["Switch layout by specialization"] = "Cambia disposizione in base alla special
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "Scegli qui sotto una disposizione per ogni specializzazione di questo personaggio. Le specializzazioni senza un’assegnazione usano Standard."
 L["Reset this preset's positions"] = "Ripristina le posizioni di questa disposizione"
 L["Restore the built-in positions for this preset?"] = "Ripristinare le posizioni originali di questa disposizione?"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "Grafica per livello"
+L["Wooden art below level"] = "Grafica in legno sotto il livello"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "I riquadri del giocatore e del bersaglio usano la grafica in legno di basso livello sotto questo livello. 1 la disattiva. Predefinito 30."
+L["Player frame art"] = "Grafica del riquadro giocatore"
+L["Follow your level, or always show one art set on your own frame."] = "Segui il tuo livello o mostra sempre la stessa grafica sul tuo riquadro."
+L["Low level (wooden)"] = "Basso livello (legno)"
+L["Mid level"] = "Livello medio"
+L["Max level"] = "Livello massimo"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "Mostra famigli del gruppo"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "Mostra una piccola barra della salute del famiglio di ogni membro del gruppo sotto il suo riquadro. Fai clic per selezionarlo o curarlo. Le aure sotto il riquadro scendono per fare spazio."
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "Posizione del famiglio"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "Su quale lato del riquadro del padrone si trova il famiglio. Se cambiata in combattimento, si sposta alla fine."
+L["Below"] = "Sotto"
+L["Above"] = "Sopra"
+L["Pet X offset"] = "Scostamento X del famiglio"
+L["Pet Y offset"] = "Scostamento Y del famiglio"
+L["Party Pets"] = "Famigli del gruppo"
+L["Show pets of these classes"] = "Mostra i famigli di queste classi"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "Togli la spunta a una classe per nasconderne i famigli, per esempio se non curi i famigli degli stregoni. Controllato fuori dal combattimento: un membro che entra in combattimento segue il filtro alla fine."

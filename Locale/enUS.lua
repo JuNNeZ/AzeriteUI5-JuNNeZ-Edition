@@ -2074,3 +2074,28 @@ L["Switch layout by specialization"] = true
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = true
 L["Reset this preset's positions"] = true
 L["Restore the built-in positions for this preset?"] = true
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = true
+L["Wooden art below level"] = true
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = true
+L["Player frame art"] = true
+L["Follow your level, or always show one art set on your own frame."] = true
+L["Low level (wooden)"] = true
+L["Mid level"] = true
+L["Max level"] = true
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = true
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = true
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = true
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = true
+L["Below"] = true
+L["Above"] = true
+L["Pet X offset"] = true
+L["Pet Y offset"] = true
+L["Party Pets"] = true
+L["Show pets of these classes"] = true
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = true

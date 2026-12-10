@@ -233,18 +233,19 @@ end
 do
 	local seen = sweep({ "Group Frames", "party" }, groupFrames.args.party, profiles.PartyFrames,
 		{ "enabled", "showAuras", "partyAuraUseStockBehavior", "partyAuraOnlyDispellableDebuffs",
-			"useClassColors", "useRangeIndicator" }, false,
+			"useClassColors", "useRangeIndicator", "showPartyPets" }, false,
 		function(key, state)
 			if (key == "useBlizzardHealthColors" or key == "useClassColorOnMouseoverOnly") then
 				return OFF:format("Use class colors")
 			end
 			if (key == "rangeIndicatorRange") then return OFF:format("Use range indicator") end
+			if (key:find("^partyPet")) then return OFF:format("Show party pets") end
 			if (not state.showAuras) then return OFF:format("Show auras") end
 			if (state.partyAuraUseStockBehavior) then return ON:format("Use AzeriteUI stock behavior") end
 			if (state.partyAuraOnlyDispellableDebuffs) then return ON:format("Only show dispellable debuffs") end
 		end)
 	for _, key in ipairs({ "partyAuraShowOtherDebuffs", "partyAuraShowDispellableDebuffs", "partyAuraUseStockBehavior",
-		"AuraSize", "useBlizzardHealthColors", "rangeIndicatorRange" }) do
+		"AuraSize", "useBlizzardHealthColors", "rangeIndicatorRange", "partyPetPosition", "partyPetClasses" }) do
 		check(seen[key], "party row seen greyed", key)
 	end
 	-- The row the brief names: dispellable-only greys it with its own reason.

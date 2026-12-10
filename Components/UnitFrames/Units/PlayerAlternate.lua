@@ -671,7 +671,7 @@ end
 local UnitFrame_UpdateTextures = function(self)
 	local currentPlayerLevel = ns.API.GetSafeLevel(playerLevel) or UnitLevel("player")
 	local playerXPDisabled = IsXPUserDisabled and IsXPUserDisabled()
-	local key = ns.API.GetLevelTier(currentPlayerLevel, playerXPDisabled)
+	local key = ns.API.GetPlayerLevelTier(currentPlayerLevel, playerXPDisabled)
 	local config = ns.GetConfig("PlayerFrameAlternate")
 	local db = config[key]
 

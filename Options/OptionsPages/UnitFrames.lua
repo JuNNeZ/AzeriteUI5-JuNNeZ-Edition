@@ -414,6 +414,54 @@ local GenerateOptions = function()
 		suboptions.args.elementHeader = {
 			name = L["General"], order = 10, type = "header", hidden = isdisabled
 		}
+
+		-- Level art (Core/API/Frames.lua): both live in the core profile, so the
+		-- alternate player frame and the target frame follow them too.
+		local coreProfile = function() return ns.db and ns.db.profile end
+		local updateLevelArt = function()
+			if (ns.API.UpdateLevelArtFrames) then ns.API.UpdateLevelArtFrames() end
+		end
+		suboptions.args.levelArtHeader = {
+			name = L["Level art"], order = 40, type = "header", hidden = isdisabled
+		}
+		suboptions.args.noviceArtLevel = {
+			name = L["Wooden art below level"],
+			desc = L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."],
+			order = 41, type = "range", width = "full", min = 1, max = 90, step = 1, hidden = isdisabled,
+			get = function()
+				return ns.API.GetNoviceArtLevel and ns.API.GetNoviceArtLevel() or 30
+			end,
+			set = function(info, val)
+				local profile = coreProfile()
+				if (not profile) then return end
+				profile.noviceArtLevel = (val ~= 30) and val or nil
+				updateLevelArt()
+			end
+		}
+		suboptions.args.playerFrameArt = {
+			name = L["Player frame art"],
+			desc = L["Follow your level, or always show one art set on your own frame."],
+			order = 42, type = "select", width = "full", hidden = isdisabled,
+			values = {
+				auto = L["Automatic"],
+				Novice = L["Low level (wooden)"],
+				Hardened = L["Mid level"],
+				Seasoned = L["Max level"]
+			},
+			sorting = { "auto", "Novice", "Hardened", "Seasoned" },
+			get = function()
+				local profile = coreProfile()
+				local value = profile and profile.playerFrameArt
+				return (value == "Novice" or value == "Hardened" or value == "Seasoned") and value or "auto"
+			end,
+			set = function(info, val)
+				local profile = coreProfile()
+				if (not profile) then return end
+				profile.playerFrameArt = (val ~= "auto") and val or nil
+				updateLevelArt()
+			end
+		}
+
 		suboptions.args.showAuras = {
 			name = L["Show auras"],
 			desc = L["Show buffs and debuffs on this unit frame."],
@@ -1469,6 +1517,86 @@ local GenerateOptions = function()
 			order = 15, type = "toggle", width = "full", set = setter, get = getter,
 			hidden = function(info) return (not ns.IsRetailContent) or isdisabled(info) end
 		}
+		suboptions.args.showPartyPets = {
+			name = L["Show party pets"],
+			desc = L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."],
+			order = 16, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
+		}
+		local partyPetsOff = function(info)
+			return isdisabled(info) or not getoption(info, "showPartyPets")
+		end
+		suboptions.args.partyPetPosition = {
+			name = L["Pet position"],
+			desc = L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."],
+			order = 16.1, type = "select", width = "full", hidden = isdisabled, disabled = partyPetsOff,
+			values = { BOTTOM = L["Below"], TOP = L["Above"], LEFT = L["Left"], RIGHT = L["Right"] },
+			sorting = { "BOTTOM", "TOP", "LEFT", "RIGHT" },
+			set = setter, get = getter
+		}
+		suboptions.args.partyPetOffsetX = {
+			name = L["Pet X offset"],
+			order = 16.2, type = "range", width = "full", min = -150, max = 150, step = 1,
+			hidden = isdisabled, disabled = partyPetsOff, set = setter, get = getter
+		}
+		suboptions.args.partyPetOffsetY = {
+			name = L["Pet Y offset"],
+			order = 16.3, type = "range", width = "full", min = -150, max = 150, step = 1,
+			hidden = isdisabled, disabled = partyPetsOff, set = setter, get = getter
+		}
+		-- Ticked = shown; the profile keeps the classes switched off (partyPetHiddenClasses).
+		-- Asked without a class (the Changed tally, Revert) the whole list is one value:
+		-- { [class] = shown }, whose default (SetComputed) is every class shown.
+		local petClassNames = function() return _G.LOCALIZED_CLASS_NAMES_MALE or {} end
+		local petHiddenClasses = function()
+			local profile = module.db.profile
+			if (type(profile.partyPetHiddenClasses) ~= "table") then
+				profile.partyPetHiddenClasses = {}
+			end
+			return profile.partyPetHiddenClasses
+		end
+		local petClassGet = function(info, class)
+			local hidden = petHiddenClasses()
+			if (class == nil) then
+				local shown = {}
+				for name in pairs(petClassNames()) do shown[name] = not hidden[name] end
+				return shown
+			end
+			return not hidden[class]
+		end
+		if (ns.OptionsKit and ns.OptionsKit.Defaults and ns.OptionsKit.Defaults.SetComputed) then
+			ns.OptionsKit.Defaults.SetComputed(petClassGet, function()
+				local shown = {}
+				for name in pairs(petClassNames()) do shown[name] = true end
+				return shown
+			end)
+		end
+		suboptions.args.partyPetClasses = {
+			name = L["Show pets of these classes"],
+			desc = L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."],
+			order = 16.4, type = "multiselect", hidden = isdisabled, disabled = partyPetsOff,
+			values = function()
+				local values = {}
+				for class, label in pairs(petClassNames()) do values[class] = label end
+				return values
+			end,
+			get = petClassGet,
+			set = function(info, class, value)
+				local hidden = petHiddenClasses()
+				if (type(class) == "table") then
+					-- The whole list at once (Revert): { [class] = shown }.
+					for name in pairs(hidden) do hidden[name] = nil end
+					for name, shown in pairs(class) do
+						if (not shown) then hidden[name] = true end
+					end
+				elseif (type(class) == "string") then
+					hidden[class] = (not value) and true or nil
+				end
+				if (module.UpdatePets) then module:UpdatePets() end
+			end
+		}
+		for _, key in ipairs({ "partyPetPosition", "partyPetOffsetX", "partyPetOffsetY", "partyPetClasses" }) do
+			DisabledDesc(suboptions.args[key], IsOffReason(L["Show party pets"]))
+		end
 		AddRangeIndicatorOptions(suboptions, setter, getter, getoption, isdisabled, 17)
 		local partyAuraSettingsDisabled = function(info)
 			return isdisabled(info) or not getoption(info, "showAuras")

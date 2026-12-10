@@ -2080,3 +2080,28 @@ L["Switch layout by specialization"] = "按专精切换布局"
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "在下方为此角色的每个专精选择布局。未指定布局的专精使用标准布局。"
 L["Reset this preset's positions"] = "重置此预设的位置"
 L["Restore the built-in positions for this preset?"] = "要恢复此预设的默认位置吗？"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "等级框体美术"
+L["Wooden art below level"] = "低于此等级使用木质美术"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "低于此等级时，玩家和目标框体使用低等级木质美术。设为 1 即关闭。默认 30。"
+L["Player frame art"] = "玩家框体美术"
+L["Follow your level, or always show one art set on your own frame."] = "跟随你的等级，或在自己的框体上始终显示同一套美术。"
+L["Low level (wooden)"] = "低等级（木质）"
+L["Mid level"] = "中等级"
+L["Max level"] = "满级"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "显示小队宠物"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "在每位小队成员的框体下方显示其宠物的小型生命条。点击可选中或治疗宠物。框体下方的光环会下移让出空间。"
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "宠物位置"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "宠物位于主人框体的哪一侧。战斗中更改会在战斗结束后移动。"
+L["Below"] = "下方"
+L["Above"] = "上方"
+L["Pet X offset"] = "宠物 X 偏移"
+L["Pet Y offset"] = "宠物 Y 偏移"
+L["Party Pets"] = "小队宠物"
+L["Show pets of these classes"] = "显示以下职业的宠物"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "取消勾选某职业即可隐藏其宠物，例如你不治疗术士宠物时。在战斗外检查：战斗中加入的成员会在战斗结束后遵循此筛选。"

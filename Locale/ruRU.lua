@@ -2079,3 +2079,28 @@ L["Switch layout by specialization"] = "Переключать раскладк�
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "Выберите ниже раскладку для каждой специализации этого персонажа. Для специализаций без назначения используется стандартная раскладка."
 L["Reset this preset's positions"] = "Сбросить позиции этой раскладки"
 L["Restore the built-in positions for this preset?"] = "Восстановить исходные позиции этой раскладки?"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "Оформление по уровню"
+L["Wooden art below level"] = "Деревянное оформление ниже уровня"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "Рамки игрока и цели используют деревянное оформление низкого уровня ниже этого уровня. 1 отключает его. По умолчанию 30."
+L["Player frame art"] = "Оформление рамки игрока"
+L["Follow your level, or always show one art set on your own frame."] = "Следовать уровню или всегда показывать одно оформление на своей рамке."
+L["Low level (wooden)"] = "Низкий уровень (дерево)"
+L["Mid level"] = "Средний уровень"
+L["Max level"] = "Максимальный уровень"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "Показывать питомцев группы"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "Показывает под рамкой каждого участника группы небольшую полосу здоровья его питомца. Щелкните по ней, чтобы выбрать или исцелить питомца. Эффекты под рамкой сдвигаются вниз."
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "Положение питомца"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "С какой стороны рамки хозяина находится питомец. Если изменить в бою, он сдвинется после боя."
+L["Below"] = "Снизу"
+L["Above"] = "Сверху"
+L["Pet X offset"] = "Смещение питомца по X"
+L["Pet Y offset"] = "Смещение питомца по Y"
+L["Party Pets"] = "Питомцы группы"
+L["Show pets of these classes"] = "Показывать питомцев этих классов"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "Снимите отметку с класса, чтобы скрыть его питомцев, например если вы не лечите питомцев чернокнижников. Проверяется вне боя: участник, вступивший в группу во время боя, подчиняется фильтру после боя."

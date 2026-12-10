@@ -28,6 +28,7 @@ local _, ns = ...
 local oUF = ns.oUF
 
 local PartyFrameMod = ns:NewModule("PartyFrames", ns.UnitFrameModule, "LibMoreEvents-1.0", "AceHook-3.0")
+local L = LibStub("AceLocale-3.0"):GetLocale((...))
 local API = ns.API
 
 -- Lua API
@@ -52,7 +53,7 @@ local unpack = unpack
 -- GLOBALS: InCombatLockdown, RegisterAttributeDriver, UnregisterAttributeDriver
 -- GLOBALS: UnitGroupRolesAssigned, UnitGUID, UnitIsUnit, SetPortraitTexture
 -- GLOBALS: GetNumGroupMembers, GetRaidRosterInfo, UnitInRaid, IsInRaid
--- GLOBALS: GetTime, C_Timer
+-- GLOBALS: GetTime, C_Timer, UIParent, LibStub
 
 -- Addon API
 local Colors = ns.Colors
@@ -60,6 +61,9 @@ local GetMedia = ns.API.GetMedia
 local GetFont = ns.API.GetFont
 
 local Units = {}
+local PetUnits = {} -- party pet buttons (PartyPet.xml), styled by PartyPet_Style
+local PARTY_PET_TEMPLATE = "AzeriteUI5JuNNeZPartyPetTemplate"
+local PARTY_BUTTON_TEMPLATE = "SecureUnitButtonTemplate, SecureHandlerStateTemplate, SecureHandlerEnterLeaveTemplate, PingableUnitFrameTemplate, " .. PARTY_PET_TEMPLATE
 local TESTMODE --= true
 local PARTY_GROUP_BY = "GROUP"
 local PARTY_GROUPING_ORDER = "1,2,3,4,5,6,7,8"
@@ -77,6 +81,11 @@ local defaults = { profile = ns:Merge({
 	showPriorityDebuff = true,
 	showRaidTargetIcons = true,
 	showMythicPlusRating = false,
+	showPartyPets = false, -- a small health bar for each member's pet, under its owner
+	partyPetPosition = "BOTTOM", -- BOTTOM, TOP, LEFT, RIGHT of the owner's frame
+	partyPetOffsetX = 0, -- added to the side's own 2px gap
+	partyPetOffsetY = 0,
+	partyPetHiddenClasses = {}, -- [classFile] = true: no pet button for owners of that class
 	showPlayerInParty = false,
 	showPlayerInRaid = false,
 	useRangeIndicator = false,
@@ -419,6 +428,80 @@ local UpdateMouseoverHealthColor = function(frame, profile, isMouseOver)
 	ApplyHealthColorMode(frame, profile)
 end
 
+-- Where a pet sits on its owner: { pet point, owner point, x, y } before the user's
+-- offsets. Left and right line up with the owner's health bar row.
+local PARTY_PET_POINTS = {
+	BOTTOM = { "TOP", "BOTTOM", 0, -2 },
+	TOP = { "BOTTOM", "TOP", 0, 2 },
+	LEFT = { "BOTTOMRIGHT", "BOTTOMLEFT", -2, 4 },
+	RIGHT = { "BOTTOMLEFT", "BOTTOMRIGHT", 2, 4 },
+}
+
+local GetPartyPetPosition = function(profile)
+	local position = profile and profile.partyPetPosition
+	return PARTY_PET_POINTS[position] and position or "BOTTOM"
+end
+
+local GetPartyPetOffsets = function(profile)
+	local x = profile and profile.partyPetOffsetX
+	local y = profile and profile.partyPetOffsetY
+	return (type(x) == "number") and x or 0, (type(y) == "number") and y or 0
+end
+
+-- Moves a pet button on its owner. Secure: out of combat only (callers check).
+local PlacePartyPet = function(pet, profile)
+	local owner = pet:GetParent()
+	local points = PARTY_PET_POINTS[GetPartyPetPosition(profile)]
+	local x, y = GetPartyPetOffsets(profile)
+	pet:ClearAllPoints()
+	pet:SetPoint(points[1], owner, points[2], points[3] + x, points[4] + y)
+end
+
+-- True when the owner's class is switched off. An unknown, missing or secret class
+-- never hides a pet.
+local IsPartyPetOwnerHidden = function(pet, profile)
+	local hidden = profile and profile.partyPetHiddenClasses
+	if (type(hidden) ~= "table") or (not next(hidden)) then
+		return false
+	end
+	local owner = pet:GetParent()
+	local unit = owner and (owner.unit or (owner.GetAttribute and owner:GetAttribute("unit")))
+	if (type(unit) ~= "string") then
+		return false
+	end
+	local _, class = UnitClass(unit)
+	if (type(class) ~= "string") or ((type(issecretvalue) == "function") and issecretvalue(class)) then
+		return false
+	end
+	return hidden[class] == true
+end
+
+-- The /lock pet mover's arithmetic, in UIParent units from its bottom left. `scale`
+-- turns party units into UIParent units (the owner's effective scale over UIParent's).
+local PARTY_PET_FRACTIONS = {
+	TOP = { .5, 1 }, BOTTOM = { .5, 0 }, BOTTOMLEFT = { 0, 0 }, BOTTOMRIGHT = { 1, 0 }
+}
+local PARTY_PET_OFFSET_LIMIT = 150 -- the /az sliders' range
+
+-- Bottom left of a pet at offset 0, on an owner at left, bottom, width, height.
+local GetPartyPetBaseRect = function(profile, left, bottom, width, height, petWidth, petHeight, scale)
+	local points = PARTY_PET_POINTS[GetPartyPetPosition(profile)]
+	local petFraction, ownerFraction = PARTY_PET_FRACTIONS[points[1]], PARTY_PET_FRACTIONS[points[2]]
+	local x = left + width * ownerFraction[1] + points[3] * scale
+	local y = bottom + height * ownerFraction[2] + points[4] * scale
+	return x - petWidth * petFraction[1], y - petHeight * petFraction[2]
+end
+
+-- The offsets that put a pet's bottom left at left, bottom: whole party units, within
+-- the sliders' range.
+local GetPartyPetOffsetsAt = function(left, bottom, baseLeft, baseBottom, scale)
+	local convert = function(distance)
+		local value = math_floor(distance / scale + .5)
+		return math_max(-PARTY_PET_OFFSET_LIMIT, math_min(PARTY_PET_OFFSET_LIMIT, value))
+	end
+	return convert(left - baseLeft), convert(bottom - baseBottom)
+end
+
 local ApplyPartyAuraLayout = function(frame)
 	if (not frame or not frame.Auras) then
 		return
@@ -443,6 +526,19 @@ local ApplyPartyAuraLayout = function(frame)
 	local initialAnchor = startEdge .. (growthX == "LEFT" and "RIGHT" or "LEFT")
 	local frameEdge = growsDown and "BOTTOM" or "TOP"
 	local frameGap = growsDown and -config.AurasFrameGap or config.AurasFrameGap
+	-- An aura row on the pet's side starts past the pet row while pets are on, whether
+	-- or not this member has a pet, so the row does not jump on a summon.
+	local partyProfile = PartyFrameMod and PartyFrameMod.db and PartyFrameMod.db.profile
+	if (frame.PartyPet and partyProfile and partyProfile.showPartyPets) then
+		local petSide = GetPartyPetPosition(partyProfile)
+		local _, petY = GetPartyPetOffsets(partyProfile)
+		local rowHeight = config.PartyPetRowHeight or 28
+		if (growsDown and petSide == "BOTTOM") then
+			frameGap = frameGap - rowHeight - math_max(0, -petY)
+		elseif ((not growsDown) and petSide == "TOP") then
+			frameGap = frameGap + rowHeight + math_max(0, petY)
+		end
+	end
 	local perRow = GetPartyAuraPerRow(config, profile)
 	local numTotal = config.AurasNumTotal or 6
 	local rows = math_max(1, math_ceil(numTotal / perRow))
@@ -1110,11 +1206,84 @@ local UnitFrame_OnEvent = function(self, event, unit, ...)
 	UnitFrame_PostUpdate(self)
 end
 
+-- Party pets: the pet button PartyPet.xml puts inside every party button. Its size,
+-- anchor and unit come from the template, so nothing here is protected: the header
+-- may build a button in combat. Health and name only; the owner's range fade
+-- carries over, since the pet is the owner's child.
+local PartyPet_Style = function(self, unit)
+	local db = ns.GetConfig("PartyFrames")
+
+	ns.UnitFrame.InitializeUnitFrame(self)
+	ns.UnitFrame.RegisterGroupClicks(self)
+	ns.UnitFrames[self] = true
+	PetUnits[self] = true
+
+	local health = self:CreateBar()
+	health:DisableSmoothing(false)
+	health:SetFrameLevel(health:GetFrameLevel() + 2)
+	health:SetPoint(unpack(db.PartyPetHealthBarPosition))
+	health:SetSize(unpack(db.PartyPetHealthBarSize))
+	health:SetStatusBarTexture(db.HealthBarTexture)
+	health:SetOrientation(db.HealthBarOrientation)
+	health:SetSparkMap(db.HealthBarSparkMap)
+	health.colorHealth = true
+	health.colorDisconnected = true
+
+	local backdrop = health:CreateTexture(nil, "BACKGROUND", nil, -1)
+	backdrop:SetPoint(unpack(db.PartyPetHealthBackdropPosition))
+	backdrop:SetSize(unpack(db.PartyPetHealthBackdropSize))
+	backdrop:SetTexture(db.HealthBackdropTexture)
+	backdrop:SetVertexColor(unpack(db.HealthBackdropColor))
+	health.Backdrop = backdrop
+
+	local preview = self:CreateBar(nil, health)
+	preview:SetAllPoints(health)
+	preview:SetFrameLevel(health:GetFrameLevel() - 1)
+	preview:SetStatusBarTexture(db.HealthBarTexture)
+	preview:SetOrientation(db.HealthBarOrientation)
+	preview:SetSparkTexture("")
+	preview:SetAlpha(0)
+	preview:Hide()
+	preview:DisableSmoothing(true)
+	health.Preview = preview
+
+	self.Health = health
+	self.Health.Override = ns.API.UpdateHealth
+	self.Health.PostUpdateColor = Health_PostUpdateColor
+
+	local textFrame = CreateFrame("Frame", nil, health)
+	textFrame:SetFrameLevel(health:GetFrameLevel() + 3)
+	textFrame:SetAllPoints()
+
+	local name = textFrame:CreateFontString(nil, "OVERLAY", nil, 1)
+	name:SetPoint("CENTER", health, "CENTER", 0, 0)
+	name:SetFontObject(db.PartyPetNameFont)
+	name:SetTextColor(unpack(db.PartyPetNameColor))
+	name:SetJustifyH("CENTER")
+	name:SetJustifyV("MIDDLE")
+	self:Tag(name, prefix("[*:Name(10,nil,nil,true)]"))
+	self.Name = name
+
+	-- Position, the on/off switch and the class filter. A button built in combat keeps
+	-- the template's place and the header's unit watch until combat ends.
+	if (InCombatLockdown()) then
+		PartyFrameMod.needPetUpdate = true
+		PartyFrameMod:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
+	else
+		PartyFrameMod:UpdatePet(self)
+	end
+end
+
 -- asPlayer: the player's own frame in party style (PlayerParty.lua, "Use Party Frame as
 -- Player Frame"). It is not a header child, so it leaves out what only a group member
 -- needs (aura row, range fade, Mythic+ rating) and stays out of this module's Units,
 -- whose updates read the party profile; PlayerFrameParty drives it instead.
 local style = function(self, unit, asPlayer)
+
+	-- oUF styles the pet button inside each party button with this same style.
+	if (not asPlayer) and (self:GetAttribute("unitsuffix") == "pet") then
+		return PartyPet_Style(self, unit)
+	end
 
 	local db = ns.GetConfig("PartyFrames")
 
@@ -1124,6 +1293,25 @@ local style = function(self, unit, asPlayer)
 	ns.UnitFrames[self] = true -- add to global registry
 	if (not asPlayer) then
 		Units[self] = true -- add to local registry
+		-- The pet button from PartyPet.xml, if this button was built from it.
+		for _, child in ipairs({ self:GetChildren() }) do
+			if (child.GetAttribute and child:GetAttribute("unitsuffix") == "pet") then
+				self.PartyPet = child
+				break
+			end
+		end
+		-- A new owner may be of a class whose pets are switched off.
+		if (self.PartyPet) then
+			self:HookScript("OnAttributeChanged", function(frame, name)
+				if (name ~= "unit") then return end
+				if (InCombatLockdown()) then
+					PartyFrameMod.needPetUpdate = true
+					PartyFrameMod:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
+				else
+					PartyFrameMod:UpdatePet(frame.PartyPet)
+				end
+			end)
+		end
 	end
 
 	-- Overlay for icons and text
@@ -1457,8 +1645,15 @@ local style = function(self, unit, asPlayer)
 
 	-- Leader / Assistant
 	--------------------------------------------
-	-- On the role plate's edge, so a level above the plate's frame.
-	local leaderIndicator = overlay:CreateTexture(nil, "OVERLAY", nil, 3)
+	-- On the role plate's edge, so a level above the plate's frame. The plate is a
+	-- child of the overlay, so a texture on the overlay itself drew underneath it
+	-- (Luciful, 2026-12-10). The holder covers the overlay: positions are unchanged.
+	local leaderHolder = CreateFrame("Frame", nil, overlay)
+	leaderHolder:SetAllPoints(overlay)
+	leaderHolder:SetFrameLevel(groupRoleIndicator:GetFrameLevel() + 1)
+	self.LeaderHolder = leaderHolder
+
+	local leaderIndicator = leaderHolder:CreateTexture(nil, "OVERLAY", nil, 3)
 	leaderIndicator:SetSize(unpack(db.LeaderIndicatorSize))
 	leaderIndicator:SetPoint(unpack(db.LeaderIndicatorPosition))
 	leaderIndicator.azeriteTexture = db.LeaderIndicatorTexture
@@ -1468,7 +1663,7 @@ local style = function(self, unit, asPlayer)
 	self.LeaderIndicator = leaderIndicator
 	self.LeaderIndicator.PostUpdate = LeaderIndicator_PostUpdate
 
-	local assistantIndicator = overlay:CreateTexture(nil, "OVERLAY", nil, 3)
+	local assistantIndicator = leaderHolder:CreateTexture(nil, "OVERLAY", nil, 3)
 	assistantIndicator:SetSize(unpack(db.LeaderIndicatorSize))
 	assistantIndicator:SetPoint(unpack(db.LeaderIndicatorPosition))
 	assistantIndicator:SetTexture(db.AssistantIndicatorTexture)
@@ -1748,12 +1943,21 @@ PartyFrameMod.GetHeaderAttributes = function(self)
 	local db = GetSanitizedHeaderProfile(self.db and self.db.profile or defaults.profile)
 
 	return ns.Prefix.."Party", nil,
+	-- First, so it replaces oUF's button template before any attribute that lets the
+	-- header build a button: every party button then carries a pet button
+	-- (PartyPet.xml). oUF's own list (oUF:SpawnHeader) followed by ours.
+	"template", PARTY_BUTTON_TEMPLATE,
 	"initial-width", ns.GetConfig("PartyFrames").UnitSize[1],
 	"initial-height", ns.GetConfig("PartyFrames").UnitSize[2],
+	-- oUF runs this on every unit button in the new button, the pet button
+	-- (PartyPet.xml) included, whose parent is the party button and whose size the
+	-- template sets: only the party button takes the header's size.
 	"oUF-initialConfigFunction", [[
-		local header = self:GetParent();
-		self:SetWidth(header:GetAttribute("initial-width"));
-		self:SetHeight(header:GetAttribute("initial-height"));
+		if (not self:GetAttribute("unitsuffix")) then
+			local header = self:GetParent();
+			self:SetWidth(header:GetAttribute("initial-width"));
+			self:SetHeight(header:GetAttribute("initial-height"));
+		end
 		self:SetFrameLevel(self:GetFrameLevel() + 10);
 	]],
 
@@ -1941,6 +2145,165 @@ PartyFrameMod.UpdateHeader = function(self)
 	self:UpdateAnchor() -- the general update does this too, but we need it in case nothing but this function has been called.
 end
 
+-- One pet button: its place on the owner, and a unit watch (shown while the pet
+-- exists) unless pets are off or the owner's class is switched off. Secure, so out
+-- of combat only; callers queue it in combat.
+PartyFrameMod.UpdatePet = function(self, pet)
+	if (not pet) or InCombatLockdown() then return end
+	local profile = self.db and self.db.profile
+	PlacePartyPet(pet, profile)
+	if (profile and profile.showPartyPets) and (not IsPartyPetOwnerHidden(pet, profile)) then
+		RegisterUnitWatch(pet)
+	else
+		UnregisterUnitWatch(pet)
+		pet:Hide()
+	end
+end
+
+-- Every pet button; a change in combat waits for it to end. The class filter is
+-- read out of combat: a roster change in combat leaves a pet as it was until then.
+PartyFrameMod.UpdatePets = function(self)
+	if (InCombatLockdown()) then
+		self.needPetUpdate = true
+		self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
+		return
+	end
+	self.needPetUpdate = nil
+	for pet in next, PetUnits do
+		self:UpdatePet(pet)
+	end
+	self:UpdatePetAnchor()
+end
+
+-- /lock: one mover for every pet. It follows the party frames, so it has no key (it can
+-- neither be linked nor follow a layout preset), and it writes the same offsets as /az.
+
+-- The first shown party button's rect in UIParent units, the pet's size, and the scale
+-- from party units. Nobody shown (solo in /lock): the first slot at the header's top left.
+local GetPartyPetReference = function(module)
+	local header = module.frame
+	if (not header) then return end
+	local owner
+	for _, button in ipairs(getOrderedHeaderChildren(header)) do
+		if (button:IsShown()) then
+			owner = button
+			break
+		end
+	end
+	local frame = owner or header
+	local left, bottom, width, height = frame:GetRect()
+	if (not left or not width or width <= 0) then return end
+	if (not owner) then
+		local size = ns.GetConfig("PartyFrames").UnitSize
+		bottom = bottom + height - size[2]
+		width, height = size[1], size[2]
+	end
+	local petWidth, petHeight = 84, 26 -- PartyPet.xml
+	local pet = owner and owner.PartyPet or next(PetUnits)
+	if (pet) then
+		petWidth, petHeight = pet:GetSize()
+	end
+	local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	return left * scale, bottom * scale, width * scale, height * scale, petWidth * scale, petHeight * scale, scale
+end
+
+-- Sizes the mover and sets its default (offset 0). Returns where it belongs now.
+PartyFrameMod.MeasurePetAnchor = function(self)
+	local anchor = self.petAnchor
+	if (not anchor) then return end
+	local profile = self.db and self.db.profile
+	local left, bottom, width, height, petWidth, petHeight, scale = GetPartyPetReference(self)
+	if (not left) then return end
+	local baseLeft, baseBottom = GetPartyPetBaseRect(profile, left, bottom, width, height, petWidth, petHeight, scale)
+	self.petAnchorBase = { baseLeft, baseBottom, scale }
+	local anchorScale = anchor:GetScale() or 1
+	anchor:SetSize(petWidth / anchorScale, petHeight / anchorScale)
+	anchor:SetDefaultPosition("BOTTOMLEFT", baseLeft, baseBottom)
+	local x, y = GetPartyPetOffsets(profile)
+	return baseLeft + x * scale, baseBottom + y * scale
+end
+
+-- Puts a shown mover back on the pets: after /az changes, a party frame move, or a drop
+-- that the sliders' range or rounding changed.
+PartyFrameMod.RefreshPetAnchor = function(self)
+	local anchor = self.petAnchor
+	if (not anchor or not anchor:IsShown() or anchor:IsDragging()) then return end
+	local left, bottom = self:MeasurePetAnchor()
+	if (not left) then return end
+	self.placingPetAnchor = true
+	anchor:UpdatePosition("BOTTOMLEFT", left, bottom)
+	self.placingPetAnchor = nil
+end
+
+-- Shown in /lock and Edit Mode only while pets are on.
+PartyFrameMod.UpdatePetAnchor = function(self)
+	local anchor = self.petAnchor
+	if (not anchor) then return end
+	local profile = self.db and self.db.profile
+	local on = (profile and profile.showPartyPets) and true or false
+	if (on ~= (anchor:IsEnabled() and true or false)) then
+		if (on) then anchor:Enable() else anchor:Disable() end
+	end
+	if (on) then
+		self:RefreshPetAnchor()
+	end
+end
+
+-- The mover moved (dragged, reset, typed in the frame panel) or the party frames did.
+PartyFrameMod.OnPetAnchorMoved = function(self, event, anchor, point, x, y)
+	if (anchor == self.anchor) then
+		-- The header moves in the party module's own handler; follow it a frame later.
+		if (C_Timer and C_Timer.After) then
+			C_Timer.After(0, function() self:RefreshPetAnchor() end)
+		end
+		return
+	end
+	if (anchor ~= self.petAnchor or self.placingPetAnchor) then return end
+	local base = self.petAnchorBase
+	local profile = self.db and self.db.profile
+	if (not base or not profile) then return end
+	local width, height = anchor:GetSize()
+	local left, bottom = API.RectFromPoint(point, x, y, width, height, UIParent:GetWidth(), UIParent:GetHeight())
+	if (not left) then return end
+	local offsetX, offsetY = GetPartyPetOffsetsAt(left, bottom, base[1], base[2], base[3])
+	if (offsetX ~= profile.partyPetOffsetX or offsetY ~= profile.partyPetOffsetY) then
+		profile.partyPetOffsetX, profile.partyPetOffsetY = offsetX, offsetY
+		self:UpdatePets() -- after combat, if in it
+		if (not InCombatLockdown()) then
+			for frame in next, Units do
+				ApplyPartyAuraLayout(frame)
+			end
+		end
+	end
+	if (event == "MFM_PositionUpdated") then
+		self:RefreshPetAnchor()
+	end
+end
+
+PartyFrameMod.CreatePetAnchor = function(self)
+	if (self.petAnchor) then return end
+	local manager = ns:GetModule("MovableFramesManager", true)
+	if (not manager or not manager.RequestAnchor) then return end
+	local anchor = manager:RequestAnchor()
+	anchor:SetScalable(false)
+	anchor:SetSize(84, 26)
+	anchor:SetTitle(L["Party Pets"])
+	anchor.PreUpdate = function()
+		local left, bottom = self:MeasurePetAnchor()
+		if (left) then
+			anchor:ClearAllPoints()
+			anchor:SetPointBase("BOTTOMLEFT", UIParent, "BOTTOMLEFT", left, bottom)
+		end
+	end
+	self.petAnchor = anchor
+	-- Its own key: the module's callbacks (OnAnchorEvent) are registered under self.
+	local listener = {}
+	local moved = function(event, ...) self:OnPetAnchorMoved(event, ...) end
+	ns.RegisterCallback(listener, "MFM_PositionUpdated", moved)
+	ns.RegisterCallback(listener, "MFM_Dragging", moved)
+	self:UpdatePetAnchor()
+end
+
 PartyFrameMod.UpdateUnits = function(self)
 	if (not self.frame) then return end
 	local profile = self.presetSettings or self.db.profile
@@ -1994,6 +2357,7 @@ end
 
 PartyFrameMod.Update = function(self)
 	self:UpdateHeader()
+	self:UpdatePets()
 	self:UpdateUnits()
 end
 
@@ -2043,6 +2407,11 @@ PartyFrameMod.OnEvent = function(self, event, ...)
 	end
 	if (InCombatLockdown()) then
 		return
+	end
+
+	-- Before the header branch, which returns.
+	if (self.needPetUpdate) then
+		self:UpdatePets()
 	end
 
 	if (self.needHeaderUpdate) then
@@ -2217,6 +2586,7 @@ PartyFrameMod.OnEnable = function(self)
 	self:DisableBlizzard()
 	self:CreateUnitFrames()
 	self:CreateAnchor(PARTY)
+	self:CreatePetAnchor()
 
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "OnEvent")
 	self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")

@@ -102,9 +102,25 @@ local IsPlayerAtEffectiveMaxLevel = function()
 	return IsLevelAtEffectiveMaxLevel(UnitLevel("player"))
 end
 
--- The unit frame skin tier for a level: "Novice" below 10, "Seasoned" at the cap,
--- for "??" (level below 1) or with experience switched off, "Hardened" otherwise
--- and whenever the level is missing or secret. Never compares a secret value.
+-- The wooden (Novice) art lasts below this level. Stored in the core profile as
+-- `noviceArtLevel`; nil means the default. 1 turns the wooden art off.
+local NOVICE_ART_LEVEL_DEFAULT = 30
+local NOVICE_ART_LEVEL_MIN, NOVICE_ART_LEVEL_MAX = 1, 90
+
+local GetNoviceArtLevel = function()
+	local profile = ns.db and ns.db.profile
+	local value = profile and profile.noviceArtLevel
+	if (type(value) ~= "number") then
+		return NOVICE_ART_LEVEL_DEFAULT
+	end
+	value = math.floor(value + .5)
+	return math.max(NOVICE_ART_LEVEL_MIN, math.min(NOVICE_ART_LEVEL_MAX, value))
+end
+
+-- The unit frame skin tier for a level: "Novice" below the wooden art level
+-- (default 30), "Seasoned" at the cap, for "??" (level below 1) or with experience
+-- switched off, "Hardened" otherwise and whenever the level is missing or secret.
+-- Never compares a secret value.
 local GetLevelTier = function(level, xpDisabled)
 	if (xpDisabled == true) then
 		return "Seasoned"
@@ -116,7 +132,31 @@ local GetLevelTier = function(level, xpDisabled)
 	if (level < 1) or IsLevelAtEffectiveMaxLevel(level) then
 		return "Seasoned"
 	end
-	return (level < 10) and "Novice" or "Hardened"
+	return (level < GetNoviceArtLevel()) and "Novice" or "Hardened"
+end
+
+-- The player's own frames may be pinned to one tier: the core profile's
+-- `playerFrameArt` is "Novice", "Hardened" or "Seasoned"; anything else is automatic.
+local PLAYER_ART_TIERS = { Novice = true, Hardened = true, Seasoned = true }
+
+local GetPlayerLevelTier = function(level, xpDisabled)
+	local profile = ns.db and ns.db.profile
+	local forced = profile and profile.playerFrameArt
+	if (PLAYER_ART_TIERS[forced]) then
+		return forced
+	end
+	return GetLevelTier(level, xpDisabled)
+end
+
+-- Redraws the frames whose art follows a level tier, after either setting changes.
+local UpdateLevelArtFrames = function()
+	for _, name in ipairs({ "PlayerFrame", "PlayerFrameAlternate", "TargetFrame" }) do
+		local module = ns.GetModule and ns:GetModule(name, true)
+		local frame = module and module.frame
+		if (frame and frame.UpdateAllElements) then
+			API.TryCall(frame.UpdateAllElements, frame, "AzeriteUI_LevelArt")
+		end
+	end
 end
 
 -- Creature type 8 is Critter in the client's CreatureType table on every flavor.
@@ -191,4 +231,7 @@ API.IsLevelAtEffectiveMaxLevel = IsLevelAtEffectiveMaxLevel
 API.GetSafeLevel = GetSafeLevel
 API.GetEffectiveMaxLevel = GetEffectiveMaxLevel
 API.GetLevelTier = GetLevelTier
+API.GetPlayerLevelTier = GetPlayerLevelTier
+API.GetNoviceArtLevel = GetNoviceArtLevel
+API.UpdateLevelArtFrames = UpdateLevelArtFrames
 API.IsUnitCritterType = IsUnitCritterType

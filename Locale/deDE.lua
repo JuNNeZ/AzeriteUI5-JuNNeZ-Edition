@@ -2079,3 +2079,28 @@ L["Switch layout by specialization"] = "Layout nach Spezialisierung wechseln"
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "Wähle unten ein Layout für jede Spezialisierung dieses Charakters. Spezialisierungen ohne Zuordnung verwenden Standard."
 L["Reset this preset's positions"] = "Positionen dieser Vorlage zurücksetzen"
 L["Restore the built-in positions for this preset?"] = "Die voreingestellten Positionen dieser Vorlage wiederherstellen?"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "Stufengrafik"
+L["Wooden art below level"] = "Holzgrafik unter Stufe"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "Spieler- und Zielfenster verwenden unter dieser Stufe die Holzgrafik für niedrige Stufen. 1 schaltet sie ab. Standard 30."
+L["Player frame art"] = "Grafik des Spielerfensters"
+L["Follow your level, or always show one art set on your own frame."] = "Der Stufe folgen oder im eigenen Fenster immer eine Grafik zeigen."
+L["Low level (wooden)"] = "Niedrige Stufe (Holz)"
+L["Mid level"] = "Mittlere Stufe"
+L["Max level"] = "Höchststufe"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "Gruppenbegleiter anzeigen"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "Zeigt unter dem Fenster jedes Gruppenmitglieds eine kleine Gesundheitsleiste für sein Begleittier. Klicke darauf, um das Tier anzuvisieren oder zu heilen. Auren unter dem Fenster rücken nach unten."
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "Position des Begleiters"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "Auf welcher Seite des Fensters seines Besitzers der Begleiter sitzt. Im Kampf geändert, wird er erst danach verschoben."
+L["Below"] = "Unten"
+L["Above"] = "Oben"
+L["Pet X offset"] = "Begleiter X-Versatz"
+L["Pet Y offset"] = "Begleiter Y-Versatz"
+L["Party Pets"] = "Gruppenbegleiter"
+L["Show pets of these classes"] = "Begleiter dieser Klassen anzeigen"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "Entferne den Haken bei einer Klasse, um ihre Begleiter auszublenden, etwa wenn du Hexenmeister-Begleiter nicht heilst. Außerhalb des Kampfes geprüft: Ein Mitglied, das im Kampf beitritt, folgt dem Filter, sobald der Kampf endet."

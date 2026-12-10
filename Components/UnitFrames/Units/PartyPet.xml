@@ -1,0 +1,29 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+
+	<!--
+		Party pets (Party.lua, /az -> Unit Frames -> Party -> Show party pets).
+		Added to the party header's button template, so every party button carries a
+		pet button that follows its owner: Blizzard's secure code reads the owner's unit
+		through useparent-unit and maps party1 + pet to partypet1 (raid1 to raidpet1).
+		Size and anchor live here because the header can create buttons in combat,
+		where the style function may not move a secure frame. Keep in step with
+		PartyPetSize/PartyPetPosition in Layouts/Data/PartyUnitFrames.lua.
+	-->
+	<Frame name="AzeriteUI5JuNNeZPartyPetTemplate" virtual="true">
+		<Frames>
+			<Button name="$parentPet" inherits="SecureUnitButtonTemplate">
+				<Size x="84" y="26"/>
+				<Anchors>
+					<Anchor point="TOP" relativePoint="BOTTOM" x="0" y="-2"/>
+				</Anchors>
+				<Attributes>
+					<Attribute name="useparent-unit" type="boolean" value="true"/>
+					<Attribute name="unitsuffix" type="string" value="pet"/>
+					<Attribute name="*type1" type="string" value="target"/>
+					<Attribute name="*type2" type="string" value="togglemenu"/>
+				</Attributes>
+			</Button>
+		</Frames>
+	</Frame>
+
+</Ui>

@@ -2079,3 +2079,28 @@ L["Switch layout by specialization"] = "전문화에 따라 레이아웃 전환"
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "아래에서 이 캐릭터의 전문화별 레이아웃을 선택하세요. 지정하지 않은 전문화는 기본 레이아웃을 사용합니다."
 L["Reset this preset's positions"] = "이 프리셋의 위치 초기화"
 L["Restore the built-in positions for this preset?"] = "이 프리셋의 원래 위치를 복원하시겠습니까?"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "레벨별 그래픽"
+L["Wooden art below level"] = "나무 그래픽 적용 레벨 미만"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "이 레벨 미만에서는 플레이어와 대상 창에 저레벨 나무 그래픽을 사용합니다. 1이면 끕니다. 기본값 30."
+L["Player frame art"] = "플레이어 창 그래픽"
+L["Follow your level, or always show one art set on your own frame."] = "레벨에 따르거나, 내 창에 항상 한 가지 그래픽을 표시합니다."
+L["Low level (wooden)"] = "저레벨 (나무)"
+L["Mid level"] = "중간 레벨"
+L["Max level"] = "최고 레벨"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "파티 소환수 표시"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "각 파티원의 소환수 생명력 바를 파티원 창 아래에 작게 표시합니다. 클릭하면 소환수를 대상으로 잡거나 치유할 수 있습니다. 창 아래의 효과는 자리를 비우기 위해 아래로 이동합니다."
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "소환수 위치"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "소환수가 주인 창의 어느 쪽에 표시될지 정합니다. 전투 중에 바꾸면 전투가 끝난 뒤 이동합니다."
+L["Below"] = "아래"
+L["Above"] = "위"
+L["Pet X offset"] = "소환수 X 오프셋"
+L["Pet Y offset"] = "소환수 Y 오프셋"
+L["Party Pets"] = "파티 소환수"
+L["Show pets of these classes"] = "다음 직업의 소환수 표시"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "직업의 체크를 해제하면 그 직업의 소환수를 숨깁니다. 예를 들어 흑마법사 소환수를 치유하지 않을 때 쓰세요. 전투 밖에서 확인합니다: 전투 중에 합류한 파티원은 전투가 끝난 뒤 필터를 따릅니다."

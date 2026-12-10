@@ -2079,3 +2079,28 @@ L["Switch layout by specialization"] = "Changer de disposition selon la spécial
 L["Choose a layout below for each specialization on this character. Specializations without an assignment use Standard."] = "Choisissez ci-dessous une disposition pour chaque spécialisation de ce personnage. Les spécialisations sans disposition associée utilisent Standard."
 L["Reset this preset's positions"] = "Réinitialiser les positions de cette disposition"
 L["Restore the built-in positions for this preset?"] = "Rétablir les positions d’origine de cette disposition ?"
+
+-- Level art (Player options, Core/API/Frames.lua).
+L["Level art"] = "Illustration par niveau"
+L["Wooden art below level"] = "Illustration en bois sous le niveau"
+L["Player and target frames use the wooden low-level art below this level. 1 turns it off. Default 30."] = "Les cadres du joueur et de la cible utilisent l'illustration en bois de bas niveau sous ce niveau. 1 la désactive. Par défaut 30."
+L["Player frame art"] = "Illustration du cadre du joueur"
+L["Follow your level, or always show one art set on your own frame."] = "Suivre votre niveau, ou toujours afficher la même illustration sur votre cadre."
+L["Low level (wooden)"] = "Bas niveau (bois)"
+L["Mid level"] = "Niveau moyen"
+L["Max level"] = "Niveau maximum"
+
+-- Party pets (Party options, Party.lua PartyPet_Style).
+L["Show party pets"] = "Afficher les familiers du groupe"
+L["Show a small health bar for each party member's pet under their frame. Click it to target or heal the pet. Auras below the frame move down to make room."] = "Affiche une petite barre de vie pour le familier de chaque membre du groupe sous son cadre. Cliquez dessus pour cibler ou soigner le familier. Les auras sous le cadre descendent pour laisser la place."
+
+-- Party pet position and class filter (Party options).
+L["Pet position"] = "Position du familier"
+L["Which side of its owner's frame the pet sits on. Moves after combat if changed during it."] = "De quel côté du cadre de son maître le familier se place. Modifié en combat, il se déplace à la fin du combat."
+L["Below"] = "En dessous"
+L["Above"] = "Au-dessus"
+L["Pet X offset"] = "Décalage X du familier"
+L["Pet Y offset"] = "Décalage Y du familier"
+L["Party Pets"] = "Familiers du groupe"
+L["Show pets of these classes"] = "Afficher les familiers de ces classes"
+L["Untick a class to hide its pets, for example if you do not heal warlock pets. Checked out of combat: a member who joins during combat follows the filter once it ends."] = "Décochez une classe pour masquer ses familiers, par exemple si vous ne soignez pas les familiers de démoniste. Vérifié hors combat : un membre qui rejoint en combat suit le filtre une fois le combat terminé."

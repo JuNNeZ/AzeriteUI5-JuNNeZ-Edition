@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.61.0-JuNNeZ",
+		items = {
+			{ text = "Show party members' pets under their party frames, and pick whose pets to show.", page = "Unit Frames" },
+			{ text = "Drag the Party Pets mover in /lock to place the pets.", run = OpenMovers, label = "/lock" },
+			{ text = "The wooden player frame art now lasts until level 30, or pick the art yourself.", page = "Unit Frames" },
+		},
+	},
+	{
 		version = "5.60.0-JuNNeZ",
 		items = {
 			{ text = "25- and 40-player raid frames show your HoTs and important debuffs under each health bar.", page = "Group Frames" },

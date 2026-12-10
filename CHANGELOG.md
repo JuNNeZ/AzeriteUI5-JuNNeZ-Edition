@@ -10,6 +10,28 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.61.0-JuNNeZ (2026-12-10) - Party Pets and Wooden Art to Level 30
+
+### Highlights
+
+- **Party members' pets on the party frames.** Healers asked to see party pets, so each member can now show a small health bar for their pet. Enable it under `/az → Unit Frames → Party → Show party pets` (off by default). Click a pet to target it; right-click opens its menu.
+- **Place the pets where you want them, and choose whose pets to show.** Put them below, above, left or right of their owner and nudge them with the X and Y sliders, or drag the **Party Pets** mover in `/lock` or Edit Mode. Untick classes under **Show pets of these classes** to hide, for example, warlock demons you do not plan to heal.
+- **The wooden low-level art lasts until level 30.** It used to change at level 10. Set your own level under `/az → Unit Frames → Player → Level art → Wooden art below level`, or choose the player frame art yourself with **Player frame art** (Automatic, Low level (wooden), Mid level or Max level).
+- **The party leader crown sits on the role plate.** It sat beside the plate and partly under it. It now sits on the plate's top right edge, above it.
+
+### Development
+
+- Built the pet frames from a secure template inside every party frame, so they follow their owner's unit and appear, disappear and change units in combat without addon code. The template is handed to the party header before it can build any frame. Forever, which has no secure snippets, sets up the pet frames the same way through the group header's insecure path.
+- The pet mover measures the party frames rather than the screen, so it stays with the party frames when they move and writes the same values as the sliders.
+- Rendered the role plate, role icon and crown at their in-game sizes to find why the crown looked misaligned: it was drawn on a layer below the plate. Three placements were compared before choosing one.
+- Added an offline test of the pet placement, the class filter and the mover arithmetic, and extended the level art and options tests.
+
+### Access and known limits
+
+- Checked offline only. Pet frames, the mover, the crown and the level art still need in-game confirmation.
+- The class filter is applied out of combat: a member who joins or changes during combat has their pet follow the filter once combat ends.
+- The raid frame crown was not changed. Nothing was found offline, so a screenshot is needed.
+
 ## 5.60.1-JuNNeZ (2026-12-09) - Corner Spell Lists and Heal Prediction Readout
 
 ### Highlights
