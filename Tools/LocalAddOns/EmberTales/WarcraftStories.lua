@@ -30,7 +30,7 @@ local stories = {
 		variants = {
 			memory = {
 				{ "SAY", "Long after the First War, a man in Stormwind showed me a ledger his father had kept. There was one delivery he had crossed out so hard the page had almost torn." },
-				{ "SAY", "He told me it was the last load meant for the road to Karazhan. The news came back about Khadgar, Lothar and the death of Medivh before the cart went out." },
+				{ "SAY", "He told me it was the last load meant for the road to Karazhan. Before the cart went out, word came that Medivh had been killed after Khadgar and Lothar confronted him in his tower." },
 				{ "SAY", "I put a finger under the torn bit while he turned the page. The next thing in the book was somebody buying a little grain for home." },
 				{ "SAY", "He asked if I thought his father should have left the old entry alone. I said I was glad he'd written down what happened to the grain." },
 				AudienceLine("There are nights when I remember that conversation quite clearly. I can tell you which page he opened first, and what he was most careful to let me touch.",
@@ -70,7 +70,7 @@ local stories = {
 		},
 		variants = {
 			memory = {
-				{ "SAY", "In Stormwind an old soldier asked whether I was related to the elf who helped him cross a river in the Second War. I asked him what sort of elf he'd been." },
+				{ "SAY", "In Stormwind an old soldier asked whether I was related to the elf who helped him cross a river in the Second War. I asked what he remembered about the elf." },
 				{ "SAY", "The man named Alleria Windrunner straight away. When I asked if that meant he'd crossed with her, he looked uncertain and drew a little picture on the table." },
 				{ "SAY", "In the picture the ranger stood in the water. The man could even remember which hand the ranger had offered him. He was sorry he couldn't remember his name." },
 				{ "SAY", "I told him he could remember several things a person might be glad to have remembered. He asked me to leave the little river there until he was ready to go." },
@@ -99,8 +99,8 @@ local stories = {
 			inference = "He interprets the public memorial and accounts heard from people waiting in Azeroth. He leaves the expedition's later fate unresolved."
 		},
 		lines = {
-			{ "SAY", "At the entrance to Stormwind I stopped to read the stone beneath Khadgar. A woman beside me asked whether I had got to the bit about what they believed had happened to him." },
-			{ "SAY", "I had. The expedition had gone through the Dark Portal and people here presumed he was dead. The woman asked if that was what I would have put on the stone." },
+			{ "SAY", "At Stormwind's gates I stopped at Khadgar's statue. A woman beside me asked if I'd read what the plaque said had become of him." },
+			{ "SAY", "I had. The Dark Portal was the way between worlds. It shut while Khadgar and the others were still across it. The stone said he was presumed dead. She asked if that was the word I'd have chosen." },
 			{ "SAY", "I said I couldn't think of a better word for it. She thought a word could be right and still make her read it twice every time she passed.", aside = {
 				"SAY", "I never understood how much room a small word could leave until I saw it cut in stone."
 			} },
@@ -111,8 +111,8 @@ local stories = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "Someone in Stormwind told me people were glad to hear the Dark Portal had been shut when Khadgar and the others were beyond it. Then they asked when he would be coming home." },
-				{ "SAY", "The man telling me said he used to stop and read the inscription about Khadgar, hoping someone would think to put on a new line if they heard more." },
+				{ "SAY", "A man in Stormwind remembered hearing that the Dark Portal, the passage between worlds, had been shut. People were glad at first. Then they asked how Khadgar and the others would get home." },
+				{ "SAY", "He used to stop at Khadgar's statue and read the inscription. It said he was presumed dead. The man kept hoping somebody would come back with word enough to add a line." },
 				{ "SAY", "I asked what he wanted the line to say. He said he would settle for hearing somebody had seen a fire from the other side and knew who lit it." },
 				{ "SAY", "I suppose he had learnt enough from the people who came back from other wars to know there are times when much smaller news will do." },
 				AudienceLine("The last time we spoke he gave me directions over the bridge. I asked if it was the quickest way. He said it was the way he always went.",
@@ -121,7 +121,7 @@ local stories = {
 			},
 			inference = {
 				{ "SAY", "I always assumed a stone memorial was meant to settle the way a story would be told. I stood under Khadgar's stone long enough to hear people disagree over what the words meant." },
-				{ "SAY", "They agreed the expedition went through and the portal was shut. They couldn't agree what to say to a child who asked where the people on the other side had gone." },
+				{ "SAY", "They agreed Khadgar's expedition crossed the Dark Portal before it shut. The passage between worlds was gone. They couldn't agree what to say to a child who asked where the people on the other side had gone." },
 				{ "SAY", "One person said nobody here could be sure. The next said that was the reason people had gone to the trouble of putting their names where everyone would pass them." },
 				{ "SAY", "I wondered if that was the best the city could do for them. It could hold onto their names while it waited for a very long time to hear the rest." },
 				AudienceLine("I've had to wait for word from someone who just walked down a road. I have never known how far it must have felt to the people who stayed here.",
@@ -154,7 +154,7 @@ local stories = {
 			memory = {
 				{ "SAY", "The time I heard about Baine's rescue, I was in Moonglade trying to light a fire with wood that had got damp on the way there." },
 				{ "SAY", "A tauren took the top piece off and gave me a dry one. While he worked, he told the druid between us something I recognised only by the name Rexxar." },
-				{ "SAY", "It was about bringing Cairne's son back. He kept showing me how they had left space in the fire and where somebody was always looking down the path." },
+				{ "SAY", "Rexxar had brought back Cairne's son Baine after the centaur took him. The tauren kept showing me where they kept a fire and took turns watching the path." },
 				{ "SAY", "I thought at first he was telling me how to light the fire. By the time it caught I knew more about the day his people had waited than any battle in the story." },
 				AudienceLine("I still do the same thing with damp wood. I can remember the hands that showed me. It was one of the few parts of the account I didn't have to ask someone to translate.",
 					"Has anyone ever told you an important thing while showing you how to do something ordinary?",
@@ -181,10 +181,10 @@ local stories = {
 			inference = "He compares how people associated with Theramore and Durotar spoke about Rexxar. Rexxar's choices are known to him only through those accounts."
 		},
 		lines = {
-			{ "SAY", "A deckhand in Theramore told me about the fighting after Admiral Daelin Proudmoore came to Kalimdor. When the man got to Rexxar, he put his cup down." },
+			{ "SAY", "A deckhand in Theramore told me about the fighting between Admiral Daelin Proudmoore's forces and Thrall's Horde. When he got to Rexxar, who fought for Thrall, he put his cup down." },
 			{ "SAY", "A different account reached me in Moonglade, through a druid who could help with the words. That teller called Rexxar the Champion of the Horde almost before he'd said his name." },
-			{ "SAY", "The deckhand said Daelin never came back. The other man spoke of a home they'd only just begun to build, and of the one they counted on to defend it." },
-			{ "SAY", "They both remembered the word bear. Neither remembered the same man standing beside it. I have often wondered what I would have called him from either shore.", aside = {
+			{ "SAY", "The deckhand said Daelin never came back. The other man talked about Durotar, the home the Horde had only just begun to build. He'd counted on Rexxar to help keep it." },
+			{ "SAY", "Both remembered Misha, the bear at Rexxar's side. Neither spoke as if they'd seen the same man standing beside her. I have often wondered what I would have called him from either shore.", aside = {
 				"SAY", "I have a soft spot for beasts who can travel without somebody announcing their title."
 			} },
 			{ "SAY", "When I came back through Theramore, I asked the deckhand about the people still there. He told me who'd helped him fix his boat.", question = "What name did the people you grew up with give Rexxar?", replies = {
@@ -194,8 +194,8 @@ local stories = {
 		},
 		variants = {
 			memory = {
-				{ "SAY", "I came to the Theramore docks after the fighting. A deckhand asked me to hold a damp line while he found a dry part he could still tie." },
-				{ "SAY", "Someone farther down the dock spoke Rexxar's name. The man next to me said the admiral was dead, and kept his eyes on what his hands were doing." },
+				{ "SAY", "I came to the Theramore docks after Admiral Daelin Proudmoore's forces fought Thrall's Horde. A deckhand asked me to hold a damp line while he found a dry part he could still tie." },
+				{ "SAY", "Someone down the dock named Rexxar, who'd fought for Thrall. The man next to me said the admiral was dead, and kept his eyes on the rope." },
 				{ "SAY", "I already knew the name from another mouth. Someone farther north had said it with evident relief. The man at the docks sounded as if it still cost him something." },
 				{ "SAY", "I had intended to ask what he'd seen. In the end he showed me which part of the line had to go over the cleat, and I held it." },
 				{ "SAY", "That is the part I can answer for. Every time I hear a tidy account of those days, I remember how hard it was to get that wet rope to hold.", question = "Do you remember where you were when you first heard what had happened?", replies = {
@@ -203,7 +203,7 @@ local stories = {
 				} }
 			},
 			inference = {
-				{ "SAY", "I hear Rexxar called a champion when the person telling it starts from Durotar. In Theramore the account more often begins with an admiral who came across the sea." },
+				{ "SAY", "Rexxar fought for the Horde when Admiral Daelin came to Kalimdor. Start the tale in Durotar and you'll hear about a champion. Start in Theramore and you'll hear about the admiral who came across the sea." },
 				{ "SAY", "It took me a while to notice that each teller talked about a place first and a man second. Most were thinking about somebody they hoped would come home." },
 				{ "SAY", "There are facts I can put together. Rexxar fought for Thrall's people. Daelin died. The people who were waiting for them had their own measure of how it ended." },
 				{ "SAY", "I wouldn't tell the young ones they have to choose whose home mattered before they can make sense of what happened. I think both accounts make more sense afterwards." },
@@ -223,7 +223,7 @@ local stories = {
 			inference = "He compares accounts told after the awakening. He knows the druids were called back to defend their home, but cannot know what each remembered of the Dream."
 		},
 		lines = {
-			{ "SAY", "When we began bringing the sleeping druids back during the war, I took a lamp to a barrow entrance. All I was asked to do was keep it lit." },
+			{ "SAY", "When the Legion came in the Third War, we needed the druids who'd been sleeping for years in the barrows. I took a lamp to one of the entrances. All I was asked to do was keep it lit." },
 			{ "SAY", "We had heard Tyrande had brought Malfurion back. I was half expecting a word from him by the time the first person came up. What I got was a question." },
 			{ "SAY", "The man asked if a tree he remembered still stood past the bend. I knew which one he meant. It had come down long before we had a war to blame for it.", aside = {
 				"SAY", "Elune, I wish he'd asked me an easier question first.", darnassian = true
@@ -235,16 +235,16 @@ local stories = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "A barrow keeper told me she prepared for the awakening by lighting every lamp she had. She was sure there'd be nowhere for them to see the sky." },
+				{ "SAY", "During the Third War the sleeping druids were called back to defend our home. A keeper told me she lit every lamp in the barrow. She wanted the druids to see a familiar face before they saw the sky." },
 				{ "SAY", "One of the druids who woke remembered a light at the entrance, but he said he needed it mainly to see the faces of the people who'd been waiting." },
 				{ "SAY", "Everybody had a question for him about the Dream. Eventually he asked if one of them might tell him which way he should walk to find a familiar tree." },
-				{ "SAY", "The keeper said its place had changed while he slept. She hadn't considered that much of a change until she had to explain what had been there first." },
+				{ "SAY", "The keeper said the old tree had come down while he slept. She hadn't thought much about the sapling growing there until she had to explain what it had replaced." },
 				{ "SAY", "They agreed on how many lamps were burning. That was the only part I could get them to tell the same way.", question = "What would you want the first familiar face to tell you?", replies = {
 					{ "How do you know?", "SAY", "I heard it from a keeper and a druid who woke. I can't tell you what a person dreams in all that time.", cues = { { "you", "keeper", "lamps", "dream" }, { "know", "heard", "told", "there" } } }
 				} }
 			},
 			inference = {
-				{ "SAY", "I used to wonder why a lot of stories about the druid awakening ended at the moment their eyes opened. That was where the tales I heard from keepers grew interesting." },
+				{ "SAY", "The Third War brought druids back from years of sleep in the Emerald Dream. Most people ended the story when their eyes opened. The keepers I spoke to always had more to say about what came next." },
 				{ "SAY", "One remembered being asked about a tree. Another remembered somebody trying to find a person whose name everyone had to think about for longer than they wanted to." },
 				{ "SAY", "I imagine the Dream couldn't prepare them for the small changes any more than it prepared them to hear the names of the people coming to ask for help." },
 				{ "SAY", "All that fighting gave us reasons to hurry. I still think there was great kindness in whoever answered the first question a person asked, however ordinary it was." },
@@ -264,7 +264,7 @@ local stories = {
 			inference = "He compares what he saw in a damaged grove with news of Cenarius's death. His interpretation of other people's grief is original."
 		},
 		lines = {
-			{ "SAY", "I went into a grove in Ashenvale after word came that Cenarius had fallen. Someone told me Grom Hellscream and the Warsong had killed him. I thought I had misheard." },
+			{ "SAY", "I went into a grove in Ashenvale after word came that Cenarius, who taught so many of our druids, had fallen. They told me Grom Hellscream and his Warsong orcs had killed him. I thought I'd misheard." },
 			{ "SAY", "I had spent so many mornings listening for familiar sounds that I kept trying to listen past the quiet. The first sound I could place was someone pulling a branch clear." },
 			{ "SAY", "It was a woman who used to walk past me without stopping. She asked if I would hold the part that was still alive while she moved the rest.", aside = {
 				"SAY", "Elune, I was glad she asked me for something I could still do.", darnassian = true
@@ -276,7 +276,7 @@ local stories = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "A Sentinel told me she heard Cenarius had fallen while she was keeping watch in Ashenvale. Until then she'd been expecting to hear which way he had driven the Warsong." },
+				{ "SAY", "A Sentinel keeping watch in Ashenvale was waiting to hear where Cenarius had driven the Warsong orcs. He'd taught our druids and she'd counted on him to hold the forest. The news came that he'd fallen." },
 				{ "SAY", "A druid I knew went back looking for something he could bring away. He came home with his cloak folded under one arm and told me he had left everything there." },
 				{ "SAY", "I asked him whether he had found anything worth bringing. He said he had spent most of the afternoon clearing the way for somebody who wasn't able to climb over what lay across it." },
 				{ "SAY", "He kept the cloak folded because it had been a pad for their knees. He handed it to me to wash and went to sleep without trying to explain the war." },
@@ -285,8 +285,8 @@ local stories = {
 				} }
 			},
 			inference = {
-				{ "SAY", "When I heard Cenarius had been killed in Ashenvale, I thought everybody who'd loved him would come to the same place looking for the same thing." },
-				{ "SAY", "Some went back to the paths where he'd taught. Some tried to find people they'd lost in the fighting. One person I'd expected to come never came that season." },
+				{ "SAY", "When I heard the Warsong had killed Cenarius in Ashenvale, I thought of the paths where he'd taught our druids. I expected everyone who'd loved him to go back there looking for the same thing." },
+				{ "SAY", "Some went back to clear fallen branches. Some tried to find people they'd lost in the fighting. One person I'd expected to come never came that season." },
 				{ "SAY", "I thought he blamed himself. A long time later he told me he had spent those weeks looking after an old friend who couldn't get that far any more." },
 				{ "SAY", "It hadn't occurred to me the grove might have been on his mind the whole time. I'd been judging what people felt by whether I saw them there." },
 				{ "SAY", "I try to remember that now when somebody says they never saw you come back. They might not have been looking in the right place.", question = "Did your people have a place they went back to after the war?", replies = {
@@ -306,8 +306,8 @@ local stories = {
 		},
 		lines = {
 			{ "SAY", "When I asked an old woman how she came north after Stormwind fell, I expected a story about Anduin Lothar. She told me about a board beside the water." },
-			{ "SAY", "Someone wrote the names of people getting onto a boat so the ones who came a little later would know who'd already gone. Her mother made them add their neighbour." },
-			{ "SAY", "The neighbour hadn't arrived. The woman remembering it said her mother wanted one thing left to tell him if he made it to the water after their boat had cast off." },
+			{ "SAY", "Someone wrote down the names of people boarding a boat so those who came later would know who'd gone. Her mother asked if she could leave a message for their neighbour." },
+			{ "SAY", "The neighbour hadn't arrived. Her mother had his name written below the list, beside a note saying which boat to look for if he made it to the water." },
 			{ "SAY", "Lothar led the survivors north. She was old enough to remember that part. She was also old enough to remember her mother trying to find whether another boat had followed." },
 			{ "SAY", "She didn't know what happened to the board. I asked about the neighbour. She said she could still remember the name in the hand that wrote it.", question = "If you left a name for someone trying to find you, where would you put it?", replies = {
 				{ "How do you know?", "SAY", "A woman who fled Stormwind told me about her boat. I heard her long after the First War, when she was living back in the city.", cues = { { "you", "boat", "lothar", "stormwind" }, { "know", "heard", "told", "there" } } }
@@ -344,7 +344,7 @@ local stories = {
 			inference = "He compares veterans and families. He does not claim to know the exact words said at Blackrock or what either commander intended."
 		},
 		lines = {
-			{ "SAY", "A veteran in Ironforge told me he was too far back at Blackrock to see Lothar fall. What he saw was everybody in front of him turning to look the same way." },
+			{ "SAY", "A veteran of the Second War told me he was too far back at Blackrock to see the Alliance commander, Lothar, fall. What he saw was everybody in front of him turning to look the same way." },
 			{ "SAY", "Someone passed back the news that Doomhammer had killed him. A runner came after that and said Turalyon had taken command. Those were two different messages to a man at the rear." },
 			{ "SAY", "He said he spent a while looking for a banner he could follow. When he eventually saw one, he realised he knew who was holding it." },
 			{ "SAY", "He had shared a needle with the man that morning. I asked what that had to do with the battle. He said it gave him a place to look.", aside = {
@@ -356,7 +356,7 @@ local stories = {
 		},
 		variants = {
 			memory = {
-				{ "SAY", "I didn't see the battle at Blackrock. I remember listening to a man in Ironforge who had. He asked me to help patch his old cloak as he spoke." },
+				{ "SAY", "I didn't see the Alliance fight the Horde at Blackrock in the Second War. I remember listening to a man in Ironforge who did. He asked me to help patch his old cloak as he spoke." },
 				{ "SAY", "He told me the news of Lothar's death passed him just before he heard Turalyon was leading them. I asked him how he'd known it was true." },
 				{ "SAY", "He said he hadn't, but he could see where his own companions were going. He held the edge of the cloth a little firmer while I tried to stitch it." },
 				{ "SAY", "I had heard the names from people who could tell me what each army did. His story was the first that made me think how little of it one person could see." },
@@ -365,8 +365,8 @@ local stories = {
 				} }
 			},
 			inference = {
-				{ "SAY", "The people who told me about Blackrock all reached the part where Lothar died and Turalyon took command. They put different amounts of time between those two things." },
-				{ "SAY", "A soldier near the front remembered hearing the news almost together. Another was sure he had waited a lifetime. A man at home remembered not hearing anything at all." },
+				{ "SAY", "Everyone who told me about the Second War battle at Blackrock came to the moment Lothar fell and Turalyon took command of the Alliance. They put different amounts of time between those two things." },
+				{ "SAY", "A soldier near the front remembered hearing the news almost together. Another was sure he had waited a lifetime. He mended a strap with a borrowed needle while he waited." },
 				{ "SAY", "I started asking where each of them had been when the news reached them. Once I knew that, their accounts began to fit better than either one was inclined to admit." },
 				{ "SAY", "We know how it ended. I suspect that makes it difficult to remember the sort of day they had before they found out which way the battle had gone." },
 				{ "SAY", "When I tell it, I try to leave a breath after Lothar's name. For many of the people who lived it, there was a good deal more than a breath.", question = "Which account would you trust for how long the wait felt?", replies = {

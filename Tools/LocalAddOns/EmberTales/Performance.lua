@@ -7,13 +7,14 @@ ns.Performance = Performance
 function Performance.New(story, position, voice, ending)
 	voice = voice or story.voice
 	local lines = voice == story.voice and story.lines or story.variants[voice]
-	local endingLines = story.endings[ending]
+	local endings = story.voiceEndings and story.voiceEndings[voice] or story.endings
+	local endingLines = endings[ending]
 	local lastPosition = #lines + (endingLines and #endingLines or 0) + 1
 	if type(position) ~= "number" or position % 1 ~= 0 or position < 1 or position > lastPosition then
 		position = 1
 	end
 	return setmetatable({
-		story = story, voice = voice, lines = lines, position = position, readyAt = 0, usedReplies = {},
+		story = story, voice = voice, lines = lines, endings = endings, position = position, readyAt = 0, waitDuration = 0, usedReplies = {},
 		ending = endingLines and position > #lines and ending or nil, pace = 1
 	}, Performance)
 end
@@ -23,7 +24,7 @@ function Performance:CanChooseEnding()
 end
 
 function Performance:ChooseEnding(ending)
-	if not self:CanChooseEnding() or not self.story.endings[ending] then
+	if not self:CanChooseEnding() or not self.endings[ending] then
 		return false
 	end
 	self.ending = ending
@@ -35,8 +36,12 @@ function Performance:GetLine(position)
 	if position <= #self.lines then
 		return self.lines[position]
 	end
-	local ending = self.story.endings[self.ending]
+	local ending = self.endings[self.ending]
 	return ending and ending[position - #self.lines]
+end
+
+function Performance:GetText(line)
+	return ns.CharacterVoice.Color(self.away and line.away or line[2], self, line)
 end
 
 function Performance.CleanLine(text)
@@ -62,6 +67,15 @@ function Performance.Delay(kind, text)
 	return math.min(22, 2.2 + words * 0.30 + pauses * 0.45)
 end
 
+function Performance:ReadingTime(lines, last)
+	local seconds = 0
+	for index = 1, last or #lines do
+		local line = lines[index]
+		seconds = seconds + Performance.Delay(line[1], self:GetText(line))
+	end
+	return seconds * self.pace
+end
+
 function Performance:Remaining(now)
 	return self.pausedFor or math.max(0, self.readyAt - now)
 end
@@ -70,7 +84,9 @@ function Performance:SetPace(pace, now)
 	if self.pace == pace then
 		return
 	end
-	local remaining = self:Remaining(now) * pace / self.pace
+	local factor = pace / self.pace
+	local remaining = self:Remaining(now) * factor
+	self.waitDuration = self.waitDuration * factor
 	self.pace = pace
 	if self.pausedFor then
 		self.pausedFor = remaining
@@ -90,10 +106,14 @@ end
 
 function Performance:WaitAfter(kind, text, now)
 	local delay = Performance.Delay(kind, text) * self.pace
+	if delay < self:Remaining(now) then
+		return
+	end
+	self.waitDuration = delay
 	if self.pausedFor then
-		self.pausedFor = math.max(self.pausedFor, delay)
+		self.pausedFor = delay
 	else
-		self.readyAt = now + math.max(self:Remaining(now), delay)
+		self.readyAt = now + delay
 	end
 end
 
@@ -102,14 +122,15 @@ function Performance:Next(now, deliver)
 	if not line or self.pausedFor or self:Remaining(now) > 0 then
 		return false
 	end
-	if not deliver(line[1], line[2], line.darnassian) then
+	local text = self:GetText(line)
+	if not deliver(line[1], text, line.darnassian) then
 		return false
 	end
 	self.position = self.position + 1
 	self.usedReplies = {}
 	self.usedAside = nil
 	self.usedQuestion = nil
-	self:WaitAfter(line[1], line[2], now)
+	self:WaitAfter(line[1], text, now)
 	return true
 end
 

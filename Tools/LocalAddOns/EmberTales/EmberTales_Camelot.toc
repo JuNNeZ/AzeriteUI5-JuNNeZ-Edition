@@ -1,19 +1,34 @@
 ## Interface: 16001
 ## Title: Ember Tales
-## Notes: Tell stories around the fire in World of Warcraft: Forever.
-## Version: 0.14.0
+## Notes: Tell stories around the fire and on the road in World of Warcraft: Forever.
+## Version: 0.27.0
 ## SavedVariablesPerCharacter: EmberTalesDB
+## OptionalDeps: DialogueUI
 
 Stories.lua
 StoryVoices.lua
 Adventures.lua
 PersonalStories.lua
 CampfireStories.lua
+FiresideFables.lua
 FamiliarFigures.lua
 WarcraftStories.lua
 Endings.lua
+DungeonStories.lua
+DungeonPerspectives.lua
+StoryKnowledge.lua
+CharacterVoice.lua
+Knowledge.lua
 Performance.lua
+Repertoire.lua
+CustomStories.lua
+Karaoke.lua
 ChatHints.lua
+StoryOffer.lua
+ThemePacks.lua
+SceneMotion.lua
+Theme.lua
 Picker.lua
 ScriptPreview.lua
+StoryBuilder.lua
 EmberTales.lua

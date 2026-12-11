@@ -50,6 +50,7 @@ local ipairs = ipairs
 local next = next
 local pairs = pairs
 local select = select
+local setmetatable = setmetatable
 local string_gsub = string.gsub
 local string_match = string.match
 local string_upper = string.upper
@@ -91,6 +92,18 @@ local CreateRaidModule = function(spec)
 		rangeIndicatorRange = 40, -- fade distance in yards, 40 uses the game's own group check
 		useSpecIcons = false,
 		showAuras = true, -- the row under the health bar: your HoTs and shields, debuffs
+		-- Which parts the frame draws besides health (see ApplyElementChoices).
+		-- Options -> "Nameplate only" turns the extras off in one click.
+		showPower = true,
+		showRoleIcon = true,
+		showName = true,
+		showGroupNumber = true,
+		showStatusText = true, -- Dead / Offline / Ghost
+		showRaidTargetIcons = true,
+		showLeaderIcons = true, -- leader and master looter
+		showReadyCheck = true,
+		showResurrect = true,
+		showTargetHighlight = true,
 		showPriorityDebuff = true,
 		priorityDebuffScale = 100,
 		glowDispellableDebuffs = true, -- tint the frame by debuff type while you can dispel it
@@ -101,6 +114,10 @@ local CreateRaidModule = function(spec)
 		point = spec.point, -- anchor point of unitframe, group members within column grow opposite
 		xOffset = spec.xOffset, -- horizontal offset within the same column
 		yOffset = spec.yOffset, -- vertical offset within the same column
+
+		-- AUTO keeps the size's own layout (25: a column per group, 40: a row per group,
+		-- or the healer preset's). COLUMNS / ROWS choose it; see GROUP_LAYOUTS.
+		groupLayout = "AUTO",
 
 		sortBy = "ROLE", -- GROUP, CLASS, ROLE, NAME - see Components/UnitFrames/GroupSorting.lua
 		sortDir = "ASC", -- ASC, DESC
@@ -169,9 +186,28 @@ local CreateRaidModule = function(spec)
 		return 5
 	end
 
+	-- The two group layouts, as the two sizes draw them by default. Neil (Discord,
+	-- 2026-12-11): a 20-player raid along the top of a wide screen reads better as
+	-- four rows of five than as four columns.
+	local GROUP_LAYOUTS = {
+		COLUMNS = { point = "TOP", xOffset = 0, yOffset = -12, columnSpacing = 10, columnAnchorPoint = "LEFT" },
+		ROWS = { point = "LEFT", xOffset = 10, yOffset = 0, columnSpacing = -12, columnAnchorPoint = "TOP" }
+	}
+	RaidMod.GroupLayouts = GROUP_LAYOUTS
+
 	local GetSanitizedHeaderProfile = function(profile)
 		local db = profile or defaults.profile
+		local groupLayout = GROUP_LAYOUTS[db.groupLayout]
 		if (ns.LayoutPresets) then db = ns.LayoutPresets:GetHeaderProfile(spec.moduleName, db) end
+		-- A chosen layout wins over the size's own and over a preset's geometry.
+		if (groupLayout) then
+			local base = db
+			db = setmetatable({}, { __index = function(_, key)
+				local value = groupLayout[key]
+				if (value ~= nil) then return value end
+				return base[key]
+			end })
+		end
 		local fallback = defaults.profile
 		local unitsPerColumn = (type(db.unitsPerColumn) == "number" and db.unitsPerColumn > 0 and db.unitsPerColumn) or fallback.unitsPerColumn or 5
 		local maxColumns = (type(db.maxColumns) == "number" and db.maxColumns > 0 and db.maxColumns) or fallback.maxColumns or 1
@@ -401,16 +437,17 @@ local CreateRaidModule = function(spec)
 		end
 	end
 
-	-- Only for the size's own default layout: the 40 size lays each group out as a row,
-	-- one under the next; the 25 size lays each group out as a column, side by side.
+	-- Only for the two group layouts (GROUP_LAYOUTS): as rows, each group one under the
+	-- next; as columns, each group side by side. Other geometry uses the generic flow.
 	local ConfigureSparseRaidGroups = function(self, header, buttons, db, unitWidth, unitHeight)
-		local healer = ns.LayoutPresets and ns.LayoutPresets:IsHealer()
-		local point = healer and "TOP" or spec.point
-		local columnPoint = healer and "LEFT" or spec.columnAnchorPoint
-		if (db.point ~= point or db.columnAnchorPoint ~= columnPoint) then
+		local groupsAsColumns
+		if (db.point == "TOP" and db.columnAnchorPoint == "LEFT") then
+			groupsAsColumns = true
+		elseif (db.point == "LEFT" and db.columnAnchorPoint == "TOP") then
+			groupsAsColumns = false
+		else
 			return false
 		end
-		local groupsAsColumns = healer or spec.groupsAsColumns
 
 		local columnSpacing = db.columnSpacing or 0
 		local slotStep, groupStep
@@ -727,7 +764,10 @@ local CreateRaidModule = function(spec)
 		local element = self.TargetHighlight
 		unit = unit or self.unit
 
-		if (UnitIsUnit(unit, "target")) then
+		local profile = RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
+		if (profile.showTargetHighlight == false) then
+			element:Hide()
+		elseif (UnitIsUnit(unit, "target")) then
 			element:SetVertexColor(unpack(element.colorTarget))
 			element:Show()
 		elseif (UnitIsUnit(unit, "focus")) then
@@ -751,12 +791,58 @@ local CreateRaidModule = function(spec)
 		end
 	end
 
+	-- What the frame draws besides health, one profile switch per part. Idempotent,
+	-- so it runs from every full update and catches buttons the header adds later.
+	-- Blizzard's private auras are left alone: nothing else shows those mechanics.
+	local ELEMENT_CHOICES = {
+		{ "Power", "showPower" },
+		{ "GroupRoleIndicator", "showRoleIcon" },
+		{ "GroupNumber", "showGroupNumber" },
+		{ "RaidTargetIndicator", "showRaidTargetIcons" },
+		{ "LeaderIndicator", "showLeaderIcons" },
+		{ "MasterLooterIndicator", "showLeaderIcons" },
+		{ "ReadyCheckIndicator", "showReadyCheck" },
+		{ "ResurrectIndicator", "showResurrect" }
+	}
+
+	local GetActiveSettings = function()
+		return RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
+	end
+
+	local ApplyElementChoices = function(frame, profile)
+		profile = profile or GetActiveSettings()
+		for _, choice in ipairs(ELEMENT_CHOICES) do
+			local name = choice[1]
+			local element = frame[name]
+			if (element) then
+				if (profile[choice[2]] == false) then
+					if (frame:IsElementEnabled(name)) then
+						frame:DisableElement(name)
+					end
+					element:Hide()
+				elseif (not frame:IsElementEnabled(name)) then
+					frame:EnableElement(name)
+					if (element.ForceUpdate) then
+						element:ForceUpdate()
+					end
+				end
+			end
+		end
+		-- Tag texts have no element to switch; their strings keep updating unseen.
+		if (frame.Name) then
+			frame.Name:SetShown(profile.showName ~= false)
+		end
+		if (frame.Health and frame.Health.Status) then
+			frame.Health.Status:SetShown(profile.showStatusText ~= false)
+		end
+	end
+
 	-- The party glow (Party.lua AuraHighlight_Update) on 6-40 raid frames: the game's
 	-- dispel filter decides, and the possibly secret colour is never tested.
 	local DispelHighlight_Update = function(self)
 		local element = self.DispelHighlight
 		if (not element) then return end
-		local profile = RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
+		local profile = GetActiveSettings()
 		if (profile.glowDispellableDebuffs == false or not self.unit) then
 			element:Hide()
 			return
@@ -765,6 +851,7 @@ local CreateRaidModule = function(spec)
 	end
 
 	local UnitFrame_PostUpdate = function(self, event)
+		ApplyElementChoices(self)
 		TargetHighlight_Update(self)
 		DispelHighlight_Update(self)
 		-- A header button learns its unit here; point the native aura row at it.
@@ -1042,7 +1129,7 @@ local CreateRaidModule = function(spec)
 		-- so each frame takes the switch here. Only one of the two rows is attached.
 		if (self.NativeAuras) then
 			auras:Hide()
-			local profile = RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
+			local profile = GetActiveSettings()
 			self.NativeAuras:SetDisplayEnabled(profile.showAuras ~= false)
 		else
 			self.Auras = auras
@@ -1468,7 +1555,7 @@ local CreateRaidModule = function(spec)
 				height = height + ((numColumns - 1) * math_abs(colyMulti) * (height + columnSpacing))
 			end
 		else
-			if (spec.groupsAsColumns or (ns.LayoutPresets and ns.LayoutPresets:IsHealer())) then
+			if (db.point == "TOP") then
 				width = math_max(config.UnitSize[1]*5 + math_abs(db.columnSpacing * 4), 0.1)
 				height = math_max(config.UnitSize[2]*5 + math_abs(db.yOffset * 4), 0.1)
 			else
@@ -1625,9 +1712,11 @@ local CreateRaidModule = function(spec)
 
 	RaidMod.UpdateUnits = function(self)
 		if (not self:GetFrame()) then return end
+		local settings = self.presetSettings or self.db.profile
 		for frame in next,Units do
 			ApplyHealthColorMode(frame, self.db.profile)
-			ApplyPriorityDebuffLayout(frame, self.presetSettings or self.db.profile)
+			ApplyElementChoices(frame, settings)
+			ApplyPriorityDebuffLayout(frame, settings)
 			if (self.db.profile.useRangeIndicator) then
 				frame:EnableElement("Range")
 				ns.RangeFade.Apply(frame, self.db.profile.rangeIndicatorRange)
@@ -1638,7 +1727,7 @@ local CreateRaidModule = function(spec)
 			end
 			-- Only one of the two aura rows may draw, as on Raid5 and the party frames.
 			local native = frame.NativeAuras
-			if ((self.presetSettings or self.db.profile).showAuras ~= false) then
+			if (settings.showAuras ~= false) then
 				if (native) then
 					native:SetDisplayEnabled(true)
 					native:ForceUpdate()
@@ -1712,14 +1801,40 @@ local CreateRaidModule = function(spec)
 	-- happens long after the frame was first drawn.
 	RaidMod.UpdateSpecIcons = function(self)
 		for frame in next,Units do
-			if (frame.GroupRoleIndicator and frame.GroupRoleIndicator.ForceUpdate) then
+			-- A hidden role plate stays hidden: ForceUpdate would show it again.
+			if (frame.GroupRoleIndicator and frame.GroupRoleIndicator.ForceUpdate and frame:IsElementEnabled("GroupRoleIndicator")) then
 				frame.GroupRoleIndicator:ForceUpdate()
 			end
 		end
 	end
 
+	-- The unreleased single "nameplateOnly" switch (2026-12-11) becomes the same
+	-- choices made one by one.
+	local MigrateNameplateOnly = function(profile)
+		if (not profile or profile.nameplateOnly == nil) then return end
+		if (profile.nameplateOnly == true) then
+			for _, key in ipairs(RaidMod.NameplateOnlyHidden) do
+				profile[key] = false
+			end
+		end
+		profile.nameplateOnly = nil
+	end
+
+	-- The switches "Nameplate only" turns off; options use it for the one-click preset.
+	RaidMod.NameplateOnlyHidden = {
+		"showAuras", "showPriorityDebuff", "glowDispellableDebuffs", "showRaidTargetIcons",
+		"showLeaderIcons", "showReadyCheck", "showResurrect"
+	}
+	-- Every switch "Show everything" turns on.
+	RaidMod.ElementSwitches = {
+		"showPower", "showRoleIcon", "showName", "showGroupNumber", "showStatusText", "showTargetHighlight",
+		"showAuras", "showPriorityDebuff", "glowDispellableDebuffs", "showRaidTargetIcons",
+		"showLeaderIcons", "showReadyCheck", "showResurrect"
+	}
+
 	RaidMod.UpdateSettings = function(self)
 		if (self:IsNativeGroupFrame()) then return end
+		MigrateNameplateOnly(self.db.profile)
 		local saved = self.db.profile
 		local settings = ns.LayoutPresets and ns.LayoutPresets:GetSettings(spec.moduleName, saved) or saved
 		self.presetSettings = settings ~= saved and settings or nil

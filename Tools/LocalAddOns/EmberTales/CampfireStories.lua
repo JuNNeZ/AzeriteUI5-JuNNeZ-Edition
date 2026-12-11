@@ -10,7 +10,7 @@ local stories = {
 			{ "SAY", "A woman on the beach called up and asked me to turn the glass seaward. Her brother was late coming home. She couldn't see his boat and didn't want him guessing which light was hers.", replies = {
 				{ "Did he come back?", "SAY", "Before dawn. I heard him call to her before I could see the boat.", cues = { { "boat", "brother", "he", "lantern" }, { "come", "back", "return", "safe" } } }
 			} },
-			{ "EMOTE", "makes a little shelter around the flame with his hands." },
+			{ "EMOTE", "makes a little shelter around the flame with his hands.", away = "cups his hands to show how she sheltered the lantern." },
 			{ "SAY", "We sat a long while with that light behind us. She never asked me to promise he'd come home. She asked me to let her know when the oil ran low." }
 		},
 		variants = {
@@ -18,11 +18,11 @@ local stories = {
 				{ "SAY", "An old coast hand told me you could tell who was waiting for someone by which way they turned the lantern glass." },
 				{ "SAY", "I asked if he ever let his burn till morning. He said his sister had done that for years, and he'd grown used to finding it there." },
 				{ "SAY", "It was much later that I realised he was the one I'd heard calling from the water once. He'd never asked my name that night either." },
-				{ "EMOTE", "looks out past the light of the fire." }
+				{ "EMOTE", "looks out past the light of the fire.", away = "looks into the distance for a moment." }
 			},
 			inference = {
 				{ "SAY", "I'd always thought a lamp hung by a door was there for whoever needed to find the door." },
-				{ "SAY", "Then I saw how carefully someone turned one out to sea. The path outside the shelter was black, but she could see the glass from down on the beach." },
+				{ "SAY", "Then I watched a woman turn the lamp at a Darkshore shelter out to sea. Her brother was late coming home. She left the path in darkness so he could see the glass from the water." },
 				{ "SAY", "I think there are two ways of waiting. One watches for what might come back. The other does something to make the way easier." },
 				{ "EMOTE", "looks for a place where the light falls a little farther." }
 			}
@@ -44,11 +44,11 @@ local stories = {
 			hearsay = {
 				{ "SAY", "A caravan guard told me he once walked past a tauren and an elf sitting at the same fire. He assumed they were waiting for someone to interpret." },
 				{ "SAY", "On his way back they were still there. He asked me later who had come to help them talk." },
-				{ "EMOTE", "looks down at the fire for a quiet moment." },
-				{ "SAY", "I told him the tauren had a pot and the elf had a dry place to sit. I think he was disappointed there wasn't more to it." }
+				{ "EMOTE", "looks down at the fire for a quiet moment.", away = "looks down and lets the silence sit for a moment." },
+				{ "SAY", "I told him I was the elf, and the tauren had a pot and found me a dry place to sit. I think he was disappointed there wasn't more to it." }
 			},
 			inference = {
-				{ "SAY", "The first time someone moved a stone over by a fire, I spent half the evening wondering whether I'd been invited to sit on it." },
+				{ "SAY", "A tauren moved a stone towards me at a fire in the Barrens. We couldn't make sense of each other's words. I spent half the evening wondering whether he'd meant for me to sit." },
 				{ "SAY", "Then I noticed his own seat was higher up the slope than mine. The water ran under my boots and past his." },
 				{ "SAY", "Perhaps I read too much into the stone. He did pass me a cup after I moved it, so I don't think I read very much into the cup." },
 				{ "EMOTE", "holds the cup between his palms." }
@@ -78,7 +78,67 @@ local stories = {
 				{ "SAY", "I've noticed that the camps I remember best are the ones where somebody fixed something small. Turned a cup over. Put the dry wood closer to the fire." },
 				{ "SAY", "I can barely say what we were talking about the evening we sat in the rain in the Wetlands. I remember I hadn't had to think about the cup after she turned it." },
 				{ "SAY", "Maybe that's why I could finally listen to the rain." },
-				{ "EMOTE", "sits quietly for a few breaths." }
+				{ "EMOTE", "sits quietly for a few breaths.", away = "falls quiet for a few breaths." }
+			}
+		}
+	},
+	{
+		id = "borrowed_needle", title = "The Needle I Still Owe", campfire = true, voice = "memory",
+		note = "Badlands · An original story about a small loan.",
+		sources = {},
+		lines = {
+			{ "SAY", "In the Badlands I tore my cloak on a ridge of rock that looked exactly like every other ridge of rock. A dwarf prospector watched me try to tie the tear shut." },
+			{ "SAY", "She held out a needle without a word. When I tried to give it back, she said a needle was never lent, only passed along. Then she went back to her hammer.", replies = {
+				{ "What was her name?", "SAY", "She never said. She had a pick with a red handle, and she whistled through a gap in her teeth.", cues = { { "dwarf", "she", "her", "prospector" }, { "name", "called", "who" } } }
+			} },
+			{ "EMOTE", "draws a small bone needle from a pouch and turns it in the firelight.", away = "draws a small bone needle from a pouch and turns it in the light." },
+			{ "SAY", "I've carried it ever since. I keep meaning to pass it on, and then I keep tearing my cloak.", aside = {
+				"SAY", "I have mended a great deal of clothing for someone who claims to be at one with nature."
+			} },
+			{ "SAY", "If anyone here needs a needle, say so. I'd like to keep her promise before I forget how she whistled." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A dwarf at a forge in Kharanos once told me about an elf she met in the Badlands. She said he tied his cloak like he was strangling a snake." },
+				{ "SAY", "She'd given him a needle to stop him hurting himself. She wondered aloud whether he'd ever passed it along, as she'd asked." },
+				{ "EMOTE", "keeps one hand very still over the pouch at his belt." },
+				{ "SAY", "I didn't tell her. I meant to. She looked so pleased with herself about the snake that I let her keep it." }
+			},
+			inference = {
+				{ "SAY", "The Badlands make you careful about what you carry. Water first, then rope. You don't think of a needle until the wind takes a strip off your cloak." },
+				{ "SAY", "So when a prospector gives one away, I don't think it's because she has spares. I think someone once passed one to her on the same kind of ridge." },
+				{ "SAY", "If that's right, the needle in my pouch is older than either of us knows. It's been mended more times than any cloak it's mended." },
+				{ "EMOTE", "tests the point of the needle against his thumb and puts it away." }
+			}
+		}
+	},
+	{
+		id = "snow_tracks", title = "Two Sets of Tracks", campfire = true, voice = "memory",
+		note = "Winterspring · An original story about following footprints in the snow.",
+		sources = {},
+		lines = {
+			{ "SAY", "In Winterspring I found a set of tracks in fresh snow, the same size as mine. I followed them all afternoon, hoping for company at the end of them." },
+			{ "SAY", "Around dusk I noticed a second set had joined the first, close beside them. I thought, well, at least there are two of them to share a fire with.", replies = {
+				{ "Whose tracks were they?", "SAY", "Mine. Both sets were mine. I had walked in a very large and very patient circle.", cues = { { "tracks", "footprints", "them", "prints" }, { "who", "whose", "was", "were" } } }
+			} },
+			{ "EMOTE", "draws a wide circle in the ash with one finger and taps the place where it began.", away = "draws a wide circle in the air with one finger and taps the place where it began." },
+			{ "SAY", "When I finally understood, I sat down where the circle closed and laughed until a fox came to see what was wrong with me.", aside = {
+				"SAY", "I've since been told the wind in Winterspring drifts the landmarks away. I've chosen to believe that."
+			} },
+			{ "SAY", "I built my fire right there. It seemed fair to wait for the company I'd been following." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A goblin in Everlook told me about a druid who walked in a circle in the snow for a whole afternoon. She'd watched it all from the ridge with a cup of something hot." },
+				{ "SAY", "She said he followed his own tracks twice before he noticed. She'd been taking bets on a third time." },
+				{ "EMOTE", "studies the fire with tremendous dignity.", away = "studies the horizon with tremendous dignity." },
+				{ "SAY", "I asked who had won. She said nobody. The druid sat down and started laughing, and you can't settle a bet with a man who's laughing at himself." }
+			},
+			inference = {
+				{ "SAY", "Snow tells you exactly where someone has been and nothing at all about why. I learnt that in Winterspring, following tracks that seemed to know where they were going." },
+				{ "SAY", "They were mine. The trouble wasn't the snow. I'd decided the tracks belonged to someone who knew the way, so I stopped looking at anything else." },
+				{ "SAY", "I wonder how often I've followed a path just because someone else seemed sure of it. Even when the someone was me, an hour earlier." },
+				{ "EMOTE", "glances behind him at the ground he crossed to reach the fire.", away = "glances back at the road behind him." }
 			}
 		}
 	}

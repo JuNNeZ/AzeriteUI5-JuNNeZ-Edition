@@ -11,7 +11,7 @@ local stories = {
 			inference = "The druid wonders how the alliance became real to the people on the road. The supply details and his interpretation are original roleplay."
 		},
 		lines = {
-			{ "SAY", "I asked an orc veteran what he remembered of the day Thrall and Jaina fought on the same side. He said he remembered a human touching his shoulder." },
+			{ "SAY", "At Mount Hyjal, Thrall's orcs and Jaina's humans joined forces against the Legion. I asked an orc veteran what he remembered of the alliance. He remembered a human touching his shoulder." },
 			{ "SAY", "The human wanted him to set down a water barrel so they could carry it together. There was a rough part of the path ahead where the barrel kept catching." },
 			{ "SAY", "A woman who'd tended the wounded told me she'd thought someone would have to explain who was allowed to take water when the two camps started sending people." },
 			{ "SAY", "She said the men who delivered the first barrel never asked. One held it still and the other tipped it. She filled whatever cups people brought her.", aside = {
@@ -23,7 +23,7 @@ local stories = {
 		},
 		variants = {
 			memory = {
-				{ "SAY", "I remember carrying a cup up a path on Hyjal after word came that Thrall and Jaina had put their people on the same side for the battle." },
+				{ "SAY", "I remember carrying water up a path on Hyjal. The Legion was coming up the mountain and word had just reached us that Thrall's orcs and Jaina's humans would defend it together." },
 				{ "SAY", "I had dipped the cup from a barrel at our camp. The first person who asked for a drink wore a colour I'd only learnt to watch for as a warning." },
 				{ "SAY", "I slowed down. He watched me for a moment, pointed to my knees, and took the cup while I found somewhere to sit. I'd been walking on it too long." },
 				{ "SAY", "When he gave the cup back it was still half full. He had taken only a little. I realised then he didn't know how far I had to go for more." },
@@ -32,7 +32,7 @@ local stories = {
 				} }
 			},
 			inference = {
-				{ "SAY", "I've been told the account of Jaina and Thrall's accord at Hyjal more times than I can count. I kept noticing that the tellers disagreed about when it felt real." },
+				{ "SAY", "Everyone who told me about Hyjal could tell me that Thrall's orcs and Jaina's humans agreed to fight the Legion together. They disagreed about when that agreement began to feel real." },
 				{ "SAY", "A runner said it was when a human lit the way down. A healer said it was when she ran out of water and somebody she didn't know went for more." },
 				{ "SAY", "Both had already been told there was an agreement. They could have named the people who made it. The names hadn't told them who would come back." },
 				{ "SAY", "I wonder if each of them was waiting for the first ordinary reason to believe it. The sort of thing you'd never think to leave out until you started telling a history." },
@@ -107,7 +107,7 @@ local stories = {
 			memory = {
 				{ "SAY", "I remember sitting with two druids in Moonglade. One told us about bringing a kodo's horn to Cairne. The other helped me follow the words." },
 				{ "SAY", "I asked how long a person had to carry a horn like that. The hunter put both hands out to show its size, then leaned over to reach for the kettle." },
-				{ "SAY", "He wanted to tell us about the people Cairne sent after the carcass. The kettle began to boil, and we all tried to take it off the fire at once." },
+				{ "SAY", "He wanted to tell us about the people Cairne sent back for the kodo's hide and meat. The kettle began to boil, and we all tried to take it off the fire at once." },
 				{ "SAY", "The interpreter laughed. By then I understood why we hadn't got to the end yet. I no longer needed every word of what the three of us were talking about." },
 				{ "SAY", "It was an ordinary evening in Moonglade. I think of it now when someone tells a story that ends with one person doing all the work.", question = "Have you ever understood the point of a story before you understood all the words?", replies = {
 					{ "How do you know?", "SAY", "The evening in Moonglade is what I remember. The hunt was somebody else's, and another druid translated it for me.", cues = { { "you", "horn", "cairne", "moonglade" }, { "know", "heard", "told", "there" } } }
@@ -134,7 +134,7 @@ local stories = {
 			inference = "He knows the purpose of the ring from the people who sent it and guesses what the younger listeners needed."
 		},
 		lines = {
-			{ "SAY", "I went to the Temple of the Moon with Jer'kai's ring in my pocket and a speech ready in my head. I was meant to tell Tyrande that the priestess was well." },
+			{ "SAY", "A priestess named Jer'kai sent me to the Temple of the Moon to tell High Priestess Tyrande she was well. I had her ring in my pocket to show who'd sent me, and a speech ready in my head." },
 			{ "SAY", "Before I could deliver the speech, Tyrande asked whether I had a story for the young adventurers in the temple. There were more of them than I had noticed on the way in.", aside = {
 				"SAY", "Elune, I could remember the whole speech and none of their names.", darnassian = true
 			} },
@@ -146,7 +146,7 @@ local stories = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "A courier from Feralas told me he brought Jer'kai's ring to Tyrande. He had spent most of the road trying to decide how a person addresses a High Priestess." },
+				{ "SAY", "A priestess in Feralas named Jer'kai sent a courier to tell Tyrande she was well. She gave him her ring as proof. He told me he'd spent most of the road practising how to address a High Priestess." },
 				{ "SAY", "He needn't have worried. What threw him was her asking if he had a tale he could share with the younger adventurers. All his practice went out of his head." },
 				{ "SAY", "The young people asked about the walk back instead of his audience with Tyrande. One wanted to know what he did when his boots filled with water." },
 				{ "SAY", "That was about all he could remember telling them. When he told me the story, he still remembered exactly where he was standing when the question came." },
@@ -155,7 +155,7 @@ local stories = {
 				} }
 			},
 			inference = {
-				{ "SAY", "Jer'kai sent a ring with a messenger to Darnassus. It could say who had sent him, and when he got there he could say whether she was well." },
+				{ "SAY", "The priestess Jer'kai sent word to Tyrande in Darnassus that she was well. She gave her messenger a ring to show who sent him. I thought that should have made for a very short visit." },
 				{ "SAY", "I wondered why the temple asked such visitors to tell the younger ones stories when the important information would fit on a scrap of paper." },
 				{ "SAY", "Then I watched a young traveller argue over which road to take because nobody had ever told her where the low path flooded in the rain." },
 				{ "SAY", "The messenger had probably noticed a hundred things irrelevant to the ring. One of them might save the next person an afternoon of walking in wet boots." },
@@ -216,8 +216,8 @@ local stories = {
 			inference = "He compares the fact of Illidan's release with how different people described it. He does not know Tyrande's private reasons."
 		},
 		lines = {
-			{ "SAY", "The first time I heard Illidan had walked free, I thought the person telling me had got the name wrong. She said it again and told me Tyrande had freed him." },
-			{ "SAY", "A Sentinel I knew thought it was about an old wrong. A fighter returning from the war thought it was about getting another blade between us and the Legion." },
+			{ "SAY", "During the Third War someone told me High Priestess Tyrande had released Illidan, a prisoner of our own people. I thought she'd got the name wrong. She said it again, slowly." },
+			{ "SAY", "One of our Sentinels thought freeing him put an old wrong right. A fighter returning from the front thought Tyrande wanted another blade between our people and the Legion's demons." },
 			{ "SAY", "Neither had been there with Tyrande. They spoke as if they'd heard her reasons plainly and had only come to me because I seemed to have missed the news." },
 			{ "SAY", "I listened to them both because I trusted them both. Later I learned to ask what a person saw before I asked what they thought it meant.", aside = {
 				"SAY", "That habit has spared me more arguments than it has ever ended."
@@ -228,7 +228,7 @@ local stories = {
 		},
 		variants = {
 			memory = {
-				{ "SAY", "I remember the walk home on the day someone said Illidan was free. I stepped aside to let a woman pass and we heard the same name again from farther down the road." },
+				{ "SAY", "During the Third War I was walking home when someone shouted that Illidan, a prisoner of our own people, was free. A woman beside me stopped to listen. We heard his name again down the road." },
 				{ "SAY", "She stood there with a bundle of food in her arms until someone told her it was Tyrande who had freed him. Then we kept walking, both more slowly." },
 				{ "SAY", "I had never seen what was behind the prison doors. I had heard enough about what the Legion was doing that I could understand why people were afraid." },
 				{ "SAY", "That woman asked what I thought would happen next. I remember answering as if I knew. I can't remember a single thing I predicted, which is probably for the best." },
@@ -237,7 +237,7 @@ local stories = {
 				} }
 			},
 			inference = {
-				{ "SAY", "I kept two different accounts of Illidan's release in my head until I realised I could lay them side by side and ask what each teller had noticed first." },
+				{ "SAY", "During the Third War, Tyrande let Illidan out of prison. I heard two accounts of why. They began to make more sense when I asked what each teller had noticed first." },
 				{ "SAY", "One began with a prisoner being freed. The other began with enemies at the edges of the forest and too few people to hold them back." },
 				{ "SAY", "Both reached the same act and made a different thing of it. The first person kept coming back to the prisoner. The second kept counting who'd come home." },
 				{ "SAY", "I thought that might explain the quarrel better than anything I could guess about Tyrande. I was fond of the two people who told me." },
@@ -279,7 +279,7 @@ local stories = {
 			},
 			inference = {
 				{ "SAY", "One person told me Lordaeron had cheered when Arthas came back. Another was sure nobody could have welcomed him if they'd known what he'd done." },
-				{ "SAY", "I asked when they'd each heard that the king was dead. The first had been in the city when the prince came home. The second heard the tale farther south." },
+				{ "SAY", "I asked when they'd learned Arthas killed his father, King Terenas. One was in the city when the prince came home. The other heard it farther south." },
 				{ "SAY", "They were talking about different moments, each with the knowledge they had then. It took me a while to realise I'd been trying to make them agree about one afternoon." },
 				{ "SAY", "I still don't know what the people in the crowd expected. I know one of them had come hoping to see someone else who was meant to be standing guard." },
 				{ "SAY", "That is the part I go back to. Before they knew what we know now, they were people waiting for somebody to come home.", question = "Which part of that day do you think reached the people furthest from the city first?", replies = {

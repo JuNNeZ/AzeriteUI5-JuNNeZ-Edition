@@ -1,14 +1,11 @@
 local _, ns = ...
+local Theme = ns.Theme
 
 local ROW_HEIGHT = 22
 local MAX_ROWS = 11
 
 local function SmallButton(parent, text, width, action)
-	local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-	button:SetSize(width, 22)
-	button:SetText(text)
-	button:SetScript("OnClick", action)
-	return button
+	return Theme.Button(parent, text, nil, nil, width, action, "quiet", ROW_HEIGHT)
 end
 
 function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
@@ -20,11 +17,12 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 		end
 	end)
 	picker:SetPoint("TOPLEFT", x, y)
+	Theme.ButtonIcon(picker, "down", "RIGHT")
 	picker.entries, picker.rows = {}, {}
 	picker.offset = 0
 
 	-- Keep the rows and their click handlers private to Ember Tales.
-	local panel = CreateFrame("Frame", nil, parent)
+	local panel = Theme.Surface(parent, "menu")
 	panel:SetPoint("TOPLEFT", picker, "BOTTOMLEFT", 0, -2)
 	panel:SetFrameLevel(parent:GetFrameLevel() + 8)
 	panel:SetClampedToScreen(true)
@@ -32,21 +30,20 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 	panel:EnableMouseWheel(true)
 	panel:Hide()
 	picker.panel = panel
-	local background = panel:CreateTexture(nil, "BACKGROUND")
-	background:SetAllPoints()
-	background:SetColorTexture(0.10, 0.075, 0.055, 0.99)
-
 	for index = 1, MAX_ROWS do
 		local row = SmallButton(panel, "", width - 12, function(self)
 			local entry = self.entry
-			if entry and entry.value ~= nil then
+			if entry and entry.value ~= nil and not entry.disabled then
 				picker:Close()
 				onSelect(entry.value)
 			end
 		end)
 		row:SetPoint("TOPLEFT", 6, -6 - (index - 1) * ROW_HEIGHT)
+		row.marker = Theme.ButtonIcon(row, "tick", "RIGHT")
+		row.marker:Hide()
 		row.heading = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 		row.heading:SetPoint("LEFT", row, "LEFT", 8, 0)
+		Theme.BindText(row.heading, Theme.Palette.ember)
 		picker.rows[index] = row
 	end
 
@@ -61,6 +58,7 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 	forward:SetPoint("BOTTOMRIGHT", -6, 6)
 	local range = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	range:SetPoint("BOTTOM", 0, 10)
+	Theme.BindText(range, Theme.Palette.muted)
 
 	function picker:Draw()
 		local visibleRows = math.min(#self.entries, MAX_ROWS)
@@ -72,7 +70,13 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 			row.heading:SetShown(entry ~= nil and not isChoice)
 			if isChoice then
 				row:SetText(entry.label)
-				row:SetEnabled(entry.value ~= self.selected)
+				local selected = entry.value == self.selected
+				row:SetEnabled(not selected and not entry.disabled)
+				Theme.SetButtonSelected(row, selected)
+				row.marker:SetShown(selected)
+				if not entry.disabled or selected then
+					row:GetFontString():SetTextColor(unpack(Theme.ControlInk(selected)))
+				end
 			elseif entry then
 				row.heading:SetText(entry.label)
 			end
@@ -99,7 +103,7 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 
 	function picker:SetSelection(value, label)
 		self.selected = value
-		self:SetText(label .. "  v")
+		self:SetText(label)
 		if self:IsOpen() then
 			self:Draw()
 		end
@@ -111,12 +115,14 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 
 	function picker:Close()
 		panel:Hide()
+		Theme.SetButtonSelected(self, false)
 	end
 
 	function picker:Open()
-		onOpen()
+		if onOpen then onOpen() end
 		self:Draw()
 		panel:Show()
+		Theme.SetButtonSelected(self, true)
 	end
 
 	return picker

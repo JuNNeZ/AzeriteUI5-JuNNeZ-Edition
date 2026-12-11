@@ -1851,6 +1851,69 @@ local GenerateOptions = function()
 		options.args.raid5 = suboptions
 	end
 
+	-- Raid Frames (25/40): which parts each frame draws besides health, and two
+	-- one-click presets. The switch lists live on the module (RaidLarge.lua).
+	local AddRaidElementOptions = function(suboptions, module, setter, getter, setoption, isdisabled)
+		if (not module) then return end
+		local Toggle = function(key, order, name, desc)
+			suboptions.args[key] = {
+				name = name, desc = desc, order = order, type = "toggle", width = "full",
+				set = setter, get = getter, hidden = isdisabled
+			}
+		end
+		local SetAll = function(info, keys, value)
+			for _, key in ipairs(keys) do
+				setoption(info, key, value, true)
+			end
+		end
+		suboptions.args.nameplateOnly = {
+			name = L["Nameplate only"],
+			desc = L["Turn off everything but health, power, role, name and group number. Each part can still be switched back on below."],
+			order = 10.1, type = "execute", hidden = isdisabled,
+			func = function(info)
+				SetAll(info, module.ElementSwitches, true)
+				SetAll(info, module.NameplateOnlyHidden, false)
+				module:UpdateSettings()
+			end
+		}
+		suboptions.args.showAllElements = {
+			name = L["Show everything"],
+			desc = L["Turn every part of these raid frames back on."],
+			order = 10.2, type = "execute", hidden = isdisabled,
+			func = function(info)
+				SetAll(info, module.ElementSwitches, true)
+				module:UpdateSettings()
+			end
+		}
+		Toggle("showPower", 11.1, L["Show power bar"], L["Show the mana, rage or energy bar under the health bar."])
+		Toggle("showRoleIcon", 11.2, L["Show role icon"], L["Show the tank and healer badge beside the health bar."])
+		Toggle("showName", 11.3, L["Show name"], L["Show the member's name above the health bar."])
+		Toggle("showGroupNumber", 11.4, L["Show group number"], L["Show which raid group the member is in."])
+		Toggle("showStatusText", 11.5, L["Show dead and offline text"], L["Write Dead, Ghost or Offline on the health bar."])
+		Toggle("showTargetHighlight", 11.6, L["Show target outline"], L["Outline the frame of your target and focus."])
+		Toggle("showRaidTargetIcons", 16.1, L["Show target markers"], L["Show the raid target icon - skull, cross, star and so on - on this unit frame."])
+		Toggle("showLeaderIcons", 16.2, L["Show leader icons"], L["Show the raid leader and master looter icons beside the name."])
+		Toggle("showReadyCheck", 16.3, L["Show ready check"], L["Show each member's answer during a ready check."])
+		Toggle("showResurrect", 16.4, L["Show resurrect icon"], L["Show an icon on members who are being resurrected."])
+	end
+
+	-- Columns or rows of groups (RaidLarge.lua GROUP_LAYOUTS). Under the Sorting header.
+	local groupLayoutValues = {
+		AUTO = L["Automatic"],
+		COLUMNS = L["Columns"],
+		ROWS = L["Rows"]
+	}
+	local groupLayoutSorting = { "AUTO", "COLUMNS", "ROWS" }
+	local AddRaidGroupLayoutOption = function(suboptions, setter, getter, isdisabled, order)
+		suboptions.args.groupLayout = {
+			name = L["Group layout"],
+			desc = L["Each raid group as a column, side by side, or as a row, one under the next. Columns is the default for 25, rows for 40. Rows save height along the top of a wide screen."],
+			order = order, type = "select", width = "full", hidden = isdisabled,
+			values = groupLayoutValues, sorting = groupLayoutSorting, set = setter,
+			get = function(info) return groupLayoutValues[getter(info)] and getter(info) or "AUTO" end
+		}
+	end
+
 	-- Raid Frames (25)
 	do
 		local suboptions, module, setter, getter, setoption, getoption, isdisabled = GenerateGroupVisibilityOptions(200, GenerateSubOptions("RaidFrame25"))
@@ -1859,12 +1922,15 @@ local GenerateOptions = function()
 			name = L["Frame Elements"], order = 10, type = "header", hidden = isdisabled
 		}
 		suboptions.order = 161
+		AddRaidElementOptions(suboptions, module, setter, getter, setoption, isdisabled)
 		AddGroupSortingOptions(suboptions, setter, getter, isdisabled, 30)
+		AddRaidGroupLayoutOption(suboptions, setter, getter, isdisabled, 33)
 		AddHealthColorOptions(suboptions, setter, getter, getoption, isdisabled, { order = 50, scope = "raid", countLabel = "6-25 raid health bars" })
 		suboptions.args.useSpecIcons = {
 			name = L["Show specialization icons"],
 			desc = L["Show each raid member's specialization icon on the role badge beside their health bar, including damage dealers, who normally have no badge. A member's specialization can only be read by inspecting them, so it stays the plain role icon until they are close enough and visible."],
-			order = 12, type = "toggle", width = "full", set = setter, get = getter, hidden = function(info) return ns.IsForever or isdisabled(info) end
+			order = 12, type = "toggle", width = "full", set = setter, get = getter, hidden = function(info) return ns.IsForever or isdisabled(info) end,
+			disabled = function(info) return not getoption(info, "showRoleIcon") end
 		}
 		AddRangeIndicatorOptions(suboptions, setter, getter, getoption, isdisabled, 17)
 		suboptions.args.showPriorityDebuff = {
@@ -1912,12 +1978,15 @@ local GenerateOptions = function()
 			name = L["Frame Elements"], order = 10, type = "header", hidden = isdisabled
 		}
 		suboptions.order = 162
+		AddRaidElementOptions(suboptions, module, setter, getter, setoption, isdisabled)
 		AddGroupSortingOptions(suboptions, setter, getter, isdisabled, 30)
+		AddRaidGroupLayoutOption(suboptions, setter, getter, isdisabled, 33)
 		AddHealthColorOptions(suboptions, setter, getter, getoption, isdisabled, { order = 50, scope = "raid", countLabel = "26-40 raid health bars" })
 		suboptions.args.useSpecIcons = {
 			name = L["Show specialization icons"],
 			desc = L["Show each raid member's specialization icon on the role badge beside their health bar, including damage dealers, who normally have no badge. A member's specialization can only be read by inspecting them, so it stays the plain role icon until they are close enough and visible."],
-			order = 12, type = "toggle", width = "full", set = setter, get = getter, hidden = function(info) return ns.IsForever or isdisabled(info) end
+			order = 12, type = "toggle", width = "full", set = setter, get = getter, hidden = function(info) return ns.IsForever or isdisabled(info) end,
+			disabled = function(info) return not getoption(info, "showRoleIcon") end
 		}
 		AddRangeIndicatorOptions(suboptions, setter, getter, getoption, isdisabled, 17)
 		suboptions.args.showPriorityDebuff = {

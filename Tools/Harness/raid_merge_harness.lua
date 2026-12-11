@@ -176,6 +176,38 @@ check(a25.attributes[1] == "AzeriteUIRaid25" and a40.attributes[1] == "AzeriteUI
 check(a25.placed[6]:match("^TOPLEFT header TOPLEFT 90%.00 %-0%.00$") ~= nil, "Raid25: group 2 is the next column", a25.placed[6])
 check(a40.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-28%.00$") ~= nil, "Raid40: group 2 is the next row", a40.placed[6])
 
+-- Group layout (Neil, 2026-12-11): AUTO keeps each size's own, COLUMNS / ROWS choose.
+check(d25.profile.groupLayout == "AUTO" and d40.profile.groupLayout == "AUTO", "groupLayout defaults to AUTO")
+local function WithLayout(module, defaults, layout)
+	local profile = Copy(defaults.profile)
+	profile.groupLayout = layout
+	return Answers(module, profile)
+end
+check(DeepEqual(WithLayout(r25, d25, "COLUMNS"), a25), "Raid25 COLUMNS is its own layout")
+check(DeepEqual(WithLayout(r40, d40, "ROWS"), a40), "Raid40 ROWS is its own layout")
+check(DeepEqual(WithLayout(r25, d25, "BOGUS"), a25), "Raid25 ignores an unknown groupLayout")
+local rows25 = WithLayout(r25, d25, "ROWS")
+check(rows25.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-28%.00$") ~= nil, "Raid25 ROWS: group 2 is the next row", rows25.placed[6])
+check(rows25.placed[2]:match("^TOPLEFT header TOPLEFT 90%.00 %-0%.00$") ~= nil, "Raid25 ROWS: slot 2 is beside slot 1", rows25.placed[2])
+check(DeepEqual(rows25.headerSize, a40.headerSize), "Raid25 ROWS mover is Raid40's shape", table.concat(rows25.headerSize, "x"))
+local cols40 = WithLayout(r40, d40, "COLUMNS")
+check(cols40.placed[6]:match("^TOPLEFT header TOPLEFT 90%.00 %-0%.00$") ~= nil, "Raid40 COLUMNS: group 2 is the next column", cols40.placed[6])
+check(DeepEqual(cols40.headerSize, a25.headerSize), "Raid40 COLUMNS mover is Raid25's shape", table.concat(cols40.headerSize, "x"))
+-- The chosen layout also wins over a preset's geometry (the healer preset uses columns).
+do
+	local healerColumns = { point = "TOP", xOffset = 0, yOffset = -12, columnSpacing = 12, columnAnchorPoint = "LEFT" }
+	ns.LayoutPresets = {
+		GetHeaderProfile = function(_, _, profile) return setmetatable(Copy(healerColumns), { __index = profile }) end,
+		ControlsMover = function() return false end,
+		UpdatePixelSnapping = function() end
+	}
+	local presetRows = WithLayout(r25, d25, "ROWS")
+	check(presetRows.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-28%.00$") ~= nil, "ROWS wins over the healer preset", presetRows.placed[6])
+	local presetAuto = WithLayout(r25, d25, "AUTO")
+	check(presetAuto.placed[6]:match("^TOPLEFT header TOPLEFT 92%.00 %-0%.00$") ~= nil, "AUTO keeps the healer preset's columns", presetAuto.placed[6])
+	ns.LayoutPresets = false
+end
+
 -- Raid40 with no maxColumns now falls back to its default (8), as Raid25 always did.
 local noMax = Copy(d40.profile)
 noMax.maxColumns = nil

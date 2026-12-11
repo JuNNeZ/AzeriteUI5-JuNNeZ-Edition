@@ -1,14 +1,16 @@
 # Ember Tales
 
 Ember Tales is a local storytelling addon for World of Warcraft: Forever.
-Its forty stories are written in English for a long-lived kaldorei druid who has
+Its sixty-four stories are written in English for a long-lived kaldorei druid who has
 listened to people on both sides of a war.
 
-## At the fire
+## Telling a story
 
 1. Place the `EmberTales` folder directly in `_forever_/Interface/AddOns/`.
    Enable Ember Tales in the AddOns list and enter the world or run `/reload`.
-2. Open `/tale`. Choose a **Story** and a **Point of view**. **I was there**
+2. Open `/tale` and click **Library** to choose a **Story** and a **Point of view**.
+   The library shows a short description and the estimated reading time to the
+   first stopping point. **I was there**
    assumes the druid was present. **I heard a tale** tells someone else's
    account. **I put it together** follows the clues he noticed and the
    questions they left him with.
@@ -16,12 +18,13 @@ listened to people on both sides of a war.
    follow errands the druid picked up while travelling. **Personal memories**
    collects his childhood and early druid training.
 3. Click **Rehearse next**. The reading pause depends on the line's length,
-   punctuation, and whether it was an emote. At zero, the next button is ready.
-   Use **Auto rehearsal** to let the private rehearsal advance on its own.
+   punctuation, and whether it was an emote. The bar shows time left. At zero, the next button is ready.
+   Under **...**, use **Auto rehearsal** to let private rehearsal advance on its own.
    It waits while you pause, type an interlude or open either dropdown.
 4. After the Hyjal line introducing the orc, click **Pause** and hover over
    **The orc's name** to preview the answer. Click it to use the answer, or type
-   your own interlude and choose **Say** or **Emote**. An interlude leaves the
+   **Add your own reply**, write an interlude, choose **Say** or **Emote**, and click
+   **Rehearse reply** or **Send reply**. An interlude leaves the
    next story line in place and gives the audience time to read the response.
 5. Click **Resume**, wait for the pause to finish, and send the next line.
    Closing the window holds your place and the remaining pause.
@@ -30,8 +33,131 @@ listened to people on both sides of a war.
    under **Ember Tales**. Outdoor speech requires a player input per line.
    The next live line is bookmarked per story, point of view and character
    across reloads. **Start over** resets the selected version in the current mode.
+7. Open **...** and click **Leave the fire** for a farewell. In Live chat it says the
+   line and closes the window. In Rehearsal it shows the line privately and
+   leaves the window open.
+
+## Character history
+
+Use **Known only** in the Library to find stories with a link to this character's
+progress. The library shows the matching quest, visited zone or defeated dungeon
+boss. The point-of-view picker offers a suggested voice, and you can select any
+voice yourself. A new story starts in the suggested voice. An existing selection
+and its bookmark stay in place when the recommendation changes.
+
+The addon checks completed quests and explored maps where the client has records.
+Boss defeats are recorded while Ember Tales is enabled. A boss defeat is
+evidence of a visit, and the matching quest is what can suggest the firsthand
+version of a specific tale. For example, visiting Stratholme supports a tale
+the druid heard, while handing in **Of Love and Family** supports the account
+of returning the portrait. The personal scenes are still roleplay.
+
+Character history is saved locally per character. Story associations are
+maintained in StoryKnowledge.lua.
+
+## Story modes and karaoke
+
+The **Stories** setting in **...** switches between **Know everything** and
+**Immersive**. Know everything opens the library to all voices. Immersive
+requires a matching quest, zone or dungeon encounter and reserves **I was there**
+for stories with a matching firsthand quest. A locked selection keeps its
+bookmark. Select a known story or the suggested voice to continue.
+You can also switch with `/tale mode immersive` and `/tale mode all`.
+
+If your character completed the dungeons and their quests through The Drowned
+City, turn on **… → Drowned City cleared**. Look for **Dungeon memories** in the
+story picker, or search for a dungeon by name. The confirmation is saved per
+character and applies to the 17 stories in this collection, including the four
+Scarlet Monastery wings. A completed story quest can also unlock its memory
+individually. Each story has **Round off** and **Tell more** endings.
+
+Use **… → Scan history** or `/tale scan` to check this character's completed
+story quests against WoW's API. If **Forever Dungeon Journal** is loaded, the
+scan also reads completed runs from its character log. Every dungeon and wing
+in the collection has an **I was there · Run** script for a completed run or its
+tracked final encounter. Quests open their own first-person memories. Immersive
+checks Alliance or Horde before offering a faction-specific quest. The
+**Drowned City cleared** confirmation still unlocks run stories and compatible
+original quest memories. The additional faction scripts check their own
+quest turn-ins.
+
+**… → Story voice** switches between **Character** and **Neutral**. Character
+uses your faction where it changes the context, and race and class add short
+observations to the dungeon run text. Neutral tells the same events without
+those observations. The setting is per character and both use the same
+bookmarks and endings.
+
+The Library shows what the character knows from quests, runs, reading or manual
+confirmation. **Suggested story** favours a relevant run from the last
+30 minutes, then a known story near your present zone. It opens at the saved
+position for that point of view.
+
+Reach the final page of **The Scourge of Lordaeron** or **The Third Troll
+Legend** to unlock its **I read it** perspective. These two titles are matched
+in English. Ember Tales remembers the matched title on the character after the
+book is opened in game. Open a previously read book again to register it.
+
+**Karaoke** highlights the latest spoken line word by word during the reading
+pause. The timing follows Ember Tales' pace, Pause and Resume. It is a local
+reading guide for text you have already sent or rehearsed.
+
+## Appearance
+
+Open **...** and use **Theme** to choose **Hearthbound**, **Moonlit Grove**,
+**Lanternwake**, **Folio** or **Classic**. The illustration, casing and controls change
+immediately. The selection is saved per character.
+
+Folio follows DialogueUI's Brown or Dark theme when DialogueUI is loaded. It uses
+the installed addon's frames, controls and fonts. Reopen Ember Tales after
+changing DialogueUI's theme. Folio uses its own parchment and bindings when
+DialogueUI is unavailable. The three
+illustrated themes have animated 3D art in the header. **Motion**
+in the same menu switches between the animated scene and its still pose.
+The setting is saved per character. The scenes animate while the window is open.
+
+You can also use `/tale theme hearthbound`, `/tale theme moonlit`,
+`/tale theme lanternwake`, `/tale theme folio` or `/tale theme classic`.
+
+## Waiting for a boat or telling stories elsewhere
+
+Click **By the fire** to switch to **Away from the fire**. The same story
+continues from your current line, with gestures and endings adapted for a
+dock, roadside stop, or other gathering. Fires that belong to the events of
+the story still appear in the telling. **Read script** previews the selected
+wording, **Ask the group** offers the audience question, and **Say goodbye**
+chooses a farewell suited to the setting. Click **Away from the fire** to
+switch back. Ember Tales remembers your setting per character across reloads.
 
 ## Finding a story and setting the pace
+
+**Offer stories** prepares up to three stories you can tell in the current
+mode. It favours a relevant story and your favourites when available.
+In **Live chat**, click **Ask nearby** to mention the stories in `/say`.
+Listeners can answer in `/say` with a topic, a title, or a phrase such as
+“the one about the bandanas.” Numbers still work. A new choice from the
+same listener replaces their previous vote. The counts are visible in Ember
+Tales. Click any story to open it at its bookmark, then use **Send next** to
+start telling. **Rehearse offer** shows the prompt locally.
+
+The offer reads WoW's normal nearby chat events and works alongside
+Chattynator. It listens for replies during the offer even when **Chat hints**
+is off. Closing the offer discards the votes.
+
+## Write and share stories
+
+Open **… → Story Builder** or type `/tale builder`. Enter a title and add at
+least one line in **Story**, **Round off**, and **Tell more**. Each line is one
+manual turn. Write speech as plain text and actions as `/emote` lines. Saved
+stories appear under **Player stories**. Use **Edit saved story** in the builder
+to edit them. Changing a script resets that story's bookmark.
+
+**Share draft** prepares text to copy. On the **Share** tab, **Export current
+story** exports the selected perspective's main script and both endings.
+Paste the full text into **Share** on the receiving character, choose **Load
+pasted story**, review it, and save. Imported stories start with **Known: No**.
+Set **Known: Yes** if the character can tell the story in Immersive. The
+transfer carries the title, speech, and actions. Bookmarks, quest evidence,
+alternate perspectives and audience replies stay with the original.
 
 Type in **Find** to filter the story dropdown by title, region, or section.
 Press Enter to select a single result or open the filtered list. **Save
@@ -40,13 +166,23 @@ list. Favourites are saved per character. **Pick for me** chooses another
 story from the current filtered list, so it also works with your favourites.
 It opens the selected story at its bookmark.
 
-Use **Camp view** after choosing a story. It folds away search, favourites
-and the story and voice pickers so the next line and performance controls
-remain visible in a smaller window. **Library** restores the full view.
-Opening **Read script** temporarily expands the window. The current line
-and any written interlude stay in place when you switch views.
+## Stories you've told
 
-**Pace** cycles through **Natural**, **Brisk**, and **Leisurely**. Changing it
+A story counts as told when you finish it in **Live chat**, including the
+**Round off** or **Tell more** ending. Rehearsals never count. The Library shows
+**Told once** or **Told 3 times** under the reading time. **Pick for me** chooses
+stories this character hasn't told yet, and only picks from the rest once you've
+told every story in the current list. **Start over** keeps the count.
+Type `/tale told` for a summary: how many stories this character has told
+and which one was most recent. The log is saved per character.
+
+Use **Camp view** to return to the compact telling view. It keeps the next line,
+reading timer and available replies in view. Your draft stays in place when you
+switch views. **Read script** temporarily opens the full manuscript. After a
+reload the addon opens in private rehearsal. **Resume live** switches to the
+saved live position for the selected story and point of view.
+
+Under **...**, **Pace** cycles through **Natural**, **Brisk**, and **Leisurely**. Changing it
 adjusts the current reading pause and the next lines, including a paused run.
 Auto rehearsal waits while you type in the search field or open a menu.
 
@@ -116,12 +252,14 @@ whenever you want to stick to the main script.
 `/say` questions with replies to the line you just told. For example, after
 Hyjal's reference to the orc, "What was the orc named?" suggests the line
 about Gorak. A related question without an exact match may get a neutral
-reply in the current point of view. **Use suggestion** puts the text into
-an empty interlude draft for you to edit or send. The preview indicates
-Darnassian when the prepared reply uses it.
+reply in the current point of view. "How do you know so many stories?"
+suggests the druid's answer at any point. The suggestion shows who asked and
+what they said. Hover over **Edit reply** to preview the answer. Click it to
+open an editable draft with its language selected. Click **Send reply** when
+ready. An existing draft stays in place.
 
-The matcher runs locally while the window is open and a relevant reply is
-available. It skips your own messages, unreadable languages and secret chat
+The matcher runs locally while the window is open in Live chat with Chat
+hints enabled. It skips your own messages, unreadable languages and secret chat
 values. It keeps no chat history, sends no automatic replies, and uses no
 external AI service.
 
@@ -133,15 +271,15 @@ language when your character speaks it. Listeners who don't know the language
 see WoW's obfuscated text. On other characters, the story uses their default
 language. Some replies are themselves Darnassian asides.
 
-**Next speech** cycles through **Script**, **Darnassian**, and **Default**.
+Under **...**, **Next speech** cycles through **Script**, **Darnassian**, and **Default**.
 The preview shows the language that will be used for the upcoming spoken
 line. The setting returns to **Script** after that line is delivered.
 Prepared replies and custom interludes use their own language.
 
-To choose Darnassian for your own interlude, type the line and click
-**Darnassian** next to **Say**. The button sends your wording as entered and
-chooses the in-game language for that line. Use **Say** for a mixed-language
-line everyone who understands your default language can read.
+For your own interlude, click **Add your own reply**, write the line and click
+the **Say** selector to choose **Darnassian** or **Emote**. **Send reply** sends
+the edited text with the selected language or action. Choose **Say** for a
+mixed-language line everyone who understands your default language can read.
 
 For ordinary chat, `/tale language darnassian` switches the game's spoken
 language in the current and main chat boxes. Type your next `/say` as usual.
@@ -177,12 +315,31 @@ wording as entered. Prepared story lines keep their own language choices.
 
 - *The Other Side of the Fire* is about sharing a camp with a stranger in the Barrens.
 - *The Rain in the Tin Cup* is about a small lesson on a wet evening in the Wetlands.
+- *The Needle I Still Owe* is about a needle a dwarf prospector in the Badlands asked him to pass on.
+- *Two Sets of Tracks* is about following footprints in the Winterspring snow that turn out to be his own.
 
 ### Personal memories
 
 - *The Tree I Couldn't Hear* and *My Shan'do's Bad Knee* are original memories from his early years in Ashenvale.
 - *The Bear Who Let Me Wait* draws on Dendrite Starblaze's [Great Bear Spirit](https://www.wowhead.com/forever/quest=5929/great-bear-spirit) assignment in Moonglade. The lesson's dialogue and personal recollections are original RP.
 - *The Cat Above the Door*, *The Patient Who Said No*, and *The Seed in My Boot* are original stories about his training, learning to listen as a healer, and family in Ashenvale.
+- *The Night I Fell into the Moonwell* is an original childhood memory from Ashenvale.
+- *Breathing the Lake* is an original memory of his first try at an aquatic shape in Moonglade.
+
+### Fireside fables
+
+Search for `fable` to list them. These are kaldorei nursery tales as the druid
+heard them. **I heard a tale** tells the fable. **I was there** recalls who first
+told it to him, and **I put it together** is what he thinks it means. The fables
+are original roleplay, not established Warcraft lore.
+
+- *Why the Owl Asks Who* — how the owl was given its one word.
+- *The Wisp Who Wanted a Name* — why wisps drift towards people resting in the woods.
+- *Why the Stag Walks at Dusk* — the white stag who stood over a fawn in a storm.
+
+The new campfire, personal and fable stories are linked to the zones they
+mention (Badlands, Winterspring, Ashenvale, Moonglade). A visit to the zone
+makes them available in **Immersive** and **Known only**.
 
 The druid's conversations and personal anecdotes are original roleplay.
 Gorak and Hargan are names used in the imagined Hyjal account.

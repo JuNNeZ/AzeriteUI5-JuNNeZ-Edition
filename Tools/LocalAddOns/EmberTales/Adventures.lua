@@ -20,13 +20,13 @@ local adventures = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "Woodwyrd was described to me in Shen'dralas as someone who tended the blooms by day and stood very still at night." },
+				{ "SAY", "People in Shen'dralas described Woodwyrd as a treant who tended the blooms by day and stood very still at night." },
 				{ "SAY", "I took the second part to mean he slept. The person who knew him said no, the small things in the branches slept. It was polite to let them." },
 				{ "SAY", "I thought about that for a long while. You can go a great distance on a description like that and still have trouble recognising a face." },
 				{ "EMOTE", "watches the space between two branches." }
 			},
 			inference = {
-				{ "SAY", "When someone in Shen'dralas asked me to look for Woodwyrd, the first thing they described was what he did for the smallest things in the woods." },
+				{ "SAY", "When someone in Shen'dralas asked me to find a treant named Woodwyrd, the first thing they described was what he did for the smallest things in the woods." },
 				{ "SAY", "I had expected a direction or a description of his bark. Instead they told me about the nests." },
 				{ "SAY", "I think they were telling me what to look for. I just needed longer to learn which part of the description mattered." },
 				{ "EMOTE", "moves one boot away from a little movement in the grass." }
@@ -54,15 +54,15 @@ local adventures = {
 		variants = {
 			hearsay = {
 				{ "SAY", "A sentinel told me she saw a furbolg at the edge of the moonwell. She knew it was an elf by the way he kept trying to fix his pack with the wrong hand." },
-				{ "SAY", "Shael'dryn remembered an elf bringing back a completed rod. She was kind enough to leave the story of the pack out of it." },
+				{ "SAY", "Shael'dryn remembered an elf bringing back a completed rod. The rod let its bearer take a furbolg's shape. She was kind enough to leave the story of the pack out of it." },
 				{ "SAY", "I wish the sentinel had done the same. Then again, I wouldn't have remembered the afternoon so clearly without her telling." },
 				{ "EMOTE", "checks which shoulder the strap is on." }
 			},
 			inference = {
-				{ "SAY", "I heard Dartol's rod called a disguise more than once. The people who saw through it remembered habits, not faces." },
+				{ "SAY", "I heard Dartol's rod called a disguise because it gave me a furbolg's shape. The people who saw through it remembered habits, not faces." },
 				{ "SAY", "They saw how I wore my pack, how far I stood from the water, which hand I raised in greeting before I thought about it." },
 				{ "SAY", "I can borrow a shape. I still carry an awful lot of myself into it." },
-				{ "EMOTE", "settles back into his usual seat." }
+				{ "EMOTE", "settles back into his usual seat.", away = "settles his pack against his hip." }
 			}
 		}
 	},
@@ -78,7 +78,7 @@ local adventures = {
 			{ "SAY", "Bernice baked it with meat I'd fetched from the boars near the farms. Then she told me exactly what she hoped would happen to the boy when he ate it.", aside = {
 				"SAY", "I have never seen anyone pinch a pastry crust with quite that much feeling."
 			} },
-			{ "SAY", "I carried it over to Billy. He finished the edge first. By the time he got to the middle, he'd remembered where I ought to look.", replies = {
+			{ "SAY", "I carried it over to Billy. He finished the edge first. By the time he got to the middle, he'd told me the kobold Goldtooth had the necklace.", replies = {
 				{ "Did you get the necklace?", "SAY", "Yes. Goldtooth had it. Billy could have told me that in the time it took him to eat the first bite.", cues = { { "necklace", "goldtooth" }, { "where", "who", "get", "find", "found", "had" } } }
 			} },
 			{ "EMOTE", "brushes a crumb from his knee." },
@@ -92,7 +92,7 @@ local adventures = {
 				{ "EMOTE", "holds both hands up, empty." }
 			},
 			inference = {
-				{ "SAY", "Billy knew which pie he wanted, who could make it and who would come asking about the necklace. He barely stopped to think." },
+				{ "SAY", "In Elwynn, Billy Maclure knew which pie he wanted, who could make it and who would come asking about the missing necklace. He barely stopped to think." },
 				{ "SAY", "Bernice knew he would ask for a pie before I told her. She was already clearing the flour off a shelf." },
 				{ "SAY", "I thought I'd walked into a mystery. I think I walked into an argument those two had been having for years." },
 				{ "EMOTE", "nudges a stray crumb back onto his plate." }
@@ -122,7 +122,7 @@ local adventures = {
 				{ "SAY", "That is roughly the only thing on which the three of us agree." }
 			},
 			inference = {
-				{ "SAY", "I thought Nori was in such a hurry because Durnan hated a cold drink. Then I watched him sit down and take his first proper break." },
+				{ "SAY", "Nori sent me running to Anvilmar with a hot mug for Durnan. I thought Nori was afraid the brew would go cold. Then I watched Durnan sit down and take his first proper break." },
 				{ "SAY", "Nobody else came to cover for Durnan or told him to rest. A hot cup gave him an excuse he could hold in both hands." },
 				{ "SAY", "I suspect that's what Nori was really trying to get there before it grew cold." },
 				{ "EMOTE", "leaves the mug within easy reach." }
@@ -134,12 +134,12 @@ local adventures = {
 		note = "Riverglades · Sleebo Fizzlespout and his marsh-gas engine.",
 		sources = { "https://www.wowhead.com/forever/quest=96063/gaseous-gold" },
 		lines = {
-			{ "SAY", "Sleebo Fizzlespout told me the future was bubbling up out of a pond in the Riverglades. He wanted eight vials of it." },
+			{ "SAY", "Sleebo Fizzlespout said the future was bubbling out of a pond in the Riverglades. He wanted eight vials of marsh gas for his engine." },
 			{ "SAY", "The trick was to get to the vent without planting your boot in the mud. I worked that out just after I planted my boot in the mud.", aside = {
 				"SAY", "I admire anyone who can call something the future and get someone else to stand in it."
 			} },
 			{ "SAY", "By the eighth vial I'd learned to take three steps back before I checked whether I'd caught anything.", replies = {
-				{ "What was it for?", "SAY", "An engine. Sleebo told me that much. The inside of it was a trade secret.", cues = { { "gas", "vials", "sleebo", "engine" }, { "what", "for", "why", "work" } } }
+				{ "What was it for?", "SAY", "An engine. That much he told me. The inside of it was a trade secret.", cues = { { "gas", "vials", "sleebo", "engine" }, { "what", "for", "why", "work" } } }
 			} },
 			{ "EMOTE", "gives one heel a little twist against the ground." },
 			{ "SAY", "When I got back, he asked how I'd managed to get hold of so much. I pointed at my missing boot. He asked whether I wanted a dry seat or a higher price. I said both." }
@@ -149,10 +149,10 @@ local adventures = {
 				{ "SAY", "A goblin in the Riverglades told me he'd seen a druid bottle eight helpings of marsh gas. In his telling, the druid knew exactly what he was doing." },
 				{ "SAY", "Another person remembered an elf walking out of the marsh with one boot. I asked which of those people she'd rather trust with an engine." },
 				{ "SAY", "She said she'd trust either of them to bring the gas. She wanted Sleebo to stand nearest when it started." },
-				{ "EMOTE", "takes half a step farther from the fire." }
+				{ "EMOTE", "takes half a step farther from the fire.", away = "takes half a step back, as if the smell had just come back to him." }
 			},
 			inference = {
-				{ "SAY", "Sleebo said the gas came up by the ton. He spent a long while checking each of my little vials against the light." },
+				{ "SAY", "Sleebo wanted eight vials of marsh gas for his engine. He said it came up by the ton in the Riverglades. He spent a long while checking what I brought back." },
 				{ "SAY", "That made me wonder whether there was a difference between how much of a thing the world gives you and how much you can persuade it to put in a bottle." },
 				{ "SAY", "If there is, I suspect the whole future will have to wait for somebody to solve it without losing a boot." },
 				{ "EMOTE", "scrapes something imaginary off the side of his heel." }
@@ -173,17 +173,17 @@ local adventures = {
 			}, aside = { "SAY", "If a dwarf ever says the word 'intact' twice, ask what he's making before you agree to anything." } },
 			{ "SAY", "When I brought them in, I asked what she was getting. A winter coat? A rug? He said, 'A nice nappy. Her mother asked for a spare.'" },
 			{ "SAY", "Elune, grant me patience.", darnassian = true },
-			{ "SAY", "She grew out of it by spring. I'm told it makes a very good tea cosy." }
+			{ "SAY", "I took my pay and promised myself I'd ask what the next job was for before I went up any more trees." }
 		},
 		variants = {
 			hearsay = {
 				{ "SAY", "A dockhand in Auberdine still tells the story of the dwarf who asked for twelve intact bear scalps. In his version, the elf who brought them back had fought a hundred bears." },
 				{ "SAY", "In the dwarf's version, the elf did it in one afternoon. His wife says the only thing either of those men got right was what she needed the hides for." },
 				{ "SAY", "A spare nappy. By the time the story reached me again, it was a winter cloak for a princess." },
-				{ "EMOTE", "drinks slowly, looking very hard at the fire." }
+				{ "EMOTE", "drinks slowly, looking very hard at the fire.", away = "takes a slow drink and looks carefully away." }
 			},
 			inference = {
-				{ "SAY", "Looking back, the dwarf wanted the twelve pieces all about the same size. He kept folding a bit of cloth into thirds while we talked." },
+				{ "SAY", "Looking back, the dwarf on the Auberdine docks wanted all twelve bear scalps about the same size. He kept folding a bit of cloth into thirds while we talked." },
 				{ "SAY", "He asked if I could get the fur soft and whether I'd mind being paid in soap. At the time I thought he was doing something terribly secret." },
 				{ "SAY", "Then his wife came down to the docks with the baby and asked if he'd told me it was only for a spare nappy." },
 				{ "SAY", "Isn't it odd what a man can convince himself he's been hired for when he doesn't want to ask a simple question?" }
@@ -193,7 +193,10 @@ local adventures = {
 	{
 		id = "wetlands_crates", title = "The King in a Barrel", voice = "memory",
 		note = "Wetlands · Searching the murloc camps for lost cargo.",
-		sources = { "https://www.wowhead.com/forever/quest=281/reclaiming-goods" },
+		sources = {
+			"https://www.wowhead.com/forever/quest=281/reclaiming-goods",
+			"https://www.wowhead.com/forever/quest=286/return-the-statuette"
+		},
 		lines = {
 			{ "SAY", "Karl Boran sent me up the Wetlands coast to recover a little statue of King Terenas. The murlocs had taken it off the Blind Princess along with some of her cargo." },
 			{ "SAY", "I waited for the first camp to go quiet. It took a good while. Every time I reached for a lid, someone on the beach found a new reason to shout." },
@@ -206,8 +209,8 @@ local adventures = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "A sailor from the Blind Princess told me the first crate the murlocs took was the one they could carry without bumping into each other." },
-				{ "SAY", "A man at the harbour swore they'd picked it because it sounded valuable. I asked him what a valuable crate sounded like." },
+				{ "SAY", "A sailor from the Blind Princess told me murlocs had taken cargo off his ship in the Wetlands. They'd carried off a crate with a little statue of King Terenas inside." },
+				{ "SAY", "The sailor said they took the first crate they could lift. A man at the harbour swore they'd picked it because it sounded valuable. I asked him what a valuable crate sounded like." },
 				{ "SAY", "He tapped his cup and said, 'Like you're about to lose the deposit on it.'" },
 				{ "EMOTE", "runs his fingers around the base of the cup before setting it down." }
 			},
@@ -235,13 +238,13 @@ local adventures = {
 		},
 		variants = {
 			hearsay = {
-				{ "SAY", "The woman at the next table in Darkshire swore Chef Grual's crab cakes had once been made with actual crab." },
+				{ "SAY", "When Jitters sent me to Darkshire for Chef Grual's crab cakes, the woman at the next table swore they'd once been made with actual crab." },
 				{ "SAY", "A man at the bar said they'd always been spider and that she'd only started complaining after she learned the recipe." },
-				{ "SAY", "Grual brought them another plate. They finished it before either remembered what they'd been arguing about." },
-				{ "EMOTE", "glances at whatever is cooking over the fire." }
+				{ "SAY", "They finished another plate before either remembered the argument. I carried the same cakes back to Jitters. He said he'd tasted the sea." },
+				{ "EMOTE", "glances at whatever is cooking over the fire.", away = "glances at the listeners to see if anyone is still hungry." }
 			},
 			inference = {
-				{ "SAY", "I spent a while trying to understand why a man hiding in Duskwood asked for crab cakes. He could have asked for bread and been eating an hour sooner." },
+				{ "SAY", "I spent a while trying to understand why Jitters, hiding out in Duskwood, asked for Grual's crab cakes. He could have asked for bread and been eating an hour sooner." },
 				{ "SAY", "Then I saw the care with which he folded the cloth afterwards. I do that too when someone makes me something I used to eat at home." },
 				{ "SAY", "Could be he knew about the spider legs all along. He asked for them by the name he remembered from before he had to hide." },
 				{ "EMOTE", "folds a corner of his cloak back off the ground." }
@@ -264,13 +267,13 @@ local adventures = {
 		variants = {
 			hearsay = {
 				{ "SAY", "A traveller in Hillsbrad told me a druid had gone up Thoradin's Wall like a cat. A second traveller told me he'd gone up it like a cat being carried by the scruff." },
-				{ "SAY", "Both agreed he'd climbed past a hanging bag and stopped looking when he found a satchel." },
+				{ "SAY", "Both agreed he'd climbed past a hanging bag, found a satchel and unrolled the sleeping bag inside it." },
 				{ "SAY", "I never did find out which view either of them had from below. I do know what I looked like when I came down again. Well rested." },
 				{ "EMOTE", "tries very hard to look dignified." }
 			},
 			inference = {
-				{ "SAY", "Whoever left the trail knew which ledges people would trust their boots on. The eagle was where you'd catch sight of it just as you thought about turning back." },
-				{ "SAY", "The last clue was a bag hung out where someone below could see it. The thing worth carrying away was tucked closer to hand." },
+				{ "SAY", "Whoever left the trail to Thoradin's Wall knew which ledges people would trust their boots on. At the Loch Modan dam you saw the carved eagle just as you thought about turning back." },
+				{ "SAY", "The last clue was a bag hung out where someone below could see it. The satchel with the sleeping bag was tucked closer to hand." },
 				{ "SAY", "I used to think they were hiding treasure. I've since wondered if they'd found a good place to sleep and taken a curious way of passing it on." },
 				{ "EMOTE", "glances over at the softest-looking patch of ground." }
 			}

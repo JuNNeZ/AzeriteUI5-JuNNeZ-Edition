@@ -317,10 +317,14 @@ end
 
 -- Duration and stack text in fonts sized for the icon: the fixed 14/12 spilled over
 -- neighbouring icons once the aura size went below about 30. 36 keeps 14/12.
+-- The 14px raid icons (25/40) take 9/8: Neil (2026-12-11) found the seconds of a HoT
+-- covering the icon. FontStyles.xml defined no outlined size below 11 until then, so
+-- the 10/9 here were empty font objects (Core/API/Assets.lua makes one for any size).
 local function ApplyAuraTextSize(button, size)
 	if (type(size) ~= "number") then return end
 	local timeSize, countSize = 14, 12
-	if (size < 26) then timeSize, countSize = 10, 9
+	if (size < 20) then timeSize, countSize = 9, 8
+	elseif (size < 26) then timeSize, countSize = 10, 9
 	elseif (size < 32) then timeSize, countSize = 12, 10 end
 	if (button.__AzeriteUI_TextSize == timeSize) then return end
 	button.__AzeriteUI_TextSize = timeSize

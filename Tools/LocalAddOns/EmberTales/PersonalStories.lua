@@ -11,7 +11,7 @@ local stories = {
 				{ "How did you get down?", "SAY", "A woman hanging linen put her basket on a stool. I got both front paws in and we pretended I'd meant to inspect the laundry.", cues = { { "down", "rafters", "cat" }, { "how", "climb", "help", "get" } } }
 			}, aside = { "SAY", "Elune, I could have done with a little less dignity.", darnassian = true } },
 			{ "EMOTE", "checks the branches directly overhead before carrying on." },
-			{ "SAY", "My shan'do saw the whole thing. She said I'd learnt to go up like a cat. When I asked what else there was to learn, she handed me the basket." },
+			{ "SAY", "My shan'do saw the whole thing. She said I'd learnt to go up like a cat. When I asked what else there was to learn, she pointed to the laundry basket someone had set below me. I finally let myself drop into it." },
 			{ "SAY", "I folded linen until supper. Every time she passed the door she looked up, just as I'd wanted." }
 		},
 		variants = {
@@ -52,7 +52,7 @@ local stories = {
 				{ "EMOTE", "raises his cup a little, as if to an old friend." }
 			},
 			inference = {
-				{ "SAY", "I thought a hunter refusing help meant she wanted to be left alone. She had already put a second cup out by the time I reached the door." },
+				{ "SAY", "I thought the hunter who'd hurt her foot meant she wanted to be left alone when she refused my healing. She had already put a second cup out by the time I reached the door." },
 				{ "SAY", "She showed me the damaged stitches, not the wound. When I finally asked what she wanted done first, she passed me a knife handle-first." },
 				{ "SAY", "I think she knew exactly what sort of help she wanted. It took me a while to notice she'd been showing me." },
 				{ "EMOTE", "turns the handle of his cup towards the next person." }
@@ -82,9 +82,9 @@ local stories = {
 				{ "EMOTE", "shakes his head with the hint of a smile." }
 			},
 			inference = {
-				{ "SAY", "I always assumed my sister picked the smallest thing she could give me when I left for training. There was no room left in my pack." },
+				{ "SAY", "My sister gave me a seed when I left to train. I put it in my boot. I thought she'd picked the smallest thing she could because there was no room in my pack." },
 				{ "SAY", "Years later I saw her hand another seed to someone leaving. She told them where the jar would be if they needed a second." },
-				{ "SAY", "It occurs to me I could have planted mine anywhere. Maybe she was giving me a reason to let her know where I'd ended up." },
+				{ "SAY", "I planted mine beside a second seed at her doorstep, though I could have planted it anywhere. Maybe she was giving me a reason to let her know where I'd ended up." },
 				{ "EMOTE", "rests a hand briefly against the side of his boot." }
 			}
 		}
@@ -98,7 +98,7 @@ local stories = {
 			{ "SAY", "My sister said I climbed it because I couldn't hear her calling me in to wash the bowls. She was right. I resented her for it all the way down.", replies = {
 				{ "What was your sister like?", "SAY", "She had a better ear for lies than I had for trees. If you ask her, she still does.", cues = { { "sister" }, { "who", "like", "name", "older" } } }
 			}, aside = { "SAY", "I still think anyone who washes the bowls ought to have first pick of where to sit." } },
-			{ "EMOTE", "looks up through the branches before looking back at the fire." },
+			{ "EMOTE", "looks up through the branches before looking back at the fire.", away = "looks up for a moment before turning back to the listeners." },
 			{ "SAY", "One night I went up to get away from an argument and heard a whole nest moving on the other side of the trunk. I'd been climbing past it all summer." },
 			{ "SAY", "I came down and washed both our bowls. I wanted her to come up with me the next night." }
 		},
@@ -112,7 +112,7 @@ local stories = {
 			inference = {
 				{ "SAY", "I used to think my sister knew where to find me in Ashenvale because she could follow my tracks. I was very careful to leave tracks that went the wrong way." },
 				{ "SAY", "Years later I noticed you can see the crooked limb of that tree from our old doorstep. You can see anyone sitting on it, too." },
-				{ "SAY", "What do you suppose she thought, watching me climb out there and pretend I'd escaped the chores?" },
+				{ "SAY", "She let me think I'd escaped the chores. The one night I asked her up to hear the nest, she came without asking me to wash a single bowl." },
 				{ "EMOTE", "smiles into his cup." }
 			}
 		}
@@ -143,7 +143,7 @@ local stories = {
 				{ "SAY", "I used to think my shan'do had planned every lesson. She always knew which roots to sit on and which side of the hill would stay dry." },
 				{ "SAY", "Then I remembered it rained the night she stopped taking the short path. I think her knee hurt, and she'd simply found a better route." },
 				{ "SAY", "I wonder how many so-called teachings started because someone needed a more comfortable place to sit." },
-				{ "EMOTE", "moves a loose stone out from under the edge of his seat." }
+				{ "EMOTE", "moves a loose stone out from under the edge of his seat.", away = "nudges a pebble aside with his boot." }
 			}
 		}
 	},
@@ -158,7 +158,7 @@ local stories = {
 				{ "What did the bear teach you?", "SAY", "I came away thinking strength was worth little if I couldn't keep still when someone needed me to.", cues = { { "bear", "spirit", "lesson" }, { "teach", "taught", "learn", "lesson" } } }
 			} },
 			{ "EMOTE", "loosens his fingers around the cup." },
-			{ "SAY", "Dendrite asked me what I had learnt. I gave him the short answer. That was how I could tell I'd learnt something." }
+			{ "SAY", "Dendrite asked what I'd learnt. I told him I'd spent most of the afternoon making noise when I could have been listening. It was a shorter answer than the one I'd gone there with." }
 		},
 		variants = {
 			hearsay = {
@@ -171,7 +171,67 @@ local stories = {
 				{ "SAY", "I used to think Dendrite sent me to the Great Bear Spirit because he couldn't answer the questions I kept asking." },
 				{ "SAY", "Years later I heard an apprentice ask him the same thing. I had an answer ready myself. Dendrite simply told her where to go and let her get on with it." },
 				{ "SAY", "I think he knew she'd remember what she noticed on her own. I can't tell you half of what I'd rehearsed on the way there." },
-				{ "EMOTE", "drops a single twig on the fire and watches it settle." }
+				{ "EMOTE", "drops a single twig on the fire and watches it settle.", away = "rolls a broken twig between his fingers, lost in thought." }
+			}
+		}
+	},
+	{
+		id = "moonwell_fall", title = "The Night I Fell into the Moonwell", voice = "memory", personal = true,
+		note = "Ashenvale · A childhood lesson about reaching for reflections.",
+		sources = {},
+		lines = {
+			{ "SAY", "When I was very small, I leaned out over a moonwell in Ashenvale to catch the moon. It was right there on the water, and nobody had ever told me it wasn't." },
+			{ "SAY", "I fell in, of course. The water was cold enough to make me forget I'd been trying to catch anything.", replies = {
+				{ "Who pulled you out?", "SAY", "A priestess on her evening walk. She lifted me out by my collar and set me down without spilling her lamp.", cues = { { "who", "priestess", "you", "out" }, { "pulled", "saved", "rescued", "help", "out" } } }
+			} },
+			{ "EMOTE", "wrings out the hem of his robe, as if it were still wet." },
+			{ "SAY", "She didn't scold me. She pointed up and asked if I'd noticed the moon hadn't moved while I was in the water.", aside = {
+				"SAY", "I've been reaching for things in water ever since. I only fall in about half as often."
+			} },
+			{ "SAY", "Then she sat me on the stones until I dried, and we watched the reflection come back together once the ripples had gone." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "My mother told the moonwell story at every gathering for years. In her version I fell in on purpose, to see whether Elune would fish me out." },
+				{ "SAY", "My aunt told it differently. She said I'd been showing off for a girl from the next grove, and the girl was the one who called for help." },
+				{ "EMOTE", "gives the fire a look that suggests both of them should have been quieter.", away = "gives the sky a look that suggests both of them should have been quieter." },
+				{ "SAY", "The priestess who actually pulled me out never told it at all. I think that's why I trust her version most." }
+			},
+			inference = {
+				{ "SAY", "I was sure the moon was in that water, because I could see it there. It's the clearest mistake I've ever made, and I've made a few." },
+				{ "SAY", "Now when I'm certain of something, I look up and check whether it's still where I think it is, or whether I'm only looking at its reflection." },
+				{ "SAY", "The priestess could have told me that. She waited until I'd seen the moon still in the sky. I think she knew I'd only remember it if I found it myself." },
+				{ "EMOTE", "tilts his head back to look at the sky for a moment." }
+			}
+		}
+	},
+	{
+		id = "seal_shore", title = "Breathing the Lake", voice = "memory", personal = true,
+		note = "Moonglade · His first attempt at taking an aquatic shape.",
+		sources = {},
+		lines = {
+			{ "SAY", "The first time I tried to take a seal's shape, I did it standing on the shore of the lake in Moonglade. Halfway through, I realised I'd become rather heavy for dry land." },
+			{ "SAY", "I flopped into the water, very pleased with myself. Then I tried to breathe like an elf, and the lake disagreed.", replies = {
+				{ "Did you nearly drown?", "SAY", "Nearly. My shan'do was waist-deep before I'd stopped coughing. She'd seen it coming from the moment I chose the shore.", cues = { { "drown", "breathe", "water", "lake" }, { "did", "nearly", "almost", "you" } } }
+			} },
+			{ "EMOTE", "takes a deliberately slow breath through his nose." },
+			{ "SAY", "She told me the shape doesn't change what you are until you stop arguing with it. I'd been holding my breath out of habit.", aside = {
+				"SAY", "Most of what I know about druidry, I learnt by being the cautionary tale first."
+			} },
+			{ "SAY", "The next time, I went in as myself and changed beneath the surface. The water felt as if it had been waiting for me." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A younger druid in Moonglade once told me about a student who tried to turn into a seal on the shore and went in like a dropped sack of flour." },
+				{ "SAY", "She said the teachers still tell it to every new class. Apparently the seal coughed for a full minute and then insisted it had meant to." },
+				{ "EMOTE", "becomes very interested in the fire.", away = "becomes very interested in his boots." },
+				{ "SAY", "I asked whether the student ever got it right. She said she hoped so, because it had been years and everyone still remembered the coughing." }
+			},
+			inference = {
+				{ "SAY", "Learning a new shape is mostly unlearning an old one. In the water, my body knew how to breathe. My habits didn't." },
+				{ "SAY", "I think that's why my shan'do didn't stop me on the shore. She couldn't teach me to let go of the breath. I had to find out I was still holding it." },
+				{ "SAY", "I notice the same thing in people who've come home from a war. Safe in the water, they're still holding the breath they took on land." },
+				{ "EMOTE", "lets out a long, slow breath and watches the smoke carry it off.", away = "lets out a long, slow breath and watches it fade." }
 			}
 		}
 	}

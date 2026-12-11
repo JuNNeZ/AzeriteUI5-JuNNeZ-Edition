@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.62.0-JuNNeZ",
+		items = {
+			{ text = "Choose which parts the 25- and 40-player raid frames show, or keep only the basics with Nameplate only.", page = "Group Frames" },
+			{ text = "Lay out raid groups as rows or columns.", page = "Group Frames" },
+			{ text = "Raid aura timers are smaller, so they no longer cover the icon.", page = "Group Frames" },
+		},
+	},
+	{
 		version = "5.61.0-JuNNeZ",
 		items = {
 			{ text = "Show party members' pets under their party frames, and pick whose pets to show.", page = "Unit Frames" },

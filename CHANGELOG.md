@@ -10,6 +10,27 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.62.0-JuNNeZ (2026-12-11) - Choose What Raid Frames Show
+
+### Highlights
+
+- **Choose what the 25- and 40-player raid frames show.** Each part now has its own switch: power bar, role icon, name, group number, Dead/Offline text, target outline, raid markers, leader icons, ready check and the resurrect icon, next to the existing aura and debuff switches. Health is always shown. Find them under `/az → Group Frames → Raid Frames (25)` or `(40)`.
+- **"Nameplate only" in one click.** The **Nameplate only** button keeps health, power, role, name and group number and turns the rest off. Every part can still be switched back on afterwards, and **Show everything** turns them all on again.
+- **Raid groups as rows or columns.** A 20-player raid along the top of a wide screen can now be four rows of five instead of four columns. Pick **Columns**, **Rows** or **Automatic** under `/az → Group Frames → Raid Frames (25)` or `(40)` → **Sorting** → **Group layout**. Automatic keeps the size's usual layout (columns for 25, rows for 40, or the healer preset's).
+- **Raid aura timers no longer cover the icon.** The countdown on short buffs such as heal-over-time spells was too large for the small raid icons. It now uses a smaller font, as do the stack counts.
+
+### Development
+
+- The part switches are applied to every raid button, including buttons the game adds to the group later, and a switched-off role icon stays hidden when spec icons refresh.
+- The chosen group layout is laid over the size's defaults and any layout preset, so the frames, the `/lock` mover box and the group placement all follow it.
+- Found why the small aura text never got smaller: AzeriteUI had no outlined font below size 11, so the smaller sizes the aura code asked for came out empty. Added outlined fonts at sizes 8, 9 and 10 for every client alphabet.
+- Extended the raid frame test with the row and column layouts, the healer preset and the mover shape. All new settings are translated into the ten supported languages.
+
+### Access and known limits
+
+- Checked offline only. The switches, both layouts in a real raid, a layout change during combat (applied after combat) and the smaller timer text still need in-game confirmation.
+- The 5-player raid frames are unchanged. Blizzard's private boss-mechanic auras are always shown.
+
 ## 5.61.0-JuNNeZ (2026-12-10) - Party Pets and Wooden Art to Level 30
 
 ### Highlights

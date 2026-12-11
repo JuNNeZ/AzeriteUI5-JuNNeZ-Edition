@@ -225,6 +225,10 @@ end
 --------------------------------------------------
 ns.AuraStyles.CreateButton = function(element, position)
 	local aura = CreateFrame("Button", element:GetDebugName() .. "Button" .. position, element)
+	-- Icons under 20px (the 25/40 raid row, 14px) take smaller text, as the native
+	-- containers do (PlayerAuraContainers.lua ApplyAuraTextSize). Neil, 2026-12-11.
+	local small = type(element.size) == "number" and element.size < 20
+	local timeSize, countSize = small and 9 or 14, small and 8 or 12
 	aura:RegisterForClicks("RightButtonUp")
 
 	local icon = aura:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -240,13 +244,13 @@ ns.AuraStyles.CreateButton = function(element, position)
 	aura.Border = border
 
 	local count = aura.Border:CreateFontString(nil, "OVERLAY")
-	count:SetFontObject(GetFont(12,true))
+	count:SetFontObject(GetFont(countSize,true))
 	count:SetTextColor(Colors.offwhite[1], Colors.offwhite[2], Colors.offwhite[3])
 	count:SetPoint("BOTTOMRIGHT", aura, "BOTTOMRIGHT", -2, 3)
 	aura.Count = count
 
 	local time = aura.Border:CreateFontString(nil, "OVERLAY")
-	time:SetFontObject(GetFont(14,true))
+	time:SetFontObject(GetFont(timeSize,true))
 	time:SetTextColor(Colors.offwhite[1], Colors.offwhite[2], Colors.offwhite[3])
 	time:SetPoint("TOPLEFT", aura, "TOPLEFT", -4, 4)
 	aura.Time = time
@@ -276,7 +280,7 @@ ns.AuraStyles.CreateButton = function(element, position)
 	for i = 1, cooldown:GetNumRegions() do
 		local region = select(i, cooldown:GetRegions())
 		if (region and region.GetObjectType and region:GetObjectType() == "FontString") then
-			region:SetFontObject(GetFont(14,true))
+			region:SetFontObject(GetFont(timeSize,true))
 			region:SetTextColor(Colors.offwhite[1], Colors.offwhite[2], Colors.offwhite[3])
 			region:ClearAllPoints()
 			region:SetPoint("TOPLEFT", aura, "TOPLEFT", -4, 4)
