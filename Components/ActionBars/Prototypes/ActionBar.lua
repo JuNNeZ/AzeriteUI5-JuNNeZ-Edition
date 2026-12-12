@@ -105,6 +105,37 @@ local GetBarIndex = function(name)
 	return FALLBACK_BAR_INDEX[name]
 end
 
+-- What bar 1 shows when the possess state brings no vehicle, override, temp shapeshift
+-- or bonus bar. Retail keeps the vehicle page. Forever does what its own
+-- ActionBarController_ResetToDefault does: stay on the normal page, because there
+-- Mind Control can put the mob's actions on the Pet Bar only, and page 12 is empty.
+-- GetActionBarPage is in Forever's restricted environment (RestrictedEnvironment.lua).
+local POSSESS_FALLBACK_PAGE = ns.IsForever
+	and "newstate = GetActionBarPage() or 1;"
+	or "newstate = 12;"
+
+-- Forever only: a possession bonus bar (offset 5) whose page holds no action. Classic
+-- Era style Mind Control sets [bonusbar:5] but hands the mob's actions to the pet
+-- slots (Dominos shows its pet bar on [bonusbar:5] on Era/TBC for this reason), so
+-- paging there emptied bar 1. Keep the normal page; the Pet Bar carries the actions.
+-- HasAction is in Forever's restricted environment too.
+local POSSESS_EMPTY_CHECK = ns.IsForever and [[
+						local possessPage = tonumber(newstate);
+						local filled = not possessPage;
+						if (possessPage) then
+							for slot = (possessPage - 1) * 12 + 1, possessPage * 12 do
+								if HasAction(slot) then
+									filled = true;
+									break;
+								end
+							end
+						end
+						if (not filled) then
+							newstate = GetActionBarPage() or 1;
+							hasPossessBar = nil;
+						end
+]] or ""
+
 -- Bonus bars are pages 7 through 11, matching [bonusbar:1] through [bonusbar:5].
 local BONUS_BAR_OFFSET = 6
 
@@ -134,8 +165,16 @@ local GetPageConditions = function(barID)
 	end
 
 	local conditions = {
-		{ "[overridebar]", GetBarIndex("GetOverrideBarIndex") },
-		{ "[possessbar]", GetBarIndex("GetVehicleBarIndex") },
+		{ "[overridebar]", GetBarIndex("GetOverrideBarIndex") }
+	}
+	-- Forever's Mind Control can show the possession bar with no page of its own:
+	-- Blizzard's MainActionBar then keeps its normal page and the mob's actions go to
+	-- the Pet Bar. Paging to the vehicle page there left bar 1 empty. A possession
+	-- that does bring a bar is still caught by [bonusbar:5] below.
+	if (not ns.IsForever) then
+		conditions[#conditions + 1] = { "[possessbar]", GetBarIndex("GetVehicleBarIndex") }
+	end
+	local tail = {
 		{ "[shapeshift]", GetBarIndex("GetTempShapeshiftBarIndex") },
 		{ "[bonusbar:5]", BONUS_BAR_OFFSET + 5 },
 		-- State 0 is this bar's own page, which for bar 1 is page 1.
@@ -146,6 +185,9 @@ local GetPageConditions = function(barID)
 		{ "[bar:5]", 5 },
 		{ "[bar:6]", 6 }
 	}
+	for i = 1, #tail do
+		conditions[#conditions + 1] = tail[i]
+	end
 
 	for i = 1, GetBonusBarCount() do
 		conditions[#conditions + 1] = { "[bonusbar:"..i.."]", BONUS_BAR_OFFSET + i }
@@ -381,12 +423,13 @@ ns.ActionBar.Create = function(self, id, config, name)
 					newstate = GetBonusBarIndex();
 					if (GetBonusBarOffset() == 5) then
 						hasPossessBar = true;
+						]]..POSSESS_EMPTY_CHECK..[[
 					end
 				else
 					newstate = nil;
 				end
 				if (not newstate) then
-					newstate = 12;
+					]]..POSSESS_FALLBACK_PAGE..[[
 				end
 			end
 

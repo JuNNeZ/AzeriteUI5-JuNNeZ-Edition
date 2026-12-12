@@ -433,9 +433,196 @@ local endings = {
 			{ "SAY", "I promised to put that in the next telling. She said to mention the cold feet as well, and the bad tea." },
 			{ "SAY", "So, for the record. The stag stood all night in the rain with cold feet, bad tea and a report to write. He still thought it was worth it." }
 		}
+	},
+	princess_pig = {
+		short = { { "SAY", "If you ever pass the Stonefield farm, ask about the collar by the door. Ma Stonefield tells it better than I do." } },
+		extended = {
+			{ "SAY", "Years later I passed the Stonefield farm again. There was a new piglet in the yard, very small and very loud." },
+			{ "SAY", "I asked what they'd named her. Ma Stonefield looked at me for a long time and said, nothing royal. Not again." },
+			{ "SAY", "The children called her Duchess when their grandmother wasn't listening. She was already standing in the pumpkins.", replies = {
+				{ "What happened to Duchess?", "SAY", "Last I heard, she had the run of the farm and a fence of her own. Ma Stonefield says she learnt her lesson the first time." }
+			} },
+			{ "EMOTE", "shakes his head slowly, smiling." }
+		}
+	},
+	kerlonian_sleeper = {
+		short = { { "SAY", "If I nod off before the end of the next story, you know what to do. Just please don't use a horn." } },
+		extended = {
+			{ "SAY", "I met Kerlonian again a long time afterwards, in Moonglade. He was wide awake, which startled me more than the horn ever had." },
+			{ "SAY", "He said he remembered very little of that walk. Only a sound that kept pulling him out of a beautiful place, and a stranger who kept apologising." },
+			{ "SAY", "I said that had been me. He thanked me, very sincerely, and then asked me never to do it again." },
+			{ "EMOTE", "raises one hand, as if solemnly promising." }
+		}
+	},
+	gammerita_photo = {
+		short = { { "EMOTE", "frames the listeners between his thumbs and fingers, as if taking a picture, and then thinks better of it." } },
+		extended = {
+			{ "SAY", "Daryn later showed me the history the picture was meant for, a record of Feralas and the creatures that drift along its coasts." },
+			{ "SAY", "Gammerita's picture sat on a page all of its own. Underneath, Daryn had written: old, proud, does not enjoy being surprised." },
+			{ "SAY", "I said that was a fair description of most of the elders I know. Daryn said it applied to me as well and turned the page before I could argue." },
+			{ "EMOTE", "turns an invisible page, a little too firmly." }
+		}
+	},
+	deeprun_rats = {
+		short = { { "SAY", "If a rat follows you home tonight, it isn't my fault. Probably." } },
+		extended = {
+			{ "SAY", "The rat that followed me to Ironforge stayed for three days. I tried telling it to go home. It looked at me as if I'd forgotten the flute." },
+			{ "SAY", "On the fourth day I took it back down to the tram. Monty looked at it, then at me, and said that one always comes back." },
+			{ "SAY", "Apparently it follows every rat catcher he hires. He says it likes the company and the ride.", replies = {
+				{ "Did it ride the tram?", "SAY", "Every day, Monty says. Front car. He swears it has a favourite seat." }
+			} },
+			{ "EMOTE", "pats his pocket, just in case." }
+		}
+	},
+	mankrik_wife = {
+		short = { { "SAY", "If anyone here is still looking for someone, tell me their name. I'll keep it in mind on the road." } },
+		extended = {
+			{ "SAY", "Long afterwards I heard that Mankrik still sits at the Crossroads, though he doesn't ask the question any more." },
+			{ "SAY", "A tauren there told me he now asks travellers something else. Not whether they've seen his wife. Whether they've got someone waiting for them." },
+			{ "SAY", "If they say yes, he tells them to go home soon. If they say no, he offers them a seat." },
+			{ "SAY", "I didn't expect to find that kind of kindness at the Crossroads. I've found it in stranger places since." }
+		}
+	},
+	hogger_bounty = {
+		short = { { "SAY", "If anyone here is new to Elwynn: don't go after Hogger alone. Everyone told me, and they were right." } },
+		extended = {
+			{ "SAY", "Some time later I was back in Goldshire and saw a young paladin reading the poster, sword already half drawn." },
+			{ "SAY", "I asked if she was going alone. She said yes, very proudly. I said so had I, the first time, and showed her the scar." },
+			{ "SAY", "She found two friends before she left. When they came back, she showed Marshal Dughan the claw and then pointed at me." },
+			{ "SAY", "Dughan nodded at me as if I'd done something useful. Being a warning turned out to be my best work in Elwynn." }
+		}
+	},
+	althalaxx_watch = {
+		short = { { "EMOTE", "glances towards the edge of the camp, as if checking on someone keeping watch.", away = "glances around, as if checking on someone keeping watch." } },
+		extended = {
+			{ "SAY", "On my way back south I passed Elissa Starbreeze again. She asked how Balthule looked. Not what he'd seen. How he looked." },
+			{ "SAY", "I told her he looked tired, and that he'd smiled when I said her name. She said that was all she'd wanted to know." },
+			{ "SAY", "Later I learnt she sent someone up to him every few days, a traveller, a Sentinel, anyone heading that way. Never with orders. Just company." },
+			{ "SAY", "I've tried to do the same since, for people on long watches. Not to help them watch. Just so they remember someone knows where they are." }
+		}
+	},
+	kodo_roundup = {
+		short = { { "EMOTE", "walks two fingers slowly across his knee, as unhurried as an old kodo." } },
+		extended = {
+			{ "SAY", "One of the old kodos stopped at the edge of the camp and wouldn't move another step. Smeed waved the Kombobulator at it. Nothing." },
+			{ "SAY", "I sat down next to it. After a while it lay down, facing back the way we'd come, and closed its eyes." },
+			{ "SAY", "Smeed asked if I'd broken his device. I said no. I said the kodo had just finished what it was walking towards." },
+			{ "SAY", "He didn't charge me for that one. Goblins are not sentimental, they'll tell you. He still let it lie there until morning." }
+		}
+	},
+	dorius_letter = {
+		short = { { "SAY", "If you're carrying something for someone tonight, finish the road for them. That's all I have to say about Dorius." } },
+		extended = {
+			{ "SAY", "In Ironforge I asked after Dorius's family. A cousin met me in the Commons and took the news without a word." },
+			{ "SAY", "She asked whether he'd talked on the road. I said he hadn't stopped. She laughed, just once, and said that sounded like him." },
+			{ "SAY", "She asked me what he'd talked about. I told her everything I could remember. It took most of the evening." },
+			{ "EMOTE", "lifts his cup a little, towards someone not at the fire.", away = "lifts his cup a little, towards someone not there." }
+		}
+	},
+	taelan_dreams = {
+		short = { { "EMOTE", "sits in silence for a moment, then sets down his cup." } },
+		extended = {
+			{ "SAY", "I saw Tirion again some time later. He didn't speak of Hearthglen. He asked whether I had family, and whether I'd spoken to them lately." },
+			{ "SAY", "I said not as often as I should. He nodded and said that was true of everyone, until it wasn't possible any more." },
+			{ "SAY", "He gave me no advice beyond that. He didn't need to. I sent word to my mother on Teldrassil that same week." },
+			{ "SAY", "So that's the end of Taelan's story, for me. Not Hearthglen. A letter to my mother, which she still has." }
+		}
+	},
+	alther_lockbox = {
+		short = { { "SAY", "If anyone hands you thieves' tools and calls it a test, ask what it's a test of. Then do it anyway." } },
+		extended = {
+			{ "SAY", "Years later, a young rogue in Lakeshire asked me if I knew where Alther's Mill was. She had a familiar set of tools in her belt." },
+			{ "SAY", "I told her the way and warned her about the orcs. She asked whether I'd ever opened the lockbox. I showed her my scarred fingers." },
+			{ "SAY", "She opened it in half the time I had and came back grinning. Lucius told her she had the hands but not the patience." },
+			{ "SAY", "She asked me what that meant. I told her Lucius had said the opposite to me, and that perhaps between us we'd make one decent thief." }
+		}
+	},
+	winna_kitten = {
+		short = { { "EMOTE", "rests one hand flat, palm down, the way you'd let a wary cat decide to come closer." } },
+		extended = {
+			{ "SAY", "A while later I heard that Felwood had begun to heal in places, where druids and others had worked hard to cleanse the land." },
+			{ "SAY", "I asked a traveller from Bloodvenom Post whether Winna still kept her cats. She said yes, and that one of them had started sleeping in the sun again." },
+			{ "SAY", "It's a small thing. A green cat lying in a patch of light. I still think of it as a sign that Felwood remembers being a forest." },
+			{ "EMOTE", "turns his face up, as if feeling a bit of warmth." }
+		}
+	},
+	kodo_crossing = {
+		short = { { "SAY", "If a kodo ever refuses to cross something, I'd make camp. It knows something you don't." } },
+		extended = {
+			{ "SAY", "The next spring I passed the same riverbed. It was dry again, and someone had built a little cairn on the near bank." },
+			{ "SAY", "A tauren child was sitting beside it. She said her mother had put it there so caravans would remember to listen before they crossed." },
+			{ "SAY", "I asked what the cairn was supposed to say. She said it didn't say anything. It just made the kodo stop and look, and then everyone else did too.", replies = {
+				{ "Was it the same kodo?", "SAY", "Her mother drove the same caravan. The child said the kodo was retired now and ate better than any of them." }
+			} },
+			{ "EMOTE", "sets one small stone on top of another." }
+		}
+	},
+	gadgetzan_water = {
+		short = { { "EMOTE", "pours a little water into an empty cup and leaves it for whoever arrives last." } },
+		extended = {
+			{ "SAY", "Years later I came into Gadgetzan from the south again, worn out and dry. The stall was still there, but the goblin behind it was younger." },
+			{ "SAY", "I reached for my coins out of habit. He pushed a cup at me before I could open the purse and said, south gate, family rule." },
+			{ "SAY", "I asked about his grandmother. He said she'd retired to a house by the water in Booty Bay. She'd told him the rule was the only part of the business she'd never let him change." },
+			{ "SAY", "I paid for the next traveller's cup before I left. He wrote it in his ledger with great care, under the heading 'charity, regrettable'." }
+		}
+	},
+	blank_corner = {
+		short = { { "SAY", "That's my story, and I've left a corner of it empty. If you know what goes there, I'd like to hear it." } },
+		extended = {
+			{ "SAY", "Long after, I bought one of her maps in Ratchet. The blank corner was in the north this time, over a stretch of the Barrens I knew well." },
+			{ "SAY", "I nearly filled it in myself. Then I noticed someone already had, in tiny writing. A road, a well and the words 'good tea here'." },
+			{ "SAY", "I followed the road. The well was real, and so was the tea. The old orc who made it said a gnome had sat there for a week once and never paid." },
+			{ "SAY", "I paid for both of us. It seemed the least I could do for a map that let a stranger finish it." }
+		}
+	},
+	lantern_song = {
+		short = { { "EMOTE", "hums the last notes of the lantern song softly under his breath." } },
+		extended = {
+			{ "SAY", "The last time I visited my mother, she asked me to light the lanterns while she sang. I'd never done it with her before. I'd only ever been one of the verses." },
+			{ "SAY", "She sang my name at the first lantern, out of habit. Then she laughed and said I was standing right there and she'd have to find someone else to put in." },
+			{ "SAY", "She chose a stranger she'd met at the market that morning, a traveller with no one waiting at home. She said every lantern should have somebody." },
+			{ "SAY", "So if you're far from home tonight, you may well be in somebody's verse. Possibly mine. I'm not particular about who gets a lantern." }
+		}
+	},
+	wolf_shape = {
+		short = { { "SAY", "If you hear a wolf howl tonight, it's not me. I promise. I gave up years ago." } },
+		extended = {
+			{ "SAY", "I went back to that ridge in Stonetalon many years later, not to try again, just to listen. The pack was still there, or their grandchildren were." },
+			{ "SAY", "An old grey wolf came down and looked at me exactly the way the first one had. I'm fairly sure the look had been passed down." },
+			{ "SAY", "I took the shape of a bear and sat down beside it. It sniffed me once and lay down too. We watched the valley until the moon came up." },
+			{ "SAY", "I'll never run with them. But I think that night I was allowed to sit with them, which is more than I'd earned with my howling." }
+		}
+	},
+	fable_turtle = {
+		short = { { "SAY", "Take something small from tonight with you. A word, a joke, whatever fits on your back." } },
+		extended = {
+			{ "SAY", "The elders add a short ending for children who ask about the heron. The heron, who told the turtle to pick one shore, stayed on the same shore its whole life." },
+			{ "SAY", "It was very content. But when the turtle came back one year, the heron asked it to describe every shore it had seen. It listened all night." },
+			{ "SAY", "So the turtle took the heron a piece of bark from its own shore, and pressed it onto its shell, right in the middle. Every turtle shell has a centre piece, they say." },
+			{ "EMOTE", "taps the centre of his own palm, where a shell's middle piece would be." }
+		}
+	},
+	fable_moth = {
+		short = { { "EMOTE", "gently waves a drifting moth away from the flames.", away = "gently waves something small away from his face." } },
+		extended = {
+			{ "SAY", "The elders sometimes told what the moth did afterwards. It went back to flying towards the moon each night, but it stopped near every fire to rest and get warm." },
+			{ "SAY", "It never flew in again. It sat at the edge of the light, close enough to feel the heat and far enough to see the moon above it." },
+			{ "SAY", "They say that's why moths gather at the edge of a campfire. They're not trying to fly in. They've come to sit with us, the same as everyone else." },
+			{ "EMOTE", "shifts over to leave a little more space at the edge of the light." }
+		}
+	},
+	fable_river = {
+		short = { { "EMOTE", "picks up a small stone and sets it down a little further along." } },
+		extended = {
+			{ "SAY", "Some tellers give the river fable a second part. After it started moving again, the river worried every stone would forget it." },
+			{ "SAY", "The sea told it to look closely at the stones on the beach. They were round and smooth, every one, shaped by the river they'd left." },
+			{ "SAY", "The sea said that's how you can tell where a stone has been loved. It carries the shape of what let it go." },
+			{ "SAY", "I suppose most of us are a little rounder for somebody who let us go. I know I am." }
+		}
 	}
 }
 
+-- A story file may carry its own endings (story.endings); this table wins.
 for _, story in ipairs(ns.stories) do
-	story.endings = endings[story.id]
+	story.endings = endings[story.id] or story.endings
 end

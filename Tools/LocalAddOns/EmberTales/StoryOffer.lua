@@ -22,9 +22,26 @@ local topics = {
 	wetlands_crates = { "a king packed in a barrel", "barrel" },
 	duskwood_supper = { "the supper we brought Jitters", "supper" },
 	rolled_satchel = { "a very long walk for a nap", "nap" },
+	princess_pig = { "a pig called Princess", "Princess" },
+	kerlonian_sleeper = { "a druid who kept falling asleep", "horn" },
+	gammerita_photo = { "a picture of an angry turtle", "Gammerita" },
+	deeprun_rats = { "five rats and a flute", "rats" },
+	mankrik_wife = { "what Mankrik asks every traveller", "Mankrik" },
+	winna_kitten = { "a kitten taken to Constellas", "kitten" },
+	hogger_bounty = { "the gnoll everyone warned me about", "Hogger" },
+	althalaxx_watch = { "a watcher at the Tower of Althalaxx", "tower" },
+	kodo_roundup = { "a goblin device for old kodos", "Kombobulator" },
+	dorius_letter = { "the letter a dwarf dropped", "letter" },
+	taelan_dreams = { "Taelan Fordring's last road", "Taelan" },
+	alther_lockbox = { "a lockbox at Alther's Mill", "lockbox" },
 	shore_light = { "a light someone left on the shore", "shore" },
 	spare_seat = { "the seat we left free by the fire", "seat" },
 	tin_cup_rain = { "what happened when the rain came down", "rain" },
+	borrowed_needle = { "a needle I still owe someone", "needle" },
+	snow_tracks = { "the tracks I followed in the snow", "tracks" },
+	kodo_crossing = { "a kodo who knew better than the map", "kodo" },
+	gadgetzan_water = { "the free cup of water in Gadgetzan", "water" },
+	blank_corner = { "a map with one corner left empty", "map" },
 	hyjal_accord = { "the road both camps took at Hyjal", "camps" },
 	magni_memorial = { "the stone Magni asked for", "Magni" },
 	cairne_horn = { "what Cairne sent after the horn", "Cairne" },
@@ -38,6 +55,16 @@ local topics = {
 	listening_tree = { "a tree I couldn't hear", "tree" },
 	first_lesson = { "my teacher's bad knee", "knee" },
 	bear_lesson = { "a bear who made me wait", "bear" },
+	moonwell_fall = { "the night I fell into a moonwell", "moonwell" },
+	seal_shore = { "learning to breathe in a lake", "lake" },
+	lantern_song = { "my mother's lantern song", "lantern" },
+	wolf_shape = { "the wolf I tried to become", "wolf" },
+	fable_owl = { "why the owl asks who", "owl" },
+	fable_wisp = { "a wisp who wanted a name", "wisp" },
+	fable_stag = { "why the white stag walks at dusk", "stag" },
+	fable_turtle = { "why the turtle carries its home", "turtle" },
+	fable_moth = { "a moth who loved the moon", "moth" },
+	fable_river = { "a river that kept every stone", "river" },
 	war1_medivh = { "the last delivery to Karazhan", "Karazhan" },
 	war2_alleria = { "Alleria and a crossing gone wrong", "Alleria" },
 	war2_khadgar_portal = { "Khadgar and the road through the Portal", "Khadgar" },
@@ -77,8 +104,12 @@ local perspectiveTopics = {
 
 local function Topic(choice)
 	local variants = perspectiveTopics[choice.story.id]
-	return (variants and variants[choice.voice]) or topics[choice.story.id] or { choice.story.title }
+	return (variants and variants[choice.voice]) or topics[choice.story.id] or choice.story.topic
+		or { choice.story.title }
 end
+
+--- Returns { spoken hook, one-word cue } for a choice; player stories fall back to the title.
+Offer.Topic = Topic
 
 local function Words(text)
 	return text:lower():gsub("[^%w]+", " "):match("^%s*(.-)%s*$")

@@ -10,6 +10,23 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.62.1-JuNNeZ (2026-12-12) - Mind Control on Forever
+
+### Highlights
+
+- **Action bar 1 no longer goes blank during Mind Control on Forever.** Controlling a mob emptied the main bar until the control ended. The bar now keeps your own actions, unless the game provides a page with the mob's actions, in which case it switches to that page. The mob's abilities appear on AzeriteUI's Pet Bar, where you can click them or use their keybinds.
+- **No more "action blocked" error from party pets in combat.** On Forever, a player joining the party during combat with **Show party pets** on raised an `ADDON_ACTION_BLOCKED` error for `RegisterForClicks`. The pet frame now waits until combat ends to set up its clicks, as the party frames already do.
+
+### Development
+
+- Compared how Bartender4 and Dominos handle possession on Forever. Bartender4 also falls back to an empty page, and Dominos hides its pet bar during possession, so neither covers both ways Forever can hand out a mob's abilities. AzeriteUI now follows Blizzard's own Forever bar: it stays on the normal page when Mind Control brings no page of its own, or when that page has no actions.
+- Added `/azdebug possess`. Run it during Mind Control: it shows which bar the game gives the mob's actions and which page bar 1 is on.
+- The action bar test now runs the real page-switching code for each possession case on both clients. Retail behaviour is unchanged.
+
+### Access and known limits
+
+- Checked offline only. Mind Control in and out of combat, the Pet Bar's mob abilities and a party member joining during combat still need in-game confirmation on Forever.
+
 ## 5.62.0-JuNNeZ (2026-12-11) - Choose What Raid Frames Show
 
 ### Highlights

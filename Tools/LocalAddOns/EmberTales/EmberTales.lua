@@ -5,6 +5,7 @@ local Karaoke = ns.Karaoke
 local StoryOffer = ns.StoryOffer
 local Custom = ns.CustomStories
 local Repertoire = ns.Repertoire
+local Nightfall = ns.Nightfall
 local Theme = ns.Theme
 local Palette = Theme.Palette
 local Text, Button = Theme.Text, Theme.Button
@@ -63,6 +64,13 @@ local function StorySection(story)
 	return "Lore and legends"
 end
 
+-- Cell in Media/library-emblems.tga for each Library section (art brief order).
+local SECTION_EMBLEMS = {
+	["Lore and legends"] = 0, ["Warcraft I–III"] = 1, ["Dungeon memories"] = 2,
+	["Famous figures"] = 3, ["Campfire moments"] = 4, ["Personal memories"] = 5,
+	["Road adventures"] = 6, ["Fireside fables"] = 7, ["Player stories"] = 8
+}
+
 local storySearchText = {}
 local function IndexStory(story)
 	local gameTag = story.warcraft and (" wc%d"):format(story.warcraft) or ""
@@ -87,10 +95,25 @@ local function StoryLock(story, voice)
 	end
 end
 
+-- The next story on the same road, once this one has been told to its end.
+local function ChainStory(results)
+	local nextStory = performance.story.nextStory
+	if not nextStory or window.storyLock or performance:GetLine() or performance:CanChooseEnding() then
+		return false
+	end
+	for _, story in ipairs(results) do
+		if story == nextStory then return nextStory end
+	end
+	return false
+end
+
 local function UpdatePickButton()
 	local results = window.storyResults
-	window.contextStory = Knowledge.ContextStory(results, performance.story) or false
-	window.pickStory:SetText(window.contextStory and "Suggested story" or "Pick for me")
+	window.chainStory = ChainStory(results)
+	window.contextStory = window.chainStory or Knowledge.ContextStory(results, performance.story) or false
+	local nightFable = not window.contextStory and Nightfall.Active(db) and Nightfall.HasFable(results)
+	window.pickStory:SetText(window.chainStory and "Next on the road"
+		or window.contextStory and "Suggested story" or (nightFable and "Night fable" or "Pick for me"))
 	if window.contextStory then
 		window.pickStory:SetEnabled(true)
 		return
@@ -104,10 +127,10 @@ local function StoryEntries(results)
 	for _, story in ipairs(results) do
 		local section = StorySection(story)
 		if section ~= currentSection then
-			entries[#entries + 1] = { label = section }
+			entries[#entries + 1] = { label = section, emblem = SECTION_EMBLEMS[section] }
 			currentSection = section
 		end
-		entries[#entries + 1] = { label = story.title, value = story }
+		entries[#entries + 1] = { label = story.title, value = story, seal = ns.HasQuestSeal(story) }
 	end
 	if #entries == 0 then
 		entries[1] = { label = "No matching stories" }
@@ -314,6 +337,10 @@ end
 
 local function CloseOffer()
 	if not window.offer then return end
+	-- Only an offer asked in Live chat can collect votes worth keeping.
+	if window.offer.live then
+		Repertoire.RecordOffer(db.votes, window.offer.choices, window.offer.votes)
+	end
 	window.offer = false
 	PaintOffer()
 	RefreshChatHints()
@@ -472,8 +499,10 @@ local function Refresh()
 		window.voicePicker:Draw()
 	end
 	local told = Repertoire.Label(db.told, story.id)
+	local voted = Repertoire.VoteLabel(db.votes, story.id)
+	local history = told and voted and (told .. "  ·  " .. voted) or told or voted
 	window.estimate:SetText("First stop  ·  " .. ns.FormatDuration(performance:ReadingTime(performance.lines))
-		.. (told and "\n" .. told or ""))
+		.. (history and "\n" .. history or ""))
 	window.favourite:SetText(db.favourites[story.id] and "Remove favourite" or "Save favourite")
 	SetButtonSelected(window.favourite, db.favourites[story.id] == true)
 	UpdatePickButton()
@@ -503,7 +532,8 @@ local function Refresh()
 		window.preview:SetText(performance:GetText(line))
 	else
 		window.position:SetText("Last line reached")
-		window.preview:SetText("You have reached the end of this story.")
+		window.preview:SetText("You have reached the end of this story."
+			.. (window.chainStory and ("\nNext on the road: " .. window.chainStory.title) or ""))
 	end
 	window.lineKind:SetShown(not not line)
 	window.next:SetShown(not not line)
@@ -690,8 +720,11 @@ local function PickAnotherStory()
 			choices[#choices + 1] = story
 		end
 	end
-	-- Prefer stories this character hasn't told live yet.
-	choices = Repertoire.PreferUntold(choices, db.told)
+	-- In the evening, a fable if the list has one; then the least told.
+	if Nightfall.Active(db) then
+		choices = Nightfall.PreferFables(choices)
+	end
+	choices = Repertoire.LeastTold(choices, db.told)
 	if #choices > 0 then
 		SelectStory(choices[math.random(#choices)])
 	end
@@ -730,9 +763,28 @@ local function OpenOffer()
 			end
 		end
 	end
+	local function StoryOf(choice) return choice.story end
+	-- In the evening, keep one slot for a fable (a favourite one if possible).
+	if Nightfall.Active(db) and not (choices[1] and choices[1].story.fable) then
+		for _, group in ipairs({ favourites, other }) do
+			local fables = {}
+			for _, choice in ipairs(group) do
+				if choice.story.fable then fables[#fables + 1] = choice end
+			end
+			local fable = Repertoire.DrawLeastTold(fables, db.told, StoryOf)
+			if fable then
+				for index, choice in ipairs(group) do
+					if choice == fable then table.remove(group, index) break end
+				end
+				choices[#choices + 1] = fable
+				break
+			end
+		end
+	end
+	-- Favourites first, and within each group the stories told the fewest times.
 	for _, group in ipairs({ favourites, other }) do
 		while #choices < 3 and #group > 0 do
-			choices[#choices + 1] = table.remove(group, math.random(#group))
+			choices[#choices + 1] = Repertoire.DrawLeastTold(group, db.told, StoryOf)
 		end
 	end
 	window.offer = { choices = choices, votes = {} }
@@ -749,6 +801,7 @@ local function AskNearby()
 	local prompt = Performance.CleanLine(StoryOffer.Prompt(offer.choices, performance.away))
 	if prompt and Deliver("SAY", prompt) then
 		offer.asked = true
+		offer.live = not window.rehearsing
 		PaintOffer()
 		Refresh()
 	end
@@ -851,7 +904,11 @@ local function RefreshMore()
 	SetButtonSelected(window.characterVoice, not db.neutralVoice)
 	window.builderButton:ClearAllPoints()
 	window.builderButton:SetPoint("TOPLEFT", 8, y - 140)
-	window.more:SetHeight(-y + 170)
+	window.nightButton:ClearAllPoints()
+	window.nightButton:SetPoint("TOPLEFT", 8, y - 168)
+	window.nightButton:SetText(db.nightFables == false and "Night fables: Off" or "Night fables: On")
+	SetButtonSelected(window.nightButton, db.nightFables ~= false)
+	window.more:SetHeight(-y + 198)
 end
 
 local function ScanHistory()
@@ -1131,6 +1188,14 @@ local function BuildWindow()
 		return "Character adds faction, race and class details to dungeon runs. Neutral uses the shared telling."
 	end)
 	window.builderButton = Button(more, "Story Builder", 8, -372, 180, OpenBuilder)
+	window.nightButton = Button(more, "", 8, -400, 180, function()
+		db.nightFables = db.nightFables == false
+		RefreshMore()
+		UpdatePickButton()
+	end)
+	Theme.Tooltip(window.nightButton, function()
+		return "From 20:00 to 05:00 realm time, Pick for me chooses a fable and Offer stories includes one."
+	end)
 
 	window.rehearsing = true
 	window.mode = Button(stage, "", 16, -69, 148, function()
@@ -1422,6 +1487,8 @@ SlashCmdList.EMBERTALES = function(message, editBox)
 		end
 		if type(db.customStories) ~= "table" then db.customStories = {} end
 		if type(db.told) ~= "table" then db.told = {} end
+		if type(db.votes) ~= "table" then db.votes = {} end
+		if db.nightFables ~= false then db.nightFables = true end
 		for slot, record in ipairs(db.customStories) do
 			local fields = type(record) == "table" and Custom.Decode(record.packet)
 			if fields then
@@ -1453,6 +1520,27 @@ SlashCmdList.EMBERTALES = function(message, editBox)
 		if count < #stories then
 			print("Ember Tales: Pick for me chooses untold stories first.")
 		end
+		local top = Repertoire.TopVoted(stories, db.votes, 3)
+		if #top > 0 then
+			local parts = {}
+			for index, item in ipairs(top) do
+				parts[index] = ("%s (%d votes, chosen %d of %d offers)"):format(item.story.title,
+					item.entry.votes, item.entry.won, item.entry.offered)
+			end
+			print("Ember Tales: Audience favourites: " .. table.concat(parts, "; ") .. ".")
+		else
+			print("Ember Tales: No audience votes yet. Use Offer stories and Ask nearby in Live chat.")
+		end
+		return
+	end
+	if command == "night" then
+		if option == "on" or option == "off" then
+			db.nightFables = option == "on"
+			RefreshMore()
+			UpdatePickButton()
+		end
+		print(("Ember Tales: Night fables are %s. It is %s by the realm clock.")
+			:format(db.nightFables == false and "off" or "on", Nightfall.IsEvening() and "evening" or "daytime"))
 		return
 	end
 	if command == "builder" then

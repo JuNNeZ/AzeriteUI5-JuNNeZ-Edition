@@ -425,7 +425,8 @@ end
 -- already numeric where no snippet can resolve symbols, that each button gets its own
 -- `action` driver so casts survive combat, and that no `_onstate-*` body is installed
 -- on a client that would raise on it.
-for _, snippets in ipairs({true, false}) do
+for _, case in ipairs({ {true, false}, {false, false}, {true, true}, {false, true} }) do
+	local snippets, forever = case[1], case[2]
 	local env = setmetatable({}, { __index = _G })
 	env._G = env
 	env.InCombatLockdown = function() return false end
@@ -450,6 +451,7 @@ for _, snippets in ipairs({true, false}) do
 	setmetatable(ns, { __index = ns.Private })
 	ns.Private.HasSecureSnippets = snippets
 	ns.Private.IsRetail = true
+	ns.Private.IsForever = forever
 	ns.Private.PlayerClass = "DRUID"
 	ns.Private.API = { GetEffectiveScale = function() return 1 end,
 		RegisterVisibilityDriver = function(frame, driver)
@@ -483,11 +485,71 @@ for _, snippets in ipairs({true, false}) do
 			"symbolic page driver retained where snippets compile")
 		check(attributeDrivers[buttons[1]] == nil, "no per-button action driver where snippets compile")
 		check(stateDrivers[bar].vis ~= nil, "custom vis state retained where snippets compile")
+
+		-- The page snippet's last resort when possession brings no bar.
+		local attributes = {}
+		local created = { SetAttribute = function(self, k, v) attributes[k] = v end,
+			SetFrameLevel = function() end, HookScript = function() end,
+			SetScript = function() end, RegisterEvent = function() end }
+		ns.ButtonBar.Create = function() return created end
+		local proto = ns.ActionBar.prototype
+		local saved = { proto.CreateButton, proto.UpdateButtonCount, proto.UpdateVisibilityDriver }
+		proto.CreateButton = function() end
+		proto.UpdateButtonCount = function() end
+		proto.UpdateVisibilityDriver = function() end
+		ns.ActionBar:Create(1, bar.config, "TestActionBar1")
+		proto.CreateButton, proto.UpdateButtonCount, proto.UpdateVisibilityDriver = saved[1], saved[2], saved[3]
+		local body = attributes["_onstate-page"] or ""
+		if (forever) then
+			check(body:find("newstate = GetActionBarPage() or 1;", 1, true) and not body:find("newstate = 12;", 1, true),
+				"Forever: barless possession keeps bar 1 on its normal page")
+		else
+			check(body:find("newstate = 12;", 1, true), "Retail keeps the vehicle page fallback")
+		end
+
+		-- Run the snippet body itself. Restricted code is plain Lua 5.1 syntax.
+		local function Page(bonus, offset, filledSlots)
+			local written = {}
+			local fenv = {
+				HasVehicleActionBar = function() return false end,
+				HasOverrideActionBar = function() return false end,
+				HasTempShapeshiftActionBar = function() return false end,
+				HasBonusActionBar = function() return bonus end,
+				GetBonusBarIndex = function() return 6 + offset end,
+				GetBonusBarOffset = function() return offset end,
+				GetActionBarPage = function() return 1 end,
+				HasAction = function(slot) return filledSlots[slot] == true end,
+				tonumber = tonumber
+			}
+			local fn = assert(loadstring("local self, newstate, control = ...; " .. body))
+			setfenv(fn, fenv)
+			local selfStub = { SetAttribute = function(_, k, v) written[k] = v end, CallMethod = function() end }
+			fn(selfStub, "possess", { ChildUpdate = function() end })
+			return written.state, written.haspossessbar
+		end
+		local barless = Page(false, 0, {})
+		local emptyPage, emptyFlag = Page(true, 5, {})
+		local filledPage, filledFlag = Page(true, 5, { [125] = true })
+		if (forever) then
+			check(barless == 1, "Forever: possession with no bar keeps page 1")
+			check(emptyPage == 1 and not emptyFlag, "Forever: an empty possession page keeps page 1")
+			check(filledPage == 11 and filledFlag == true, "Forever: a filled possession page is used")
+		else
+			check(barless == 12, "Retail: possession with no bar keeps the vehicle page")
+			check(emptyPage == 11 and filledPage == 11, "Retail: possession bonus page unchanged")
+		end
 	else
 		check(not page:find("] possess", 1, true) and not page:find("] dragon", 1, true),
 			"page driver carries no symbol a snippet would have to resolve")
 		check(page:find("[overridebar] 14", 1, true), "override bar index resolved from the client")
-		check(page:find("[possessbar] 12", 1, true), "vehicle bar index resolved from the client")
+		if (forever) then
+			-- Forever's Mind Control can bring no page of its own; [bonusbar:5] still pages
+			-- to the bonus bar when the client does provide one.
+			check(not page:find("[possessbar]", 1, true), "Forever: possession alone does not page bar 1 to the empty vehicle page")
+			check(page:find("[bonusbar:5] 11", 1, true), "Forever: a possession bonus bar still pages bar 1")
+		else
+			check(page:find("[possessbar] 12", 1, true), "vehicle bar index resolved from the client")
+		end
 		check(page:find("[shapeshift] 13", 1, true), "temp shapeshift index resolved from the client")
 		check(page:find("[bonusbar:4] 10", 1, true), "class bonus bars retained")
 

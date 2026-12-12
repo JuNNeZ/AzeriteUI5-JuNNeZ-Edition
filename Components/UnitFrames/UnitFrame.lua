@@ -275,7 +275,14 @@ local IsSecureHeaderChild = function(frame)
 	-- every header it spawns, while the latter only exists where the client can
 	-- compile the snippet it holds. A module that drives its own unit buttons, such
 	-- as Raid5, sets neither and is correctly not treated as a header child.
-	return parent:GetAttribute("oUF-headerType") ~= nil
+	if (parent:GetAttribute("oUF-headerType") ~= nil) then
+		return true
+	end
+	-- A button built inside a header child's template (the party pet, PartyPet.xml)
+	-- is spawned with its owner, so in combat too; its style registers clicks
+	-- through RegisterGroupClicks, which waits out combat.
+	local grandparent = parent.GetParent and parent:GetParent()
+	return (grandparent and grandparent.GetAttribute and grandparent:GetAttribute("oUF-headerType") ~= nil) and true or false
 end
 
 -- UnitFrame Prototype

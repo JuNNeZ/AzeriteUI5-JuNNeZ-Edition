@@ -41,9 +41,21 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 		row:SetPoint("TOPLEFT", 6, -6 - (index - 1) * ROW_HEIGHT)
 		row.marker = Theme.ButtonIcon(row, "tick", "RIGHT")
 		row.marker:Hide()
+		-- A story linked to a real quest carries a small wax seal at the right.
+		row.seal = row:CreateTexture(nil, "OVERLAY")
+		row.seal:SetTexture(Theme.Media("quest-seal"))
+		row.seal:SetSize(20, 20)
+		row.seal:SetPoint("RIGHT", -26, 0)
+		row.seal:Hide()
 		row.heading = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 		row.heading:SetPoint("LEFT", row, "LEFT", 8, 0)
 		Theme.BindText(row.heading, Theme.Palette.ember)
+		-- Section emblem: 4x4 atlas of 64px cells (Tools/Build-EmberTalesArt.py).
+		row.emblem = panel:CreateTexture(nil, "OVERLAY")
+		row.emblem:SetTexture(Theme.Media("library-emblems"))
+		row.emblem:SetSize(18, 18)
+		row.emblem:SetPoint("LEFT", row, "LEFT", 6, 0)
+		row.emblem:Hide()
 		picker.rows[index] = row
 	end
 
@@ -68,8 +80,20 @@ function ns.CreatePicker(parent, x, y, width, onSelect, onOpen)
 			local isChoice = entry and entry.value ~= nil
 			row:SetShown(isChoice == true)
 			row.heading:SetShown(entry ~= nil and not isChoice)
+			if not isChoice then row.seal:Hide() end
+			local emblem = entry and not isChoice and entry.emblem
+			row.emblem:SetShown(emblem ~= nil and emblem ~= false)
+			if emblem then
+				local column, line = emblem % 4, math.floor(emblem / 4)
+				row.emblem:SetTexCoord((column * 64 + .5) / 256, (column * 64 + 63.5) / 256,
+					(line * 64 + .5) / 256, (line * 64 + 63.5) / 256)
+			end
+			row.heading:SetPoint("LEFT", row, "LEFT", emblem and 28 or 8, 0)
 			if isChoice then
 				row:SetText(entry.label)
+				row.seal:SetShown(entry.seal == true)
+				local text = row:GetFontString()
+				text:SetPoint("RIGHT", entry.seal and -48 or -25, 0)
 				local selected = entry.value == self.selected
 				row:SetEnabled(not selected and not entry.disabled)
 				Theme.SetButtonSelected(row, selected)

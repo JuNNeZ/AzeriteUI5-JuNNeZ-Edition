@@ -167,5 +167,27 @@ for _, locale in ipairs({ "enUS", "deDE", "esES", "frFR", "itIT", "koKR", "ptBR"
 	check(has(read("Locale/" .. locale .. ".lua"), 'L["Party Pets"]'), "mover title in " .. locale)
 end
 
+-- The header can build a party button, pet included, in combat: InitializeUnitFrame must
+-- not call RegisterForClicks on the pet (ADDON_ACTION_BLOCKED, Forever 5.62.0). Runs the
+-- real IsSecureHeaderChild against stub frames.
+local unitFrame = read("Components/UnitFrames/UnitFrame.lua")
+local headerChildSrc = unitFrame:match("local IsSecureHeaderChild = (function%(frame%).-\nend)\n")
+check(headerChildSrc ~= nil, "IsSecureHeaderChild found")
+if (headerChildSrc) then
+	local fn = assert(loadstring("return " .. headerChildSrc))()
+	local function stub(parent, attrs)
+		return { GetParent = function() return parent end, GetAttribute = function(_, k) return attrs and attrs[k] end }
+	end
+	local header = stub(nil, { ["oUF-headerType"] = "group" })
+	local button = stub(header)
+	local pet = stub(button, { unitsuffix = "pet" })
+	local loose = stub(stub(stub(nil)))
+	check(fn(button) == true, "header child is a header child")
+	check(fn(pet) == true, "party pet (header grandchild) counts as a header child")
+	check(fn(loose) == false, "self-driven button (Raid5) is not a header child")
+	check(fn(stub(nil)) == false, "parentless frame is not a header child")
+end
+check(petStyle and has(petStyle, "ns.UnitFrame.RegisterGroupClicks(self)"), "pet registers clicks through the combat queue")
+
 print(("Party pets: %d checks, %d failures (source contracts, offline only)"):format(checks, failures))
 if (failures > 0) then os.exit(1) end

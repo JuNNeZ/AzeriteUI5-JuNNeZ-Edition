@@ -87,6 +87,11 @@ function Theme.HeaderExtra()
 	return pack.period and 94 or 0
 end
 
+-- Art shared by every theme (quest seal, Library emblems).
+function Theme.Media(name)
+	return media .. name .. ".tga"
+end
+
 local function Art(name, classic)
 	return media .. (pack.palette and ("Themes\\" .. Theme.Current .. "\\" .. name) or (classic or name)) .. ".tga"
 end

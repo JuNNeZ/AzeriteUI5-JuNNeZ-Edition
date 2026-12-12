@@ -55,9 +55,45 @@ ns.StoryKnowledge = {
 	fable_owl = { zone = 1440, zoneName = "Ashenvale" },
 	fable_wisp = { zone = 1440, zoneName = "Ashenvale" },
 	fable_stag = { zone = 1440, zoneName = "Ashenvale" },
+	kodo_crossing = { zone = 1441, zoneName = "Thousand Needles" },
+	gadgetzan_water = { zone = 1446, zoneName = "Tanaris" },
+	blank_corner = { zone = 1443, zoneName = "Desolace" },
+	lantern_song = { zone = 1438, zoneName = "Teldrassil" },
+	wolf_shape = { zone = 1442, zoneName = "Stonetalon Mountains" },
+	fable_turtle = { zone = 1444, zoneName = "Feralas" },
+	fable_moth = { zone = 1448, zoneName = "Felwood" },
+	fable_river = { zone = 1439, zoneName = "Darkshore" },
+	-- Road adventures from 0.29: IDs checked in Forever's QuestV2 (build 1.60.1.71346)
+	-- and on Wowhead Forever. Horde quests get no "memory" voice.
+	princess_pig = { quests = { 88 }, questName = "Princess Must Die!", voice = "memory",
+		zone = 1429, zoneName = "Elwynn Forest" },
+	kerlonian_sleeper = { quests = { 5321 }, questName = "The Sleeper Has Awakened", voice = "memory",
+		zone = 1439, zoneName = "Darkshore" },
+	gammerita_photo = { quests = { 2944 }, questName = "The Super Snapper FX", voice = "memory",
+		zone = 1425, zoneName = "The Hinterlands" },
+	deeprun_rats = { quests = { 6661 }, questName = "Deeprun Rat Roundup", voice = "memory",
+		zone = 1455, zoneName = "Ironforge" },
+	mankrik_wife = { quests = { 4921 }, questName = "Lost in Battle", zone = 1413, zoneName = "The Barrens" },
+	winna_kitten = { quests = { 4506 }, questName = "Corrupted Sabers", zone = 1448, zoneName = "Felwood" },
+	hogger_bounty = { quests = { 176 }, questName = "WANTED: \"Hogger\"", voice = "memory",
+		zone = 1429, zoneName = "Elwynn Forest" },
+	althalaxx_watch = { quests = { 965 }, questName = "The Tower of Althalaxx", voice = "memory",
+		zone = 1439, zoneName = "Darkshore" },
+	kodo_roundup = { quests = { 5561 }, questName = "Kodo Roundup", voice = "memory",
+		zone = 1443, zoneName = "Desolace" },
+	dorius_letter = { quests = { 3367 }, questName = "Suntara Stones", voice = "memory",
+		zone = 1427, zoneName = "Searing Gorge" },
+	taelan_dreams = { quests = { 5944 }, questName = "In Dreams", voice = "memory",
+		zone = 1422, zoneName = "Western Plaguelands" },
+	alther_lockbox = { quests = { 2282 }, questName = "Alther's Mill", voice = "memory",
+		zone = 1433, zoneName = "Redridge Mountains" },
 }
 
 for _, story in ipairs(ns.stories) do
+	-- Self-contained story files carry their own link (story.knowledge).
+	if story.knowledge and not ns.StoryKnowledge[story.id] then
+		ns.StoryKnowledge[story.id] = story.knowledge
+	end
 	if story.dungeon then
 		ns.StoryKnowledge[story.id] = {
 			dungeon = story.dungeon, voice = "memory",

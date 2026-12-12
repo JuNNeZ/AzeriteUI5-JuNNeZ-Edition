@@ -141,6 +141,92 @@ local stories = {
 				{ "EMOTE", "glances behind him at the ground he crossed to reach the fire.", away = "glances back at the road behind him." }
 			}
 		}
+	},
+	{
+		id = "kodo_crossing", title = "The Kodo Who Wouldn't Cross", campfire = true, voice = "memory",
+		note = "Thousand Needles · An original story about a stubborn kodo and a dry riverbed.",
+		sources = {},
+		lines = {
+			{ "SAY", "I once walked with a tauren caravan through Thousand Needles. At a dry riverbed the lead kodo planted its feet and would not take another step." },
+			{ "SAY", "The drivers pushed and coaxed. One of them sang to it. I offered to ask it what was wrong, and they let me, mostly because it was going to be a long afternoon.", replies = {
+				{ "What did the kodo say?", "SAY", "Nothing I could put into words. It kept looking up the canyon, and its ears never stopped moving.", cues = { { "kodo", "it", "beast" }, { "say", "said", "tell", "told", "want" } } }
+			}, aside = { "SAY", "Kodo are very patient with people who think they know better. I've tried to learn that from them." } },
+			{ "EMOTE", "plants both hands flat on the ground and leans back, as stubborn as a kodo.", away = "plants his feet and leans back, as stubborn as a kodo." },
+			{ "SAY", "We made camp on the near bank. Just after dark we heard the water before we saw it. The riverbed we'd meant to cross filled from one side to the other." },
+			{ "SAY", "In the morning the lead driver brought the kodo the best of the grain. She said the caravan had one more elder than she'd counted." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A tauren driver in Freewind Post told me her caravan once trusted a kodo over a map. The map said the riverbed had been dry all season." },
+				{ "SAY", "The kodo disagreed. It stopped at the edge and stayed there, no matter who pushed. That night the canyon flooded." },
+				{ "EMOTE", "makes a slow, wide sweep with one hand, like water filling a channel." },
+				{ "SAY", "She said a night elf in the caravan had tried to talk to the beast. She didn't recognise me until I admitted I'd been the one who got kicked." }
+			},
+			inference = {
+				{ "SAY", "In Thousand Needles a kodo refused to cross a dry riverbed. Everyone thought it was being stubborn. It had heard rain falling somewhere we couldn't see." },
+				{ "SAY", "We had the map, the season and the plan. It had its ears. Only one of those was listening to the canyon that day." },
+				{ "SAY", "Since then, when someone I'm travelling with won't move, I try to ask what they're hearing before I ask them to hurry." },
+				{ "EMOTE", "tilts his head, as if listening for distant water." }
+			}
+		}
+	},
+	{
+		id = "gadgetzan_water", title = "The Price of Water in Gadgetzan", campfire = true, voice = "memory",
+		note = "Tanaris · An original story about a goblin who sold water.",
+		sources = {},
+		lines = {
+			{ "SAY", "The first time I walked into Gadgetzan, my waterskin had been empty since noon. A goblin at the gate sold water by the cup, and her prices were very good for her." },
+			{ "SAY", "I paid, drank, and paid again. On the third cup she pushed my coins back across the counter and poured it anyway.", replies = {
+				{ "Why did she give it away?", "SAY", "She said anyone who walked in from the south deserved one cup on the house. The rule was older than her stall.", cues = { { "goblin", "she", "her", "water" }, { "why", "free", "give", "gave" } } }
+			} },
+			{ "EMOTE", "holds out an empty cup, then turns it slowly as if it were full." },
+			{ "SAY", "I asked who'd made the rule. She said her grandfather, after he came in from the south himself and nobody gave him anything.", aside = {
+				"SAY", "I've known temples with less generous rules, and the goblin still charged double for ice."
+			} },
+			{ "SAY", "Every time I've passed through since, I've bought one cup at her price and one for whoever comes in from the dunes behind me." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A dwarf at the inn in Gadgetzan swore the town had a free cup of water for anyone who staggered in from the south. I told him that didn't sound like any goblin town I knew." },
+				{ "SAY", "He said it wasn't the town. It was one stall, and one old rule that the family had kept for three generations." },
+				{ "SAY", "I went looking the next day. The goblin charged me full price and said the rule only counted if you'd actually walked." },
+				{ "EMOTE", "spreads his hands, conceding the point." }
+			},
+			inference = {
+				{ "SAY", "Gadgetzan runs on prices. Everything has one, and water has the highest. That's why one free cup at the south gate surprised me so much." },
+				{ "SAY", "The goblin who poured it ran a business, not a charity. I think the rule was about the walk, not the water. Her family remembered what that road had cost them." },
+				{ "SAY", "Most kindness I've seen started that way. Somebody remembered being thirsty and decided not to forget." },
+				{ "EMOTE", "sets his cup down where the next person can reach it." }
+			}
+		}
+	},
+	{
+		id = "blank_corner", title = "The Empty Corner of the Map", campfire = true, voice = "memory",
+		note = "Desolace · An original story about a mapmaker who left space on purpose.",
+		sources = {},
+		lines = {
+			{ "SAY", "In Desolace I shared a fire with a mapmaker, a gnome who'd been surveying the valley for most of a year. Her map was finished, except for one corner." },
+			{ "SAY", "I offered to tell her what was there. I'd just walked through it. She thanked me and said she already knew.", replies = {
+				{ "What was in the corner?", "SAY", "A dry spring, a broken wagon and a centaur cairn. Nothing a traveller needed to find, she said.", cues = { { "corner", "map", "there", "it" }, { "what", "was", "inside", "in" } } }
+			} },
+			{ "EMOTE", "draws the edge of a map in the dust and leaves one corner untouched." },
+			{ "SAY", "She said she always left one corner blank, so whoever used the map would remember someone had drawn it and could have got it wrong." },
+			{ "SAY", "I've thought about that whenever someone tells me a story as though every corner of it is certain. Including me, at fires like this one." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A trader in Nijel's Point showed me a map of Desolace with one corner left completely bare. He said every map from that gnome had one." },
+				{ "SAY", "Some buyers complained. Others paid extra for them, because her maps had never once sent anyone the wrong way." },
+				{ "SAY", "I'd met her once, I realised. She'd been drawing by firelight, and I'd offered to tell her what was out in the empty part." },
+				{ "EMOTE", "taps his temple, then gestures towards a corner of the camp." }
+			},
+			inference = {
+				{ "SAY", "A gnome surveying Desolace left one corner of every map blank. I took it for laziness until I saw how carefully she drew the rest." },
+				{ "SAY", "I think the empty corner was an honest signature. It told the reader that a person made this, and a person can miss things." },
+				{ "SAY", "I try to leave a corner like that in my own stories. It's where the listener gets to say, that isn't how I heard it." },
+				{ "EMOTE", "leaves a gap in the circle he draws in the dirt." }
+			}
+		}
 	}
 }
 

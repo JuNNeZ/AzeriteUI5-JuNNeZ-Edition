@@ -23,13 +23,16 @@
 .EXAMPLE
     ./Tools/Link-WoWAddons.ps1          # (re)build the links on every client
     ./Tools/Link-WoWAddons.ps1 -Check   # report stale or missing links only
+    ./Tools/Link-WoWAddons.ps1 -Clients _forever_   # one client only
 #>
 [CmdletBinding()]
 param(
     [switch]$Check,
     [string]$DevRoot = 'C:\dev',
     [string]$WoWRoot = 'C:\Program Files (x86)\World of Warcraft',
-    [string[]]$Clients = @('_retail_', '_forever_', '_classic_beta_')
+    # Default: every installed client, i.e. each _name_ folder under $WoWRoot
+    # (_retail_, _forever_, _ptr_, _classic_era_, ...), found at run time.
+    [string[]]$Clients
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +40,7 @@ $ErrorActionPreference = 'Stop'
 # Dirs: junctioned whole. Files: wildcard patterns in the repo root.
 # Exclude: root files matched by Files that must not ship.
 # Whole: the repo folder itself is all game files; one junction for it.
+# OnlyClients: link the addon only into these clients (default: every client).
 $Addons = @(
     @{ Name = 'AzeriteUI5_JuNNeZ_Edition'; Repo = 'AzeriteUI5_JuNNeZ_Edition'
        Dirs = 'Assets', 'Components', 'Core', 'Layouts', 'Libs', 'Locale', 'Options', 'WoW11'
@@ -50,6 +54,11 @@ $Addons = @(
     @{ Name = 'AzUI_Color_Picker'; Repo = 'AzUI_Color_Picker'
        Dirs = 'Libs', 'Locales', 'Media', 'Options', 'Pages'
        Files = '*.toc', '*.lua', 'Bindings.xml', 'icon.tga' }
+    # Local storytelling addon for Forever only (its TOC is _Camelot, Interface 16001).
+    @{ Name = 'EmberTales'; Repo = 'AzeriteUI5_JuNNeZ_Edition\Tools\LocalAddOns\EmberTales'
+       Whole = $true; OnlyClients = '_forever_' }
+    @{ Name = 'RXPDeadTargetFix'; Repo = 'RXPDeadTargetFix'
+       Whole = $true }
 )
 
 function Test-CanSymlink {
@@ -137,6 +146,12 @@ function Get-Problems($Addon, [string]$Dest, $Wanted) {
     , $problems
 }
 
+if (-not $Clients) {
+    $Clients = @(Get-ChildItem -LiteralPath $WoWRoot -Directory |
+        Where-Object { $_.Name -match '^_.+_$' } | ForEach-Object Name)
+    if (-not $Check) { Write-Host "Clients found: $($Clients -join ', ')" }
+}
+
 $useSymlinks = Test-CanSymlink
 $fileLinkType = if ($useSymlinks) { 'SymbolicLink' } else { 'HardLink' }
 if (-not $Check) { Write-Host "Root files are linked as: $fileLinkType" }
@@ -144,9 +159,14 @@ if (-not $Check) { Write-Host "Root files are linked as: $fileLinkType" }
 $bad = 0
 foreach ($client in $Clients) {
     $addOnsPath = Join-Path $WoWRoot "$client\Interface\AddOns"
-    if (-not (Test-Path -LiteralPath $addOnsPath)) { continue }
+    if (-not (Test-Path -LiteralPath $addOnsPath)) {
+        # A client that has never been started has no AddOns folder yet.
+        if ($Check) { Write-Host "[$client] no Interface\AddOns folder yet" -ForegroundColor Yellow; continue }
+        New-Item -ItemType Directory -Force -Path $addOnsPath | Out-Null
+    }
 
     foreach ($addon in $Addons) {
+        if ($addon.OnlyClients -and $addon.OnlyClients -notcontains $client) { continue }
         $addon.RepoPath = Join-Path $DevRoot $addon.Repo
         if (-not (Test-Path -LiteralPath $addon.RepoPath)) { Write-Warning "No repo at $($addon.RepoPath)"; continue }
         $dest = Join-Path $addOnsPath $addon.Name

@@ -3659,6 +3659,67 @@ local function DumpHealPredictionDiagnostics()
 	end
 end
 
+-- /azdebug possess: run while Mind Control is up. Read-only. Shows which bar the
+-- client gives the possessed unit's actions (bonus/vehicle/override pages or the pet
+-- slots), what bar 1 paged to, and how many slots on each candidate page hold an action.
+local function DumpPossessDiagnostics()
+	local prefix = "AzeriteUI /azdebug possess:"
+	local function Call(name, ...)
+		local fn = (C_ActionBar and C_ActionBar[name]) or _G[name]
+		if (type(fn) ~= "function") then return "n/a" end
+		local ok, value = pcall(fn, ...)
+		if (not ok) then return "error" end
+		if (issecretvalue and issecretvalue(value)) then return "secret" end
+		return tostring(value)
+	end
+	local function Conditional(cond)
+		if (type(SecureCmdOptionParse) ~= "function") then return "n/a" end
+		local ok, value = pcall(SecureCmdOptionParse, cond.."yes;no")
+		return ok and tostring(value) or "error"
+	end
+	local function CountPage(page)
+		local hasAction = (C_ActionBar and C_ActionBar.HasAction) or _G.HasAction
+		if (type(hasAction) ~= "function" or type(page) ~= "number") then return "n/a" end
+		local count = 0
+		for i = 1, 12 do
+			local ok, value = pcall(hasAction, (page - 1) * 12 + i)
+			if (ok and value == true) then count = count + 1 end
+		end
+		return count
+	end
+
+	SafePrint("|cff33ff99", prefix, ns.IsForever and "Forever" or "Retail")
+	SafePrint("|cfff0f0f0", " [possessbar] / [bonusbar:5] / [vehicleui]:", Conditional("[possessbar]"), Conditional("[bonusbar:5]"), Conditional("[vehicleui]"))
+	SafePrint("|cfff0f0f0", " IsPossessBarVisible:", Call("IsPossessBarVisible"))
+	SafePrint("|cfff0f0f0", " HasVehicle / Override / TempShapeshift / Bonus:", Call("HasVehicleActionBar"), Call("HasOverrideActionBar"), Call("HasTempShapeshiftActionBar"), Call("HasBonusActionBar"))
+	SafePrint("|cfff0f0f0", " BonusBarOffset / BonusBarIndex / ActionBarPage:", Call("GetBonusBarOffset"), Call("GetBonusBarIndex"), Call("GetActionBarPage"))
+
+	local bonusIndex = tonumber(Call("GetBonusBarIndex"))
+	SafePrint("|cfff0f0f0", " actions on page 11 / 12 / bonus index:", CountPage(11), CountPage(12), CountPage(bonusIndex))
+
+	local pets = {}
+	if (type(GetPetActionInfo) == "function") then
+		for i = 1, 10 do
+			local ok, name = pcall(GetPetActionInfo, i)
+			if (ok and type(name) == "string" and not (issecretvalue and issecretvalue(name))) then
+				pets[#pets + 1] = i..":"..name
+			end
+		end
+	end
+	SafePrint("|cfff0f0f0", " pet exists / pet slots:", tostring(UnitExists("pet")), (#pets > 0) and table.concat(pets, ", ") or "none")
+
+	local bar = _G[ns.Prefix.."ActionBar1"]
+	if (bar and bar.GetAttribute) then
+		SafePrint("|cfff0f0f0", " bar 1 state / state-page / shown:", tostring(bar:GetAttribute("state")), tostring(bar:GetAttribute("state-page")), tostring(bar:IsShown()))
+	else
+		SafePrint("|cfff0f0f0", " bar 1:", "not found")
+	end
+	local petBar = _G[ns.Prefix.."PetBar"]
+	if (petBar and petBar.IsShown) then
+		SafePrint("|cfff0f0f0", " AzeriteUI Pet Bar shown:", tostring(petBar:IsShown()))
+	end
+end
+
 -- Read-only copies of the unit classification in SECURE_ACTIONS.togglemenu, the right
 -- click action oUF gives AzeriteUI unit frames, and in CompactUnitFrame_OpenMenu, the
 -- function behind Blizzard's raid frames. A flag the client hides reads as false.
@@ -4110,6 +4171,7 @@ local function PrintDebugHelp()
 	print("|cfff0f0f0  /azdebug editmode|r  (what Edit Mode is showing: previews, overlays, checkboxes)")
 	print("|cfff0f0f0  /azdebug tooltips|r  (what the compare tooltip joins and the aura tooltip style last did)")
 	print("|cfff0f0f0  /azdebug healpred|r  (hover a unit frame; why incoming heals do or do not draw)")
+	print("|cfff0f0f0  /azdebug possess|r  (during Mind Control: which bar holds the mob's actions, where bar 1 paged)")
 	print("|cfff0f0f0  /azdebug unitmenu|r  (hover a unit frame; which menu it opens, replaced menu code)")
 	print("|cfff0f0f0  /azdebug unitmenu trace [on|off|toggle]|r")
 	print("|cfff0f0f0  /azdebug nameplates [unit]|r")
@@ -5640,6 +5702,9 @@ Debugging.DebugMenu = function(self, input)
 	end
 	if (cmd == "healpred") then
 		return DumpHealPredictionDiagnostics()
+	end
+	if (cmd == "possess") then
+		return DumpPossessDiagnostics()
 	end
 	if (cmd == "unitmenu") then
 		local sub, token = rest:match("^(%S*)%s*(%S*)")

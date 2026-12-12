@@ -93,6 +93,92 @@ local fables = {
 				{ "EMOTE", "looks out towards the edge of the camp, where someone may be keeping watch.", away = "glances around, as if checking who is keeping watch." }
 			}
 		}
+	},
+	{
+		id = "fable_turtle", title = "Why the Turtle Carries Its Home", voice = "hearsay",
+		note = "A kaldorei fable about the turtle who couldn't choose a shore.",
+		sources = {},
+		lines = {
+			{ "SAY", "The elders say the turtle once had no shell at all. It loved every shore it visited, and every time it left one, it cried for a week." },
+			{ "SAY", "The other animals grew tired of the crying. The heron told it to choose one shore and stay there. The turtle tried, but it missed all the others." },
+			{ "SAY", "So it went to the oldest tree in the forest and asked how to stay everywhere at once. The tree said that wasn't possible, but it could carry something of each place.", replies = {
+				{ "What did the tree give it?", "SAY", "A piece of bark from every shore it loved, pressed together on its back. That was the first shell.", cues = { { "tree", "it", "turtle" }, { "give", "gave", "what", "carry" } } }
+			} },
+			{ "EMOTE", "rounds one hand over the other, like a small shell." },
+			{ "SAY", "That's why the turtle is never homesick. Wherever it goes, it has a little of every place it's loved, and it can pull its head in when the world is loud.", aside = {
+				"SAY", "I tell this one to anyone who's just left home. The shell gets lighter, they say. I'm still waiting."
+			} }
+		},
+		variants = {
+			memory = {
+				{ "SAY", "I first heard the turtle fable from a Sentinel in Feralas, on a night when half her company had just been posted away from home." },
+				{ "SAY", "She told it to the youngest of them, who kept looking north. She didn't make it sound like a children's tale. She made it sound like orders." },
+				{ "EMOTE", "rounds one hand over the other, the way she showed them." },
+				{ "SAY", "At the end she gave each of them a pebble from the beach at Feathermoon. She said that was their first piece of shell, and they'd find the rest." }
+			},
+			inference = {
+				{ "SAY", "The turtle fable is told as a comfort for leaving home. I think it's really a fable about what to keep." },
+				{ "SAY", "The turtle doesn't carry the shores. It carries bark, a small piece of each. You can't take a whole place with you, only what fits on your back." },
+				{ "SAY", "I've noticed that the people who travel well are not the ones who stop missing places. They're the ones who chose carefully what to carry." },
+				{ "EMOTE", "pats the pack at his side, as if checking what's inside." }
+			}
+		}
+	},
+	{
+		id = "fable_moth", title = "The Moth Who Loved the Moon", voice = "hearsay",
+		note = "A kaldorei fable about a moth that mistook a fire for the moon.",
+		sources = {},
+		lines = {
+			{ "SAY", "This one the elders told when a child wouldn't come away from the fire. There was once a moth who loved the moon more than anything in the world." },
+			{ "SAY", "Every night it flew towards the moon, and every night the moon stayed exactly as far away. The moth never minded. It loved the flying as much as the moon." },
+			{ "SAY", "Then one night the moth found a fire on the ground and thought the moon had come down to meet it. It flew straight in.", replies = {
+				{ "Did the moth survive?", "SAY", "Elune caught it at the last moment and set it down on a leaf. The moth was singed, but it lived.", cues = { { "moth", "it" }, { "die", "died", "live", "lived", "survive", "survived" } } }
+			} },
+			{ "EMOTE", "waves a hand slowly above the flames, then draws it back.", away = "flutters a hand slowly upwards, then draws it back." },
+			{ "SAY", "Elune told the moth that the fire was warm and close, and that the moon was far and safe. It could love both, so long as it remembered which was which." }
+		},
+		variants = {
+			memory = {
+				{ "SAY", "The moth fable was my mother's favourite warning. I heard it every time I leaned too close to a fire, which was often." },
+				{ "SAY", "One night a real moth landed on my sleeve while she told it. I panicked and flapped my arm until it flew straight at the flames." },
+				{ "EMOTE", "flinches at an imaginary moth, then laughs at himself." },
+				{ "SAY", "My mother caught it in her cupped hands and carried it out into the dark. She said that was the story too, and then she finished it anyway." }
+			},
+			inference = {
+				{ "SAY", "The moth fable is supposed to teach children not to touch fire. I think it's really about mistaking what's near for what's dear." },
+				{ "SAY", "In Felwood I met people who'd been drawn to something warm and close that promised to be what they'd always wanted. Most of them got burnt." },
+				{ "SAY", "The moth isn't foolish for loving the moon. It's only in trouble when it forgets the moon is meant to be far away." },
+				{ "EMOTE", "glances up at the night sky, then back at the flames.", away = "glances up at the sky, then back at his listeners." }
+			}
+		}
+	},
+	{
+		id = "fable_river", title = "The River Who Kept Every Stone", voice = "hearsay",
+		note = "A kaldorei fable about a river that wouldn't let anything go.",
+		sources = {},
+		lines = {
+			{ "SAY", "The elders say there was once a river that loved every stone in its bed so much it wouldn't let a single one roll on downstream." },
+			{ "SAY", "It held them all. Year after year the stones piled up, and the river grew slower and shallower, until it barely moved at all." },
+			{ "SAY", "The fish complained. The deer complained. Finally the sea, who hadn't heard from the river in a hundred years, came up the shore to ask what was wrong.", replies = {
+				{ "What did the sea say?", "SAY", "That a river is the only thing in the world made entirely of letting go. Hold too tightly, and you're just a pond with ambitions.", cues = { { "sea", "ocean", "she", "it" }, { "say", "said", "tell", "told" } } }
+			} },
+			{ "EMOTE", "opens his closed fist slowly, palm down." },
+			{ "SAY", "So the river let one stone go, then another. It ran fast and clear again. And the stones, they say, still roll down to the shore to visit the sea." }
+		},
+		variants = {
+			memory = {
+				{ "SAY", "My shan'do told me the river fable the year I refused to leave Ashenvale for my training in Moonglade. I knew exactly why she'd chosen it." },
+				{ "SAY", "I told her I wasn't a river. She said nobody ever thinks they are, and that I should pack." },
+				{ "EMOTE", "lifts a pebble, weighs it in his palm, and sets it down further away." },
+				{ "SAY", "Years later I came back to Darkshore and found a pebble from the stream outside my old home sitting on the beach. I like to think it was visiting." }
+			},
+			inference = {
+				{ "SAY", "The river fable is usually told to the stubborn. I think it's for anyone who loves something so much that they stop it from moving." },
+				{ "SAY", "The river doesn't stop loving the stones. It just learns that what it loves will still be in the world downstream." },
+				{ "SAY", "I've known parents, teachers and whole cities that held on like that river. Most of them grew shallow before they noticed." },
+				{ "EMOTE", "lets a little sand trickle out between his fingers." }
+			}
+		}
 	}
 }
 

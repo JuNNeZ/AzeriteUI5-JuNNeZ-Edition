@@ -1,7 +1,7 @@
 # Ember Tales
 
 Ember Tales is a local storytelling addon for World of Warcraft: Forever.
-Its sixty-four stories are written in English for a long-lived kaldorei druid who has
+Its hundred and four stories are written in English for a long-lived kaldorei druid who has
 listened to people on both sides of a war.
 
 ## Telling a story
@@ -171,10 +171,35 @@ It opens the selected story at its bookmark.
 A story counts as told when you finish it in **Live chat**, including the
 **Round off** or **Tell more** ending. Rehearsals never count. The Library shows
 **Told once** or **Told 3 times** under the reading time. **Pick for me** chooses
-stories this character hasn't told yet, and only picks from the rest once you've
-told every story in the current list. **Start over** keeps the count.
+stories this character hasn't told yet. Once every story in the current list has
+been told, it picks from the ones told the fewest times, so the repertoire keeps
+rotating. **Offer stories** does the same within your favourites and the rest. **Start over** keeps the count.
 Type `/tale told` for a summary: how many stories this character has told
 and which one was most recent. The log is saved per character.
+
+When you close an offer you asked in **Live chat**, Ember Tales keeps the
+audience's votes: how many votes each story got, how often it was offered and
+how often it won outright (a tie has no winner). The Library shows **5 audience
+votes** beside the told count, and `/tale told` lists the three audience
+favourites. Your own replies, rehearsed offers and offers you never asked
+don't count.
+
+## Night fables
+
+From 20:00 to 05:00 by the realm clock (the game's own day and night), the
+druid reaches for a nursery tale. **Pick for me** turns into **Night fable** and
+chooses one of the fireside fables in the current list. **Offer stories** keeps
+one of its three places for a fable. Turn it off under **… → Night fables** or
+with `/tale night off`. `/tale night` tells you whether it is evening.
+
+## Next on the road
+
+Some stories continue along the same road, for example the Remtravel fossil hunt
+leading to Karna Remtravel's runaway robot, Linken's flame leading to the Videre
+Elixir, and Hogger leading to Maybell and Tommy Joe. When you have told one of these to its
+end, the window names the next story and **Pick for me** becomes **Next on the road**.
+The links are listed in `StoryChains.lua`. In the Library, stories built on a real
+quest carry a red wax seal, and every section heading has its own painted emblem.
 
 Use **Camp view** to return to the compact telling view. It keeps the next line,
 reading timer and available replies in view. Your draft stays in place when you
@@ -308,6 +333,46 @@ wording as entered. Prepared story lines keep their own language choices.
 - *Eight Vials of the Future* comes from [Gaseous Gold](https://www.wowhead.com/forever/quest=96063/gaseous-gold).
 - *A Nest in the Branches* follows the search for Woodwyrd in [Word of the Woods](https://www.wowhead.com/forever/quest=93594/word-of-the-woods).
 - *A Furbolg's Reflection* draws on [Raene's Cleansing](https://www.wowhead.com/forever/quest=1055/raenes-cleansing) and the return of Dartol's rod.
+- *The Pig Called Princess* comes from Ma Stonefield's [Princess Must Die!](https://www.wowhead.com/forever/quest=88/princess-must-die)
+- *The Druid Who Kept Falling Asleep* follows Kerlonian Evershade in [The Sleeper Has Awakened](https://www.wowhead.com/forever/quest=5321/the-sleeper-has-awakened).
+- *A Picture of Gammerita* comes from [The Super Snapper FX](https://www.wowhead.com/forever/quest=2944/the-super-snapper-fx).
+- *Five Rats and a Flute* comes from Monty's [Deeprun Rat Roundup](https://www.wowhead.com/forever/quest=6661/deeprun-rat-roundup).
+- *What Mankrik Asked For* and *Winna's Kitten* start from the Horde quests [Lost in Battle](https://www.wowhead.com/forever/quest=4921/lost-in-battle) and [Corrupted Sabers](https://www.wowhead.com/forever/quest=4506/corrupted-sabers). The druid heard them from Horde travellers, so they open in **I heard a tale**, and a completed quest suggests that voice rather than **I was there**.
+
+- *The Gnoll Everyone Warned Me About* comes from Marshal Dughan's [WANTED: "Hogger"](https://www.wowhead.com/forever/quest=176/wanted-hogger).
+- *Watching the Tower of Althalaxx* comes from Elissa Starbreeze's [The Tower of Althalaxx](https://www.wowhead.com/forever/quest=965/the-tower-of-althalaxx).
+- *The Kodo Kombobulator* comes from Smeed Scrabblescrew's [Kodo Roundup](https://www.wowhead.com/forever/quest=5561/kodo-roundup).
+- *The Letter Dorius Dropped* follows the escort in [Suntara Stones](https://www.wowhead.com/forever/quest=3367/suntara-stones).
+- *Taelan's Last Road* follows Taelan Fordring out of Hearthglen in [In Dreams](https://www.wowhead.com/forever/quest=5944/in-dreams).
+- *A Druid with Thieves' Tools* comes from Lucius's lockbox in [Alther's Mill](https://www.wowhead.com/forever/quest=2282/althers-mill).
+
+The 0.31 quest adventures live in `QuestAdventures.lua`, where each story
+also carries its own endings, offer hook and quest link:
+
+- *The Antidote for Iverron* (Shadowglen) comes from [Iverron's Antidote](https://www.wowhead.com/forever/quest=3521/iverrons-antidote).
+- *Tallonkai's Dreamcatcher* (Teldrassil) comes from [Ferocitas the Dream Eater](https://www.wowhead.com/forever/quest=2459/ferocitas-the-dream-eater).
+- *What I Owed the Council* (Teldrassil) comes from [Seek Redemption!](https://www.wowhead.com/forever/quest=489/seek-redemption).
+- *The Bear That Followed Me Home* (Darkshore) comes from [Plagued Lands](https://www.wowhead.com/forever/quest=2118/plagued-lands).
+- *The Absent-Minded Prospector* (Darkshore) comes from [The Absent Minded Prospector](https://www.wowhead.com/forever/quest=731/the-absent-minded-prospector).
+- *Therylune's Sister* (Darkshore) comes from [Therylune's Escape](https://www.wowhead.com/forever/quest=945/therylunes-escape).
+- *Elune's Tear on Iris Lake* (Ashenvale) comes from [Elune's Tear](https://www.wowhead.com/forever/quest=1033/elunes-tear).
+- *Maybell and Tommy Joe* (Elwynn Forest) comes from [Young Lovers](https://www.wowhead.com/forever/quest=106/young-lovers).
+- *Oats for Old Blanchy* (Westfall) comes from [Poor Old Blanchy](https://www.wowhead.com/forever/quest=151/poor-old-blanchy).
+- *The Pages of Green Hills* (Stranglethorn Vale) comes from [The Green Hills of Stranglethorn](https://www.wowhead.com/forever/quest=338/the-green-hills-of-stranglethorn).
+- *Ribs for Ragnar Thunderbrew* (Dun Morogh) comes from [Beer Basted Boar Ribs](https://www.wowhead.com/forever/quest=384/beer-basted-boar-ribs).
+- *Are We There, Yeti?* (Winterspring) comes from [Are We There, Yeti?](https://www.wowhead.com/forever/quest=3783/are-we-there-yeti).
+- *A-Me 01 Goes Home* (Un'Goro Crater) comes from [Chasing A-Me 01](https://www.wowhead.com/forever/quest=4245/chasing-a-me-01).
+- *Linken's Golden Flame* (Un'Goro Crater) comes from [It's Dangerous to Go Alone](https://www.wowhead.com/forever/quest=3962/its-dangerous-to-go-alone).
+- *The Videre Elixir* (Winterspring) comes from [The Videre Elixir](https://www.wowhead.com/forever/quest=3909/the-videre-elixir).
+- *Freedom for the Sprite Darters* (Feralas) comes from [Freedom for All Creatures](https://www.wowhead.com/forever/quest=2969/freedom-for-all-creatures).
+- *Galen's Strongbox* (Swamp of Sorrows) comes from [Galen's Escape](https://www.wowhead.com/forever/quest=1393/galens-escape).
+- *Janice Felstone's Charm* (Western Plaguelands) comes from [Two Halves Become One](https://www.wowhead.com/forever/quest=5051/two-halves-become-one).
+- *The Battle of Darrowshire* (Eastern Plaguelands) comes from [The Battle of Darrowshire](https://www.wowhead.com/forever/quest=5721/the-battle-of-darrowshire).
+- *Marin's Elixir* (Tanaris) comes from [Noggenfogger Elixir](https://www.wowhead.com/forever/quest=2662/noggenfogger-elixir).
+
+The quest IDs above were checked against Forever's own quest table (wago.tools,
+build 1.60.1.71346) and Wowhead's Forever database. A completed quest makes the
+story available in **Immersive** and **Known only**.
 
 ### Campfire moments
 
@@ -317,6 +382,9 @@ wording as entered. Prepared story lines keep their own language choices.
 - *The Rain in the Tin Cup* is about a small lesson on a wet evening in the Wetlands.
 - *The Needle I Still Owe* is about a needle a dwarf prospector in the Badlands asked him to pass on.
 - *Two Sets of Tracks* is about following footprints in the Winterspring snow that turn out to be his own.
+- *The Kodo Who Wouldn't Cross* is about a caravan kodo in Thousand Needles that heard a flood coming.
+- *The Price of Water in Gadgetzan* is about a goblin family's one free cup at the south gate.
+- *The Empty Corner of the Map* is about a gnome mapmaker in Desolace who always left one corner blank.
 
 ### Personal memories
 
@@ -325,6 +393,8 @@ wording as entered. Prepared story lines keep their own language choices.
 - *The Cat Above the Door*, *The Patient Who Said No*, and *The Seed in My Boot* are original stories about his training, learning to listen as a healer, and family in Ashenvale.
 - *The Night I Fell into the Moonwell* is an original childhood memory from Ashenvale.
 - *Breathing the Lake* is an original memory of his first try at an aquatic shape in Moonglade.
+- *My Mother's Lantern Song* is an original memory of a song on Teldrassil with a verse for everyone away from home.
+- *The Wolf I Tried to Be* is an original memory of trying to learn a shape no druid had taught him, in Stonetalon.
 
 ### Fireside fables
 
@@ -336,10 +406,17 @@ are original roleplay, not established Warcraft lore.
 - *Why the Owl Asks Who* — how the owl was given its one word.
 - *The Wisp Who Wanted a Name* — why wisps drift towards people resting in the woods.
 - *Why the Stag Walks at Dusk* — the white stag who stood over a fawn in a storm.
+- *Why the Turtle Carries Its Home* — the turtle who loved every shore.
+- *The Moth Who Loved the Moon* — the moth who mistook a fire for the moon.
+- *The River Who Kept Every Stone* — the river that wouldn't let anything go.
 
 The new campfire, personal and fable stories are linked to the zones they
-mention (Badlands, Winterspring, Ashenvale, Moonglade). A visit to the zone
-makes them available in **Immersive** and **Known only**.
+mention (Badlands, Winterspring, Ashenvale, Moonglade, Thousand Needles,
+Tanaris, Desolace, Teldrassil, Stonetalon Mountains, Feralas, Felwood, Darkshore).
+A visit to the zone makes them available in **Immersive** and **Known only**.
+
+Every story also has a short hook and a one-word answer for **Ask nearby**, so
+listeners can vote with a word such as `owl`, `kodo` or `lantern`.
 
 The druid's conversations and personal anecdotes are original roleplay.
 Gorak and Hargan are names used in the imagined Hyjal account.

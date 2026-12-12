@@ -234,6 +234,64 @@ local stories = {
 				{ "EMOTE", "lets out a long, slow breath and watches the smoke carry it off.", away = "lets out a long, slow breath and watches it fade." }
 			}
 		}
+	},
+	{
+		id = "lantern_song", title = "My Mother's Lantern Song", voice = "memory", personal = true,
+		note = "Teldrassil · An original memory of a song for lighting lanterns.",
+		sources = {},
+		lines = {
+			{ "SAY", "On Teldrassil my mother had a song for lighting the lanterns at dusk. One verse for each lantern, and the verses never ran out before the lanterns did." },
+			{ "SAY", "When I was small, I thought the song made them light. I'd sing it at unlit lanterns and be very disappointed in them.", replies = {
+				{ "How did it go?", "SAY", "Mostly names. Each lantern got the name of someone who was away that night. She'd add new verses as people left.", cues = { { "song", "it", "verse", "words" }, { "how", "go", "went", "sing" } } }
+			} },
+			{ "EMOTE", "hums a few soft, uneven notes under his breath." },
+			{ "SAY", "One evening I noticed there was a verse with my father's name. He'd been gone a season. I hadn't known she was still singing for him.", aside = {
+				"SAY", "I still don't sing well. She never minded. She said the lanterns didn't either."
+			} },
+			{ "SAY", "These days I have a verse of my own for every lantern I light. It has more names in it than I'd like, and a few I'm very glad to keep." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "An old neighbour from Teldrassil told me she could always tell the time by my mother's lantern song. One verse a lantern, and the last one when the light went out of the sky." },
+				{ "SAY", "She said the verses were names. Whoever was away from home that night got a lantern and a line." },
+				{ "SAY", "She asked whether I knew there had been a verse for me, every night, while I was off learning to be a druid. I hadn't. I've thought about it every evening since." },
+				{ "EMOTE", "looks down at his hands for a moment." }
+			},
+			inference = {
+				{ "SAY", "My mother had a lantern song on Teldrassil. As a child I thought it was about light. Later I worked out it was about absence." },
+				{ "SAY", "Every lantern was someone not at home. She lit them in the order they'd left. I don't think she ever said so out loud." },
+				{ "SAY", "I think she sang because it was easier than saying she was worried. The song let her name people without asking anyone to answer for them." },
+				{ "EMOTE", "turns his face towards the nearest light and lets it rest there." }
+			}
+		}
+	},
+	{
+		id = "wolf_shape", title = "The Wolf I Tried to Be", voice = "memory", personal = true,
+		note = "Stonetalon Mountains · An original memory of a shape that wasn't his.",
+		sources = {},
+		lines = {
+			{ "SAY", "When I was a young druid in Stonetalon, I watched a pack of wolves running the ridges and decided I would learn their shape. Nobody had taught me it. I thought that was a detail." },
+			{ "SAY", "I spent three days trying. I got the crouch. I got the howl, more or less. The shape never came.", replies = {
+				{ "What happened?", "SAY", "A real wolf came to see what was making the noise. It looked at me for a long while and then lay down, as if it pitied me.", cues = { { "wolf", "you", "it", "shape" }, { "what", "happened", "work", "worked" } } }
+			} },
+			{ "EMOTE", "drops into a low crouch, then sits back with a rueful smile." },
+			{ "SAY", "When I came down, my shan'do asked if I'd learnt the wolf. I said no. She asked if I'd learnt anything about myself. I said I'd learnt I can't run on four legs uphill." },
+			{ "SAY", "She said that was the lesson. The shapes we're given aren't costumes. They're the parts of us that Elune can already see." }
+		},
+		variants = {
+			hearsay = {
+				{ "SAY", "A Sentinel posted in Stonetalon once told me about a young druid who spent three days howling at the ridge. The whole outpost lost sleep." },
+				{ "SAY", "She said he was trying to become a wolf, and the wolves came down to watch him do it. One of them seemed to feel sorry for him." },
+				{ "EMOTE", "covers his eyes with one hand for a moment." },
+				{ "SAY", "I didn't tell her it was me until she'd finished. She said she'd suspected, because I'd flinched at every howl in her story." }
+			},
+			inference = {
+				{ "SAY", "I once spent days in Stonetalon trying to take a wolf's shape. No druid I knew of had ever taken it. I assumed I'd be the first." },
+				{ "SAY", "I think I wanted the wolf because it ran in a pack. I was lonely in my training and confused a shape with a family." },
+				{ "SAY", "The bear, the cat and the seal came to me when I stopped reaching for them. The wolf never did. I've made my peace with being someone wolves feel sorry for." },
+				{ "EMOTE", "glances towards the hills, as if listening for a pack." }
+			}
+		}
 	}
 }
 
