@@ -158,12 +158,27 @@ end
 -- (Unit Frames -> Color Aura Timers). The text then keeps the colour set below.
 local plainTimerOptions = {}
 
+local compactTimerFormatter
+do
+	local rounding = Enum.NumericRuleFormatRounding
+	if (C_StringUtil and C_StringUtil.CreateNumericRuleFormatter and rounding) then
+		local formatter = C_StringUtil.CreateNumericRuleFormatter()
+		local configured = TryCall(formatter.SetBreakpoints, formatter, {
+			{ threshold = 0, step = 1, rounding = rounding.Down, format = "%.0f" },
+			{ threshold = 91, format = "%.0fm", components = { { div = 60, step = 1, rounding = rounding.Up } } },
+			{ threshold = 5401, format = "%.0fh", components = { { div = 3600, step = 1, rounding = rounding.Up } } },
+			{ threshold = 129601, format = "%.0fd", components = { { div = 86400, step = 1, rounding = rounding.Up } } }
+		})
+		if (configured) then compactTimerFormatter = formatter end
+	end
+end
+
 local function UseTimerColors()
 	local unitFrame = ns.UnitFrame
 	return not (unitFrame and unitFrame.ShouldColorAuraTimers) or unitFrame.ShouldColorAuraTimers()
 end
 
-local function StyleDurationText(button, border)
+local function StyleDurationText(button, border, compactTimer)
 	local time = border:CreateFontString(nil, "OVERLAY")
 	time:SetFontObject(GetFont(14, true))
 	time:SetPoint("TOPLEFT", button, "TOPLEFT", -4, 4)
@@ -172,7 +187,11 @@ local function StyleDurationText(button, border)
 	time:SetFixedColor(false)
 	time:SetTextColor(unpack(Colors.offwhite))
 
-	local ok = TryCall(button.SetDurationText, button, time, UseTimerColors() and timerColorOptions or plainTimerOptions)
+	local options = (UseTimerColors() and timerColorOptions) or plainTimerOptions
+	if (compactTimer and compactTimerFormatter) then
+		options = { textFormatter = compactTimerFormatter, textColor = options.textColor }
+	end
+	local ok = TryCall(button.SetDurationText, button, time, options)
 	if (not ok) then
 		time:Hide()
 		return false
@@ -181,8 +200,9 @@ local function StyleDurationText(button, border)
 	return true
 end
 
-local function StyleDurationCooldown(button, border)
-	if (timerColorOptions and type(button.SetDurationText) == "function" and StyleDurationText(button, border)) then
+local function StyleDurationCooldown(button, border, compactTimer)
+	if ((timerColorOptions or (compactTimer and compactTimerFormatter)) and type(button.SetDurationText) == "function"
+		and StyleDurationText(button, border, compactTimer)) then
 		return
 	end
 
@@ -195,7 +215,7 @@ local function StyleDurationCooldown(button, border)
 	cooldown:SetSwipeColor(0, 0, 0, 0)
 	cooldown:SetHideCountdownNumbers(false)
 	if (cooldown.SetCountdownAbbrevThreshold) then
-		cooldown:SetCountdownAbbrevThreshold(2)
+		cooldown:SetCountdownAbbrevThreshold(compactTimer and 91 or 2)
 	end
 	cooldown:SetFrameLevel(border:GetFrameLevel() + 1)
 
@@ -343,7 +363,12 @@ local function StyleAuraButton(button, isHarmful, options, subdued, styleState)
 	if (options.buttonFrameLevel) then
 		button:SetFrameLevel(options.buttonFrameLevel)
 	end
-	SetMouseInputEnabled(button, not options.disableMouse)
+	if (options.mouseMotionOnly) then
+		button:SetMouseClickEnabled(false)
+		button:SetMouseMotionEnabled(true)
+	else
+		SetMouseInputEnabled(button, not options.disableMouse)
+	end
 	button:SetTooltipAnchorPoint(options.tooltipAnchor or "ANCHOR_TOPLEFT")
 	button:SetHideTooltipInCombat(false)
 
@@ -379,13 +404,13 @@ local function StyleAuraButton(button, isHarmful, options, subdued, styleState)
 	button:SetApplicationCount(count)
 
 	if (not options.disableCooldown) then
-		StyleDurationCooldown(button, border)
+		StyleDurationCooldown(button, border, options.compactTimer)
 	end
 
 	AddPandemicEdge(button, border, size)
 	ApplyAuraTextSize(button, size)
 
-	button:SetCancelAuraButtons(not isHarmful and "RightButtonUp" or nil)
+	button:SetCancelAuraButtons(not isHarmful and not options.mouseMotionOnly and "RightButtonUp" or nil)
 	-- Do not add SetScript/HookScript handlers to CustomAuraButtonTemplate.
 	-- Blizzard must be able to pass secret visibility directly to SetShown().
 end
@@ -1794,12 +1819,45 @@ ns.PlayerAuraContainers.CreateForGroupUnit = function(parent, unit, options)
 	return display
 end
 
+-- The native provider can classify boss auras even when addon Lua cannot read them.
+-- Put its single icon over the scanning element, which still supplies other priorities.
+ns.PlayerAuraContainers.CreateBossDebuffDisplay = function(parent, unit, anchor)
+	if (not C_XMLUtil or not C_XMLUtil.GetTemplateInfo or not C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate")) then
+		return nil
+	end
+	local size = anchor:GetWidth()
+	local display = CreateFrame("Frame", nil, parent, "DisableUntrustedLayoutScriptsTemplate")
+	display:SetPoint("CENTER", anchor, "CENTER")
+	display:SetSize(size, size)
+	display:SetFrameLevel(anchor:GetFrameLevel() + 3)
+	SetMouseInputEnabled(display, false)
+	local container = CreateFrame("AuraContainer", nil, display, "CustomAuraContainerTemplate, DisableUntrustedLayoutScriptsTemplate")
+	container:SetPoint("TOPLEFT", display, "TOPLEFT")
+	container:SetFrameLevel(display:GetFrameLevel())
+	SetMouseInputEnabled(container, false)
+	container:SetFlowLayoutAnchorPoint("TOPLEFT")
+	container:SetFlowLayoutMaximumLineSize(size + 1)
+	local options = { size = size, buttonFrameLevel = display:GetFrameLevel(), mouseMotionOnly = true,
+		disableCooldown = true, tooltipAnchor = "ANCHOR_CURSOR" }
+	container:AddAuraGroup("AzeriteBossDebuff", "HARMFUL", {
+		initializeFrame = function(button) StyleAuraButton(button, true, options, false) end,
+		candidateFilters = { isBossAura = true },
+		maxFrameCount = 1,
+		layout = { elementWidth = size, elementHeight = size }
+	})
+	display.container = container
+	display.containers = { container }
+	Mixin(display, GroupDisplayMixin)
+	display:SetDisplayUnit(unit)
+	return display
+end
+
 -- Called from a group frame's PostUpdate. oUF runs that after every full element
 -- update, which is where a header button first learns its unit and where a roster
 -- change that handed its token to another player surfaces.
 ns.PlayerAuraContainers.UpdateGroupFrameUnit = function(frame, event)
 	if (not frame) then return end
-	for _, key in ipairs({ "NativeAuras", "NativeDebuffs" }) do
+	for _, key in ipairs({ "NativeAuras", "NativeDebuffs", "NativeBossDebuff" }) do
 		local native = frame[key]
 		if (native and native.SetDisplayUnit) then
 			local changed = native:SetDisplayUnit(frame.unit)

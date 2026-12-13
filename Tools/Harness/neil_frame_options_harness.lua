@@ -119,6 +119,16 @@ check(not auras.partyAuraCompactWidth and not frame.NativeAuras.config.showOther
 	and frame.NativeDebuffs.point[5] == 58, "switching back restores both the groups and the saved gap")
 
 local containers = read("Components/UnitFrames/Auras/PlayerAuraContainers.lua")
+local formatRules
+run(slice(containers, "local compactTimerFormatter", "local function UseTimerColors"), {
+	TryCall = pcall,
+	Enum = { NumericRuleFormatRounding = { Down = 2, Up = 1 } },
+	C_StringUtil = { CreateNumericRuleFormatter = function()
+		return { SetBreakpoints = function(_, rules) formatRules = rules end }
+	end }
+})
+check(formatRules[1].threshold == 0 and formatRules[1].format == "%.0f" and formatRules[2].threshold == 91,
+	"native raid timer renders bare seconds and keeps 90 seconds in the same display band")
 ns.PlayerAuraContainers = {}
 run(slice(containers, "local GROUP_HELPFUL_OWN =", "local GROUP_FRAME_CONFIG_FIELDS ="), { ns = ns })
 local created = {}
@@ -132,8 +142,31 @@ for _, key in ipairs(ns.PlayerAuraContainers.GroupFrameKeys) do
 	check((created.NativeDebuffs.groupKeys[key] == true) == harmful, "secondary viewport only registers harmful groups: " .. key)
 end
 check(created.NativeAuras.groupKeys == nil, "primary viewport registers all groups for either layout")
+local nativeContainer
+local bossAnchor = { GetWidth = function() return 40 end, GetFrameLevel = function() return 5 end }
+run(slice(containers, "ns.PlayerAuraContainers.CreateBossDebuffDisplay = function", "-- Called from a group frame's PostUpdate"), {
+	ns = ns, C_XMLUtil = { GetTemplateInfo = function() return true end }, GroupDisplayMixin = {},
+	SetMouseInputEnabled = function() end, Mixin = function() end,
+	CreateFrame = function(kind)
+		local widget = region()
+		widget.SetFrameLevel = function(self, level) self.level = level end
+		widget.GetFrameLevel = function(self) return self.level end
+		widget.SetFlowLayoutAnchorPoint = function() end
+		widget.SetFlowLayoutMaximumLineSize = function() end
+		widget.SetDisplayUnit = function(self, unit) self.unit = unit end
+		widget.AddAuraGroup = function(self, _, filter, options) self.filter, self.options = filter, options end
+		if (kind == "AuraContainer") then nativeContainer = widget end
+		return widget
+	end
+})
+local bossDisplay = ns.PlayerAuraContainers.CreateBossDebuffDisplay({}, "party1", bossAnchor)
+check(bossDisplay.unit == "party1" and bossDisplay.point[2] == bossAnchor and bossDisplay.level > bossAnchor:GetFrameLevel(),
+	"native priority icon starts on the same anchor above the scanning icon")
+check(nativeContainer.filter == "HARMFUL" and nativeContainer.options.candidateFilters.isBossAura
+	and nativeContainer.options.maxFrameCount == 1, "native provider selects just one harmful boss aura")
+frame.NativeBossDebuff = bossDisplay
 run(slice(containers, "ns.PlayerAuraContainers.UpdateGroupFrameUnit = function", "--[["), { ns = ns })
-for _, display in ipairs({ frame.NativeAuras, frame.NativeDebuffs }) do
+for _, display in ipairs({ frame.NativeAuras, frame.NativeDebuffs, frame.NativeBossDebuff }) do
 	display.SetDisplayUnit = function(self, unit)
 		local changed = self.unit ~= unit
 		self.unit = unit
@@ -144,6 +177,7 @@ end
 frame.unit = "party2"
 ns.PlayerAuraContainers.UpdateGroupFrameUnit(frame, "RefreshUnit")
 check(frame.NativeAuras.unit == "party2" and frame.NativeDebuffs.unit == "party2", "both aura types follow roster token reuse")
+check(frame.NativeBossDebuff.unit == "party2", "native boss aura follows roster token reuse")
 ns.PlayerAuraContainers.UpdateGroupFrameUnit(frame, "RefreshUnit")
 check(frame.NativeAuras.refreshed and frame.NativeDebuffs.refreshed, "both aura types refresh on full update")
 frame.NativeAuras.refreshed, frame.NativeDebuffs.refreshed = nil, nil
@@ -153,14 +187,14 @@ check(not frame.NativeAuras.refreshed and not frame.NativeDebuffs.refreshed, "or
 -- Toggle the actual party update path: hide the icon while retaining its glow.
 local partyModule = {}
 local glowUpdates = 0
-local unit = { NativeAuras = {}, NativeDebuffs = {}, Auras = { ForceUpdate = function() end }, PriorityDebuff = {} }
+local unit = { NativeAuras = {}, NativeDebuffs = {}, NativeBossDebuff = {}, Auras = { ForceUpdate = function() end }, PriorityDebuff = {} }
 unit.EnableElement = function(self, key) self[key .. "Enabled"] = true end
 unit.DisableElement = function(self, key) self[key .. "Enabled"] = false end
 unit.PriorityDebuff.Hide = function(self) self.hidden = true end
 unit.RaidTargetIndicator = { Hide = function() end }
 unit.SetAlpha = function() end
 unit.UpdateAllElements = function() end
-for _, display in ipairs({ unit.NativeAuras, unit.NativeDebuffs }) do
+for _, display in ipairs({ unit.NativeAuras, unit.NativeDebuffs, unit.NativeBossDebuff }) do
 	display.SetDisplayEnabled = function(self, enabled) self.enabled = enabled end
 	display.ForceUpdate = function() end
 end
@@ -172,11 +206,39 @@ run(slice(party, "PartyFrameMod.UpdateUnits = function", "PartyFrameMod.Update =
 local driver = { frame = true, db = { profile = { showAuras = true, showPriorityDebuff = false } } }
 partyModule.UpdateUnits(driver)
 check(unit.PriorityDebuffEnabled == false and unit.PriorityDebuff.hidden and glowUpdates == 1, "icon off leaves independent dispel highlight update active")
+check(not unit.NativeBossDebuff.enabled, "the large debuff switch also disables the native boss icon")
 check(unit.NativeAuras.enabled and unit.NativeDebuffs.enabled and not unit.AurasEnabled, "both native rows replace scanning together")
 driver.db.profile.showAuras = false
 driver.db.profile.showPriorityDebuff = true
 partyModule.UpdateUnits(driver)
 check(not unit.NativeAuras.enabled and not unit.NativeDebuffs.enabled and unit.PriorityDebuffEnabled, "rows hide together while portrait icon can remain enabled")
+check(unit.NativeBossDebuff.enabled, "the native boss icon remains enabled when the rows are off")
+
+local diagnostics = read("AzeriteUI5_JuNNeZ_Edition_Debug/Debugging.lua")
+local printed, logged = {}, {}
+local hidden = { unit = "raid3", Health = {}, IsVisible = function() return false end }
+local visible = { unit = "raid3", style = "Raid25", Health = {}, IsVisible = function() return true end }
+local aura = { GetParent = function() return visible end }
+local dumpHealPrediction = run(slice(diagnostics, "local function DumpHealPredictionDiagnostics", "-- /azdebug possess:")
+	.. "\nreturn DumpHealPredictionDiagnostics", {
+		ns = { oUF = { objects = { hidden, visible } }, API = { DescribeHealthPrediction = function(frame)
+			assert(frame == visible)
+			return { { "element", "false" } }
+		end } },
+		ChatPrint = function(...) printed[#printed + 1] = { ... } end,
+		SafePrintToDebugLog = function(...) logged[#logged + 1] = { ... } end,
+		IsSecretValue = function() return false end,
+		SecretSafeText = tostring,
+		GetMouseFoci = function() return { {}, aura } end,
+		ProbeMethod = function(object, method) if (object[method]) then return object[method](object) end end
+	})
+dumpHealPrediction("raid3")
+check(#printed == 2 and #logged == 2 and printed[1][2] == "Raid25" and printed[2][2] == "false",
+	"explicit unit prints to chat and the debug log, even when the element is missing")
+dumpHealPrediction("")
+check(printed[3][2] == "Raid25", "hover can follow an aura up to its frame behind another mouse focus")
+dumpHealPrediction("raid4")
+check(printed[5][2]:find("raid4", 1, true), "missing unit prints a diagnostic in chat")
 
 local combat = false
 local actions = {}

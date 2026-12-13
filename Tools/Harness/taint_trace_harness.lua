@@ -85,15 +85,29 @@ commands.aztaint("on")
 check(#tickers == 1, "repeated on is idempotent")
 
 callbacks.WorldMapOnShow()
-tag(globals.MultiBarBottomLeft, "showAllButtons")
-check(not issecurevariable(globals.MultiBarBottomLeft, "showAllButtons"), "Elune seeded the native field")
-pending[1]()
+callbacks.WorldMapOnHide()
 local grid = "MultiBarBottomLeft.showAllButtons"
 local snap = "MainActionBar.snappedToFrame"
-check(capture.first[grid] and capture.first[grid]:find("WorldMapOnShow", 1, true) and capture.firstTransition[grid], "deferred event reads post-dispatch state")
+check(not capture.first[grid] and capture.history[#capture.history]:find("WorldMapOnHide (callback)", 1, true), "map checkpoints record immediately while fields are clean")
+tag(globals.MultiBarBottomLeft, "showAllButtons")
+check(not issecurevariable(globals.MultiBarBottomLeft, "showAllButtons"), "Elune seeded the native field")
+callbacks["PlayerSpellsFrame.OpenFrame"]()
+callbacks["PlayerSpellsFrame.CloseFrame"]()
+check(#pending == 1 and capture.firstTransition[grid]:find("PlayerSpellsFrame.OpenFrame (callback)", 1, true), "same-frame spellbook transition is visible before the shared timer")
+tag(globals.MultiBarBottomLeft, "snappedToFrame")
+pending[1]()
+check(capture.firstTransition["MultiBarBottomLeft.snappedToFrame"]:find("after UI callbacks", 1, true), "a delayed change is not attributed to an individual callback")
 check(not capture.first["MultiBarRight.showAllButtons"], "right bar remains independent")
 
 local send = function(event, ...) frames[1]:handle(event, ...) end
+check(frames[1].events.PLAYER_LEVEL_UP and frames[1].events.SPELLS_CHANGED and frames[1].events.PLAYER_REGEN_DISABLED, "progress and combat context events register")
+send("PLAYER_LEVEL_UP", 29)
+now = 1
+send("SPELLS_CHANGED")
+check(capture.history[#capture.history]:find("SPELLS_CHANGED (event)", 1, true) and #pending == 1, "progress events are sampled without waiting a frame")
+for _ = 1, 64 do ns.TaintTrace:Mark("Between fights") end
+now = 2
+send("PLAYER_REGEN_DISABLED")
 send("ADDON_ACTION_BLOCKED", "Other", "WorldMapFrame:ClearAllPoints()")
 check(capture.blocks == 0, "unrelated protected calls are ignored")
 send("ADDON_ACTION_BLOCKED", addon, "StanceBar:ClearAllPointsBase()")
@@ -104,9 +118,13 @@ check(capture.firstTransition[snap]:find("after Edit Mode close", 1, true), "add
 send("ADDON_ACTION_BLOCKED", addon, "MainActionBar:SetPointBase()")
 check(capture.blocks == 2 and capture.mainAnchorBlock.snapshot[1]:find(snap, 1, true), "first main anchor block bypasses throttling and captures synchronous state")
 check(capture.mainAnchorBlock.context[#capture.mainAnchorBlock.context]:find("after Edit Mode close", 1, true), "failure pins previous context")
+local combatContext = table.concat(capture.mainAnchorBlock.combatContext, "\n")
+check(combatContext:find("PLAYER_LEVEL_UP (2.0s before block)", 1, true)
+	and combatContext:find("SPELLS_CHANGED (1.0s before block)", 1, true)
+	and combatContext:find("PLAYER_REGEN_DISABLED (0.0s before block)", 1, true), "blocks preserve level, spell and combat timing after recent history rotates")
 send("ADDON_ACTION_BLOCKED", addon, "MainActionBar:SetPointBase()")
 check(capture.blocks == 3 and capture.lastBlock == capture.mainAnchorBlock, "spam counted without more snapshots")
-now = 3
+now = 5
 send("ADDON_ACTION_FORBIDDEN", addon, "MultiBarRightButton1:SetShown()")
 check(capture.blocks == 4 and capture.lastBlock.line:find("MultiBarRightButton1", 1, true), "subsequent protected failures are sampled")
 
@@ -123,6 +141,7 @@ check(not capture.enabled and tickers[1].cancelled and not next(callbacks) and n
 commands.aztaint("export")
 check(output:find("First matching block", 1, true) and output:find("First MainActionBar:SetPointBase block", 1, true), "export keeps the main anchor block independently after stop")
 check(output:find("Most recent sampled block", 1, true) and output:find("Forever 71309", 1, true), "export includes latest sampled block and build")
+check(output:find("PLAYER_LEVEL_UP (2.0s before block)", 1, true), "export includes saved level timing")
 
 local _, _, _, _, disabledTickers = launch(true)
 check(#disabledTickers == 0, "disabled capture survives reload without restarting")

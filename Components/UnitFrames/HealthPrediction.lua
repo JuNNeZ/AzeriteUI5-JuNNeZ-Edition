@@ -275,7 +275,7 @@ API.DescribeHealthPrediction = function(self)
 	local native = health:GetStatusBarTexture()
 	local path = health._cachedTexture or (native and native:GetTexture())
 	Add("bar texture", Read(path))
-	Add("shape", type(path) == "string" and shapes[path:lower()] or "none (Layout hides)")
+	Add("shape", IsSecret(path) and "<secret>" or type(path) == "string" and shapes[path:lower()] or "none (Layout hides)")
 	Add("orientation", Read(health:GetOrientation()))
 	Add("health width", Read(health:GetWidth()))
 	local profile = GetProfile()
@@ -286,7 +286,7 @@ API.DescribeHealthPrediction = function(self)
 	if (element.shapedLayout) then Add("layout width", element.shapedLayout.width) end
 	local calc = element.shapedValues
 	local unit = self.unit
-	if (calc and unit and not IsSecret(unit) and UnitExists(unit)) then
+	if (calc and not IsSecret(unit) and unit and UnitExists(unit)) then
 		UnitGetDetailedHealPrediction(unit, "player", calc)
 		local incoming = calc:GetIncomingHeals()
 		Add("incoming now", Read(incoming))

@@ -1544,6 +1544,14 @@ local style = function(self, unit, asPlayer)
 
 	self.PriorityDebuff = priorityDebuff
 	self.PriorityDebuff.PostUpdate = PriorityDebuff_PostUpdate
+	local auraContainers = ns.PlayerAuraContainers
+	if (not asPlayer and auraContainers and auraContainers.CreateBossDebuffDisplay) then
+		self.NativeBossDebuff = auraContainers.CreateBossDebuffDisplay(overlay, unit, priorityDebuff)
+		if (self.NativeBossDebuff) then
+			local profile = GetPartyAuraProfile()
+			self.NativeBossDebuff:SetDisplayEnabled(profile.showPriorityDebuff ~= false)
+		end
+	end
 	ns.API.CreatePrivateAuras(self, self.Health, 22, 3)
 
 	-- Absorb Bar (Retail)
@@ -2315,6 +2323,9 @@ PartyFrameMod.UpdateUnits = function(self)
 			frame:DisableElement("PriorityDebuff")
 			frame.PriorityDebuff:Hide()
 		end
+		if (frame.NativeBossDebuff) then
+			frame.NativeBossDebuff:SetDisplayEnabled(profile.showPriorityDebuff ~= false)
+		end
 		ApplyPartyAuraLayout(frame)
 		local native = frame.NativeAuras
 		if (profile.showAuras) then
@@ -2433,7 +2444,7 @@ PartyFrameMod.OnEvent = function(self, event, ...)
 
 	-- A native aura row switched on or off during combat only changed its alpha.
 	for frame in next,Units do
-		for _, key in ipairs({ "NativeAuras", "NativeDebuffs" }) do
+		for _, key in ipairs({ "NativeAuras", "NativeDebuffs", "NativeBossDebuff" }) do
 			if (frame[key]) then frame[key]:ApplyPendingShownState() end
 		end
 	end

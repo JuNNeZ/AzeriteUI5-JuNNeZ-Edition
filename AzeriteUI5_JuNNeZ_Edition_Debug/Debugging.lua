@@ -3627,35 +3627,55 @@ local function FindUnitButtonUnderMouse()
 	return nil
 end
 
--- /azdebug healpred: hover a unit frame or nameplate; prints each gate between the
+-- /azdebug healpred [unit]: select a visible frame; prints each gate between the
 -- frame and its drawn incoming heals (Components/UnitFrames/HealthPrediction.lua).
-local function DumpHealPredictionDiagnostics()
-	local foci = GetMouseFoci and GetMouseFoci()
-	local frame = (type(foci) == "table" and foci[1]) or (GetMouseFocus and GetMouseFocus()) or nil
-	for _ = 1, 12 do
-		if (type(frame) ~= "table") then break end
-		if (rawget(frame, "HealthPrediction") or (frame.HealthPrediction and frame.style)) then break end
-		frame = ProbeMethod(frame, "GetParent")
+local function DumpHealPredictionDiagnostics(unit)
+	local function Report(...)
+		ChatPrint(...)
+		SafePrintToDebugLog(...)
 	end
-	if (type(frame) ~= "table" or not frame.HealthPrediction) then
-		SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", "hover a unit frame with a health bar first.")
+	local label = "|cff33ff99AzeriteUI /azdebug healpred:|r"
+	local frame
+	if (unit ~= "") then
+		unit = unit:lower()
+		for _, candidate in ipairs(ns.oUF and ns.oUF.objects or {}) do
+			if (not IsSecretValue(candidate.unit) and candidate.unit == unit and candidate.Health
+				and not candidate.isNamePlate and ProbeMethod(candidate, "IsVisible")) then
+				frame = candidate
+				break
+			end
+		end
+	else
+		local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
+		for _, focus in ipairs(foci) do
+			for _ = 1, 12 do
+				if (type(focus) ~= "table") then break end
+				if (rawget(focus, "Health") and rawget(focus, "style")) then
+					frame = focus
+					break
+				end
+				focus = ProbeMethod(focus, "GetParent")
+			end
+			if (frame) then break end
+		end
+	end
+	if (not frame) then
+		Report(label, unit ~= "" and ("no visible AzeriteUI frame for " .. unit) or "hover a unit frame, or enter a unit such as raid3.")
 		return
 	end
 	local describe = ns.API and ns.API.DescribeHealthPrediction
 	if (not describe) then
-		SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", "this build has no prediction report.")
+		Report(label, "this build has no prediction report.")
 		return
 	end
-	local element = frame.HealthPrediction
-	if (element.ForceUpdate) then pcall(element.ForceUpdate, element) end
 	local ok, lines = pcall(describe, frame)
 	if (not ok) then
-		SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", "report failed:", tostring(lines))
+		Report(label, "report failed:", tostring(lines))
 		return
 	end
-	SafePrint("|cff33ff99", "AzeriteUI /azdebug healpred:", tostring(frame:GetName() or frame.style))
+	Report(label, SecretSafeText(ProbeMethod(frame, "GetName") or frame.style))
 	for _, line in ipairs(lines) do
-		SafePrint("|cfff0f0f0", " " .. line[1] .. ":", line[2])
+		Report("|cfff0f0f0 " .. line[1] .. ":|r", line[2])
 	end
 end
 
@@ -4170,7 +4190,7 @@ local function PrintDebugHelp()
 	print("|cfff0f0f0  /azdebug onupdatemode|r  (a new frame's OnUpdate mode)")
 	print("|cfff0f0f0  /azdebug editmode|r  (what Edit Mode is showing: previews, overlays, checkboxes)")
 	print("|cfff0f0f0  /azdebug tooltips|r  (what the compare tooltip joins and the aura tooltip style last did)")
-	print("|cfff0f0f0  /azdebug healpred|r  (hover a unit frame; why incoming heals do or do not draw)")
+	print("|cfff0f0f0  /azdebug healpred [unit]|r  (hover a unit frame or enter a unit like raid3)")
 	print("|cfff0f0f0  /azdebug possess|r  (during Mind Control: which bar holds the mob's actions, where bar 1 paged)")
 	print("|cfff0f0f0  /azdebug unitmenu|r  (hover a unit frame; which menu it opens, replaced menu code)")
 	print("|cfff0f0f0  /azdebug unitmenu trace [on|off|toggle]|r")
@@ -5701,7 +5721,7 @@ Debugging.DebugMenu = function(self, input)
 		return
 	end
 	if (cmd == "healpred") then
-		return DumpHealPredictionDiagnostics()
+		return DumpHealPredictionDiagnostics(rest)
 	end
 	if (cmd == "possess") then
 		return DumpPossessDiagnostics()

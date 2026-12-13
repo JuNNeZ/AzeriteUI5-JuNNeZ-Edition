@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Zygor Quest Review
+## Notes: Compare your quest log with installed Zygor guides.
+## Version: 0.2.3
+## OptionalDeps: ZygorGuidesViewerForever
+## SavedVariablesPerCharacter: ZygorQuestReviewDB
+
+GuideIndex.lua
+QuestReview.lua

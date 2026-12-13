@@ -10,6 +10,22 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.62.2-JuNNeZ (2026-12-13) - Raid Aura Tooltips and Boss Debuffs
+
+### Highlights
+
+- **Hover raid auras for tooltips.** Raid 25 and Raid 40 now show buff and debuff descriptions on hover while clicks pass through to the raid frame. Icons are slightly larger, with the same small countdown font and no suffix on seconds.
+- **Large boss debuffs in combat.** Party, Raid 25 and Raid 40 use Blizzard's aura display for boss-flagged debuffs when aura details are restricted. The existing priority-debuff switch controls the large icon.
+- **Press and Hold Casting on Forever.** Regular action slots now handle key release so the client can apply its repeat-casting setting to spells such as Claw in Cat Form.
+
+### Access and known limits
+
+- Validated offline. The raid aura tooltips, large boss icon and hold-to-repeat casting still need in-game confirmation. The missing incoming-heal overlay is still under investigation.
+
+### Internal
+
+- `/azdebug healpred` now prints to chat and accepts a unit token, such as `/azdebug healpred raid3`. The opt-in `/aztaint` recorder also captures UI callbacks and recent level-up, spellbook and combat events around a block.
+
 ## 5.62.1-JuNNeZ (2026-12-12) - Mind Control on Forever
 
 ### Highlights

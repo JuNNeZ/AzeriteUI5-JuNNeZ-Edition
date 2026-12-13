@@ -16,6 +16,7 @@ At least one of the above widgets must be present for the element to work.
 ## Options
 
 .disableMouse             - Disables mouse events (boolean)
+.mouseMotionOnly          - Enables aura tooltips while passing clicks through (boolean)
 .disableCooldown          - Disables the cooldown spiral (boolean)
 .size                     - Aura button size. Defaults to 16 (number)
 .width                    - Aura button width. Takes priority over `size` (number)
@@ -478,7 +479,12 @@ local function updateAura(element, unit, data, position)
 		end
 		local enableMouse = not element.disableMouse
 		if(button.__AzeriteUI_EnableMouse ~= enableMouse) then
-			button:EnableMouse(enableMouse)
+			if (enableMouse and element.mouseMotionOnly) then
+				button:SetMouseClickEnabled(false)
+				button:SetMouseMotionEnabled(true)
+			else
+				button:EnableMouse(enableMouse)
+			end
 			button.__AzeriteUI_EnableMouse = enableMouse
 		end
 		SetShown(button, true)

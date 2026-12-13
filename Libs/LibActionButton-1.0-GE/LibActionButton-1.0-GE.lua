@@ -1,7 +1,7 @@
 -- License: LICENSE.txt
 
 local MAJOR_VERSION = "LibActionButton-1.0-GE"
-local MINOR_VERSION = 82 -- lib:IsGridShown, so host alpha restores keep empty slots visible mid-drag
+local MINOR_VERSION = 83 -- release held keys for regular action slots
 
 -- Whether secure handler snippets compile on this client.
 --
@@ -456,8 +456,8 @@ function SetupSecureSnippets(button)
 	button:SetAttribute("_custom", Custom.RunCustom)
 	-- secure UpdateState(self, state)
 
-	-- button state for push casting
-	if C_Spell.IsPressHoldReleaseSpell then -- retail only
+	-- button state for press-and-hold casting
+	if C_Spell.IsPressHoldReleaseSpell then
 		button:SetAttribute("UpdateReleaseCasting", [[
 			local type, action = ...
 
@@ -480,7 +480,9 @@ function SetupSecureSnippets(button)
 			end
 			self:SetAttribute('pressAndHoldAction', pressAndHold)
 
-			if type == 'action' and pressAndHold then
+			-- Blizzard handles the hold-casting CVar at key-up. All action
+			-- slots need a release handler, including non-Empower spells.
+			if type == 'action' then
 				self:SetAttribute('typerelease', 'actionrelease')
 			elseif self:GetAttribute('typerelease') then
 				self:SetAttribute('typerelease', nil)

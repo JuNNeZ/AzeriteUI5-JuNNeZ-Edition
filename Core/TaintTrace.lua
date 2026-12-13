@@ -34,11 +34,13 @@ Track("EditModeManagerFrame", "layoutApplyInProgress")
 Track("ActionButton1", "action")
 Track("MultiBarRightButton1", "action")
 
+local combatContextEvents = { "PLAYER_LEVEL_UP", "SPELLS_CHANGED", "PLAYER_REGEN_DISABLED" }
 local gameEvents = {
 	"PLAYER_LOGIN", "PLAYER_ENTERING_WORLD", "PLAYER_LOGOUT", "PLAYER_MOUNT_DISPLAY_CHANGED",
-	"PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UPDATE_SHAPESHIFT_COOLDOWN",
+	"PLAYER_REGEN_ENABLED", "UPDATE_SHAPESHIFT_COOLDOWN",
 	"UPDATE_OVERRIDE_ACTIONBAR", "SETTINGS_LOADED", "ADDON_ACTION_BLOCKED", "ADDON_ACTION_FORBIDDEN"
 }
+for _, event in ipairs(combatContextEvents) do gameEvents[#gameEvents + 1] = event end
 local registryEvents = {
 	"EditMode.Enter", "EditMode.Exit", "WorldMapOnShow", "WorldMapOnHide", "WorldMapMaximized",
 	"PlayerSpellsFrame.OpenFrame", "PlayerSpellsFrame.CloseFrame", "SettingsPanel.OnHide"
@@ -112,6 +114,22 @@ function Trace:Checkpoint(event, writeEvent)
 	end)
 end
 
+function Trace:UICheckpoint(event)
+	local states = self.states
+	if (not states) then return end
+	-- Record the state at each callback. Several panels can open and close before
+	-- a zero-delay timer runs, so a later sample cannot be assigned to one panel.
+	self:Sample(event .. " (callback)", true)
+	if (self.pendingUISample == states) then return end
+	self.pendingUISample = states
+	C_Timer.After(0, function()
+		if (self.pendingUISample == states) then
+			self.pendingUISample = nil
+			self:Sample("after UI callbacks", false)
+		end
+	end)
+end
+
 function Trace:Mark(label)
 	if (self.states) then self:Sample(label, true) end
 end
@@ -130,8 +148,14 @@ function Trace:Blocked(event, owner, action)
 	self.lastBlock = now
 	local record = {
 		line = Stamp(event .. " | " .. ShortText(owner) .. " | " .. ShortText(action)),
-		session = capture.session, context = {}, snapshot = {}
+		session = capture.session, context = {}, snapshot = {}, combatContext = {}
 	}
+	for _, checkpoint in ipairs(combatContextEvents) do
+		local time = self.combatContext[checkpoint]
+		if (time) then
+			record.combatContext[#record.combatContext + 1] = string.format("%s (%.1fs before block)", checkpoint, now - time)
+		end
+	end
 	local history = capture.history
 	for i = math.max(1, #history - FAILURE_CONTEXT + 1), #history do
 		record.context[#record.context + 1] = history[i]
@@ -146,6 +170,10 @@ end
 function Trace:OnEvent(event, ...)
 	if (event == "ADDON_ACTION_BLOCKED" or event == "ADDON_ACTION_FORBIDDEN") then
 		self:Blocked(event, ...)
+	elseif (event == "PLAYER_LEVEL_UP" or event == "SPELLS_CHANGED" or event == "PLAYER_REGEN_DISABLED") then
+		-- A block can fire while combat-entry events are still being dispatched.
+		self.combatContext[event] = GetTime()
+		self:Sample(event .. " (event)", true)
 	elseif (event == "PLAYER_LOGOUT") then
 		self:Sample(event, true)
 	elseif (event == "UPDATE_SHAPESHIFT_COOLDOWN") then
@@ -162,6 +190,7 @@ end
 function Trace:Start(reason)
 	if (self.states) then return end
 	self.states = {}
+	self.combatContext = {}
 	self.lastBlock, self.lastCooldown = nil, nil
 	local mode = ns.NativeController and ns.NativeController.IsActive() and "controller" or "keyboard"
 	local capture = GetCapture()
@@ -178,7 +207,7 @@ function Trace:Start(reason)
 	end
 	if (EventRegistry) then
 		for _, event in ipairs(registryEvents) do
-			EventRegistry:RegisterCallback(event, function() self:Checkpoint(event, true) end, self)
+			EventRegistry:RegisterCallback(event, function() self:UICheckpoint(event) end, self)
 		end
 	end
 	local states = self.states
@@ -191,6 +220,7 @@ function Trace:Stop()
 	if (not self.states) then return end
 	Append(GetCapture(), Stamp("Recording stopped"))
 	self.states = nil
+	self.pendingUISample = nil
 	self.ticker:Cancel()
 	self.ticker = nil
 	self.frame:UnregisterAllEvents()
@@ -219,6 +249,10 @@ local function FormatCapture(capture)
 	local function AddBlock(title, block)
 		lines[#lines + 1] = "\n" .. title .. " | " .. block.line
 		if (block.session) then lines[#lines + 1] = block.session end
+		if (block.combatContext and #block.combatContext > 0) then
+			lines[#lines + 1] = "Most recent level, spell and combat events observed before the block:"
+			for _, line in ipairs(block.combatContext) do lines[#lines + 1] = line end
+		end
 		lines[#lines + 1] = "Before the block:"
 		for _, line in ipairs(block.context) do lines[#lines + 1] = line end
 		lines[#lines + 1] = "Fields at the block:"

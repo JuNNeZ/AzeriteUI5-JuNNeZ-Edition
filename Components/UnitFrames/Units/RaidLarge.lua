@@ -300,6 +300,10 @@ local CreateRaidModule = function(spec)
 		local countOffsetY = math_max(1, math.floor((3 * settings.scale) + .5))
 
 		priorityDebuff:SetSize(size, size)
+		if (frame.NativeBossDebuff) then
+			frame.NativeBossDebuff:SetScale(size / 40)
+			frame.NativeBossDebuff:SetDisplayEnabled(settings.enabled)
+		end
 
 		if (priorityDebuff.icon) then
 			priorityDebuff.icon:SetSize(size, size)
@@ -1046,7 +1050,11 @@ local CreateRaidModule = function(spec)
 
 		self.PriorityDebuff = priorityDebuff
 		self.PriorityDebuff.PostUpdate = PriorityDebuff_PostUpdate
-		ApplyPriorityDebuffLayout(self, RaidMod.db and RaidMod.db.profile or defaults.profile)
+		local auraContainers = ns.PlayerAuraContainers
+		if (auraContainers and auraContainers.CreateBossDebuffDisplay) then
+			self.NativeBossDebuff = auraContainers.CreateBossDebuffDisplay(overlay, unit, priorityDebuff)
+		end
+		ApplyPriorityDebuffLayout(self, GetActiveSettings())
 		ns.API.CreatePrivateAuras(self, self.Health, spec.privateAuraSize, 3)
 
 		-- Auras
@@ -1062,7 +1070,8 @@ local CreateRaidModule = function(spec)
 		auras.numBuffs = db.AurasNumBuffs
 		auras.numDebuffs = db.AurasNumDebuffs
 		auras.numTotal = db.AurasNumTotal
-		auras.disableMouse = db.AurasDisableMouse
+		auras.mouseMotionOnly = true
+		auras.compactTimer = true
 		auras.disableCooldown = db.AurasDisableCooldown
 		auras.onlyShowPlayer = db.AurasOnlyShowPlayer
 		auras.showStealableBuffs = db.AurasShowStealableBuffs
@@ -1106,7 +1115,8 @@ local CreateRaidModule = function(spec)
 				growthX = db.AurasGrowthX,
 				growthY = db.AurasGrowthY,
 				maxAuras = db.AurasNumTotal,
-				disableMouse = db.AurasDisableMouse,
+				mouseMotionOnly = true,
+				compactTimer = true,
 				disableCooldown = db.AurasDisableCooldown,
 				tooltipAnchor = db.AurasTooltipAnchor,
 				groupKeys = {
@@ -1457,6 +1467,9 @@ local CreateRaidModule = function(spec)
 			for frame in next,Units do
 				if (frame.NativeAuras) then
 					frame.NativeAuras:ApplyPendingShownState()
+				end
+				if (frame.NativeBossDebuff) then
+					frame.NativeBossDebuff:ApplyPendingShownState()
 				end
 			end
 			if (self.needHeaderUpdate) then

@@ -225,7 +225,7 @@ end
 --------------------------------------------------
 ns.AuraStyles.CreateButton = function(element, position)
 	local aura = CreateFrame("Button", element:GetDebugName() .. "Button" .. position, element)
-	-- Icons under 20px (the 25/40 raid row, 14px) take smaller text, as the native
+	-- Icons under 20px (including the 25/40 raid row) take smaller text, as the native
 	-- containers do (PlayerAuraContainers.lua ApplyAuraTextSize). Neil, 2026-12-11.
 	local small = type(element.size) == "number" and element.size < 20
 	local timeSize, countSize = small and 9 or 14, small and 8 or 12
@@ -271,7 +271,7 @@ ns.AuraStyles.CreateButton = function(element, position)
 		cooldown:SetHideCountdownNumbers(false)
 	end
 	if (cooldown.SetCountdownAbbrevThreshold) then
-		cooldown:SetCountdownAbbrevThreshold(2)
+		cooldown:SetCountdownAbbrevThreshold(element.compactTimer and 91 or 2)
 	end
 	if (cooldown.SetFrameLevel) then
 		cooldown:SetFrameLevel(aura.Border:GetFrameLevel() + 1)

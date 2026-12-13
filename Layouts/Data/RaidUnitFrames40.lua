@@ -137,17 +137,14 @@ ns.RegisterConfig("RaidFrames", {
 
 	-- Auras
 	-----------------------------------------
-	-- One row in the strip under the health bar (UnitSize keeps 16px for it), from the
-	-- bar's left edge. Mouse off: the row sits inside the secure unit button, and
-	-- tooltips there would swallow click-casting. 4 x 14 + 3 x 2 = 62 of the bar's 75.
+	-- One row in the 16px strip under the health bar. Four icons use 70 of its 75px.
 	AurasPosition = { "BOTTOMLEFT", 14, 0 },
-	AurasSize = { 75, 14 },
-	AuraSize = 14,
+	AurasSize = { 75, 16 },
+	AuraSize = 16,
 	AuraSpacing = 2,
 	AurasNumBuffs = 4,
 	AurasNumDebuffs = 4,
 	AurasNumTotal = 4,
-	AurasDisableMouse = true,
 	AurasDisableCooldown = false,
 	AurasOnlyShowPlayer = false,
 	AurasShowStealableBuffs = false,
