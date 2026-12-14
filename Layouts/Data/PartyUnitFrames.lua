@@ -161,10 +161,8 @@ ns.RegisterConfig("PartyFrames", {
 	-- The party-indicator-* textures are TEMPORARY placeholders from
 	-- Tools/Build-PartyIndicatorPlaceholders.py; the brief for the final art is
 	-- Docs/Party Indicator Icons Brief.md. Same names and sizes, no code change.
-	-- Leader and assistant share the role plate's top right edge (never both).
-	-- The plate's ring is centred 20px under the frame's top; { 24, -4 } left the
-	-- crown floating beside it, half under the plate (Luciful, 2026-12-10).
-	LeaderIndicatorPosition = { "TOP", 15, 5 },
+	-- Leader and assistant sit centred on the top edge of the role plate.
+	LeaderIndicatorPosition = { "TOP", 0, 14 },
 	LeaderIndicatorSize = { 22, 22 },
 	LeaderIndicatorTexture = GetMedia("party-indicator-leader"),
 	AssistantIndicatorTexture = GetMedia("party-indicator-assistant"),

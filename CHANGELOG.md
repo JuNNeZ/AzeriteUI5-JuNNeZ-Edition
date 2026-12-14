@@ -10,6 +10,16 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.62.3-JuNNeZ (2026-12-14) - Party Leader Crown
+
+### Highlights
+
+- **The party leader crown sits centred on top of the role icon.** The assistant marker uses the same placement on portrait-style party frames.
+
+### Access and known limits
+
+- Checked offline. The placement still needs an in-game check after `/reload` and a change of party leader.
+
 ## 5.62.2-JuNNeZ (2026-12-13) - Raid Aura Tooltips and Boss Debuffs
 
 ### Highlights

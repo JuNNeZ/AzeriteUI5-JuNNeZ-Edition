@@ -85,11 +85,11 @@ check(has(layout, "PartyPetRowHeight = 28,"), "pet row height in the layout")
 check(has(ouf, "for _, sub in next, { child:GetChildren() } do") and has(ouf, "sub:SetAttribute('oUF-guessUnit', guessUnit(header, sub))")
 	and has(ouf, "RegisterUnitWatch(sub)"), "insecure header path configures pet buttons")
 
--- Leader crown: over the role plate, on its top right edge.
+-- Leader crown: centred on top of the role plate.
 check(has(party, "leaderHolder:SetFrameLevel(groupRoleIndicator:GetFrameLevel() + 1)"), "crown holder above the role plate")
 check(has(party, 'local leaderIndicator = leaderHolder:CreateTexture(nil, "OVERLAY", nil, 3)')
 	and has(party, 'local assistantIndicator = leaderHolder:CreateTexture(nil, "OVERLAY", nil, 3)'), "crown and assistant on the holder")
-check(has(layout, 'LeaderIndicatorPosition = { "TOP", 15, 5 },'), "crown on the plate's top right edge")
+check(has(layout, 'LeaderIndicatorPosition = { "TOP", 0, 14 },'), "crown centred on top of the role plate")
 
 -- Behaviour: the real position and class-filter helpers on fake pets.
 local helperSource = party:match("(local PARTY_PET_POINTS = .-)\nlocal ApplyPartyAuraLayout")
