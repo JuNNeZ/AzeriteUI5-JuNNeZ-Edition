@@ -49,9 +49,10 @@ BlizzTutorials.DisableHelpTip = function(self)
 		local pool = HelpTip.framePool
 		if (not pool or not pool.EnumerateActive) then return end
 		for frame in pool:EnumerateActive() do
-			-- A tip that is closing has already cleared its info, and Acknowledge
-			-- reads info.cvar (HelpTip.lua HandleAcknowledge). ElvUI guards the same way.
-			if (frame.info and frame.Acknowledge) then
+			local info = frame.info
+			-- Let Blizzard close micro alerts. Acknowledge runs their on-hide callback,
+			-- which taints alert state read by the spellbook before it updates the action bars.
+			if (info and info.system ~= "MicroButtons" and frame.Acknowledge) then
 				frame:Acknowledge()
 			end
 		end

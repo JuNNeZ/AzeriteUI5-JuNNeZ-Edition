@@ -10,6 +10,22 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.62.5-JuNNeZ (2026-12-14) - Party Updates and Micro Alerts
+
+### Highlights
+
+- **Party frames no longer stall on group changes.** Joining, zoning in with a group, a role check or a new leader could trip `script ran too long` in `Party.lua`. A burst of group changes now makes one update, spread over two frames, and each party frame's auras are no longer scanned twice.
+- **Forever: micro alerts no longer taint the action bars.** AzeriteUI's tutorial cleanup closed every help tip, including Blizzard's "new abilities" alert on the Player Spells button. Closing that alert from addon code tainted state the spellbook reads before it updates the action bars, which could block actions after a new rank or talent. Blizzard now closes its own micro alerts; other tutorial tips are still closed for you.
+
+### Development
+
+- The taint path was rebuilt offline against Blizzard's own micro alert and help tip code in a taint-tracking Lua runtime: with the guard both the timer and the on-show cleanup leave the spellbook update secure, without it four checks fail. The party fix traced the reported stack to the roster events, which ran the secure header pass and every frame's refresh in one script.
+
+### Access and known limits
+
+- Validated offline only. Still owed in game: the party frames fill, sort and move the leader crown as before after a group change, and on Forever no blocked action calls follow a new ability alert and Player Spells.
+- Raid frames handle group changes the same way and are unchanged until a report points there.
+
 ## 5.62.4-JuNNeZ (2026-12-14) - Dispels You Can Remove
 
 ### Highlights

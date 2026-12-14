@@ -23,6 +23,7 @@ local blizzardRoot = ".research/tmp/wow-ui-source-forever/Interface/AddOns/"
 local micro = readFile(blizzardRoot .. "Blizzard_MicroMenu/Mainline/MainMenuBarMicroButtons.lua")
 local helpTip = readFile(blizzardRoot .. "Blizzard_SharedXML/HelpTip.lua")
 local ours = readFile("Components/ActionBars/Compatibility/HideBlizzard.lua")
+local tutorials = readFile("Components/Misc/Tutorials.lua")
 
 local passed, failed = 0, 0
 -- Reads fixture state without letting a probe-side read taint the script;
@@ -58,7 +59,7 @@ local function NewWorld()
 	local pool = { activeObjects = {} }
 	function pool:EnumerateActive() return pairs(self.activeObjects) end
 	function pool:Release(frame) self.activeObjects[frame] = nil end
-	local HelpTipMixin = { HideReason = { Closed = 0 }, ButtonStyle = { Close = 1 }, Point = { TopEdgeCenter = 1 } }
+	local HelpTipMixin = { HideReason = { Closed = 0, Acknowledged = 1 }, ButtonStyle = { Close = 1 }, Point = { TopEdgeCenter = 1 } }
 	HelpTipMixin.framePool = pool
 	local TemplateMixin = {}
 	local function NewTip(info)
@@ -73,7 +74,7 @@ local function NewWorld()
 		return frame
 	end
 	function HelpTipMixin:Show(_, info)
-		NewTip(info)
+		self.lastTip = NewTip(info)
 		return true
 	end
 	function HelpTipMixin:Release(frame) pool:Release(frame) end
@@ -98,12 +99,11 @@ local function NewWorld()
 		.. section(micro, "--Alerts", "--Mixins")
 	local closeCode = section(helpTip, "function HelpTip:HideAllSystem", "function HelpTip:HideAll(parent)")
 		.. section(helpTip, "function HelpTipTemplateMixin:Close()", "function HelpTipTemplateMixin:OnUpdate()")
-		.. section(helpTip, "function HelpTipTemplateMixin:MatchesSystem", "function HelpTipTemplateMixin:SetHideReason")
+		.. section(helpTip, "function HelpTipTemplateMixin:Acknowledge()", "function HelpTipTemplateMixin:Reset()")
+		.. section(helpTip, "function HelpTipTemplateMixin:MatchesSystem", "function HelpTipTemplateMixin:ClearHideReason")
 	local chunk = assert(loadstring(alertCode .. closeCode, "blizzard"))
 	setfenv(chunk, env)
 	chunk()
-	env.HandleAcknowledge = function() end
-	TemplateMixin.HandleAcknowledge = env.HandleAcknowledge
 	env.MainMenuMicroButton_Init()
 
 	world.env, world.bars, world.pool = env, bars, pool
@@ -171,6 +171,31 @@ do
 	tip.info = { system = "Other", text = "x" }
 	securecall(function() debug.setstacktaint(ADDON); fade() end)
 	check(Peek(function() return tip.alpha == 1 and tip.mouse == true and tip.CloseButton.mouse == true and tip.OkayButton.mouse == true end), "fade: reused frame restored")
+end
+
+-- Both tutorial callbacks can see a micro alert that Blizzard has already registered.
+for _, trigger in ipairs({ "timer", "show" }) do
+	local world = NewWorld()
+	local module = {}
+	function module:IsHooked() return false end
+	function module:SecureHook(_, _, callback) self.postShow = callback end
+	function module:ScheduleTimer(callback) self.timer = callback end
+	local chunk = assert(loadstring(tutorials, "tutorials"))
+	setfenv(chunk, world.env)
+	chunk(ADDON, { NewModule = function() return module end })
+	module:DisableHelpTip()
+
+	local env = world.env
+	env.MainMenuMicroButton_ShowAlert(env.PlayerSpellsMicroButton, "New abilities")
+	local alert = env.HelpTip.lastTip
+	env.HelpTip:Show(env.UIParent, { system = "Other", text = "Tutorial" })
+	local tutorial = env.HelpTip.lastTip
+	local callback = trigger == "timer" and module.timer or module.postShow
+	securecall(function() debug.setstacktaint(ADDON); callback() end)
+	check(world.pool.activeObjects[alert], trigger .. ": Blizzard still owns the micro alert")
+	check(Peek(function() return tutorial.acknowledged and not world.pool.activeObjects[tutorial] end),
+		trigger .. ": unrelated tutorial is acknowledged and closed")
+	check(OpenSpellbook(world), trigger .. ": grid update runs secure after tutorial callback")
 end
 
 check(issecure(), "probe script still secure at the end")

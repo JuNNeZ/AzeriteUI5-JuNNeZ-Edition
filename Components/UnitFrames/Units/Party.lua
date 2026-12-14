@@ -2344,9 +2344,15 @@ PartyFrameMod.UpdateUnits = function(self)
 				-- Only one of the two may draw: the scanning element would duplicate the
 				-- native row out of combat and show nothing during it.
 				frame:DisableElement("Auras")
+				-- UpdateAllElements below rescans the containers through PostUpdate
+				-- (UpdateGroupFrameUnit) when the unit exists; a second scan here was
+				-- half of a roster update's cost (script ran too long, FixLog 2026-12-14).
+				local refreshedByElements = frame.unit and UnitExists(frame.unit)
 				for _, display in ipairs({ native, frame.NativeDebuffs }) do
 					display:SetDisplayEnabled(true)
-					display:ForceUpdate()
+					if (not refreshedByElements) then
+						display:ForceUpdate()
+					end
 				end
 			else
 				frame:EnableElement("Auras")
@@ -2381,6 +2387,28 @@ PartyFrameMod.Update = function(self)
 	self:UpdateHeader()
 	self:UpdatePets()
 	self:UpdateUnits()
+end
+
+-- Roster events come in bursts (joining, zoning, a role check) and each one used to run
+-- the whole Update inside the event: the secure header pass and every frame's refresh in
+-- one script, which hit "script ran too long" (FixLog 2026-12-14). A burst now makes one
+-- pass, split over two frames: header and pets, then the frames.
+PartyFrameMod.QueueRosterUpdate = function(self, event)
+	local full = (event ~= "PARTY_LEADER_CHANGED")
+	self.queuedRosterFull = self.queuedRosterFull or full
+	if (self.rosterUpdateQueued) then return end
+	self.rosterUpdateQueued = true
+	C_Timer.After(0, function()
+		local runHeader = self.queuedRosterFull
+		self.rosterUpdateQueued, self.queuedRosterFull = nil, nil
+		if (runHeader) then
+			self:UpdateHeader()
+			self:UpdatePets()
+			C_Timer.After(0, function() self:UpdateUnits() end)
+		else
+			self:UpdateUnits()
+		end
+	end)
 end
 
 -- Loading screens can leave an overlay showing a pre-zone cast.
@@ -2546,12 +2574,12 @@ PartyFrameMod.CreateUnitFrames = function(self)
 	-- leaving other units with a lot of wrong information displayed.
 	-- Should think that GROUP_ROSTER_UPDATE handled this, but it doesn't.
 	-- *Only experienced this is Wrath.But adding it as a general update anyway.
-	self:RegisterEvent("PARTY_LEADER_CHANGED", "UpdateUnits")
-	self:RegisterEvent("GROUP_ROSTER_UPDATE", "Update")
+	self:RegisterEvent("PARTY_LEADER_CHANGED", "QueueRosterUpdate")
+	self:RegisterEvent("GROUP_ROSTER_UPDATE", "QueueRosterUpdate")
 
 	-- Blizzard re-sorts a group header on roster and name events only, so role
 	-- sorting would sit stale until the next roster change without this.
-	self:RegisterEvent("PLAYER_ROLES_ASSIGNED", "Update")
+	self:RegisterEvent("PLAYER_ROLES_ASSIGNED", "QueueRosterUpdate")
 
 	-- Sometimes offline coloring remains when a member comes back online. Why?
 	-- Not sure if this is something we should force update as the health element
