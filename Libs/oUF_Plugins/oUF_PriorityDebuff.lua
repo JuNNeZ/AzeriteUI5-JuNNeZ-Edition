@@ -315,7 +315,8 @@ local function ScanByInstance(self, element, unit, canDispel)
 				if (okData and type(auraData) == 'table') then
 					local spellID = Readable(auraData.spellId)
 					if (not (spellID and self.blacklistedDebuffs and self.blacklistedDebuffs[spellID])) then
-						if (Readable(auraData.isBossAura) == true and DispellPriority.Boss > bestPriority) then
+						-- element.bossDispellableOnly: a boss debuff counts only as a dispel (below).
+						if (not element.bossDispellableOnly and Readable(auraData.isBossAura) == true and DispellPriority.Boss > bestPriority) then
 							bestID, bestData, bestPriority, bestIsBoss, bestIsCustom = auraInstanceID, auraData, DispellPriority.Boss, true, nil
 						end
 						local custom = spellID and self.customDebuffs and self.customDebuffs[spellID]
@@ -328,7 +329,9 @@ local function ScanByInstance(self, element, unit, canDispel)
 		end
 	end
 
-	if (canDispel and API and API.GetPlayerDispellableDebuff) then
+	-- element.nativeDispel: a native aura slot shows dispels by type (Forever, see
+	-- PlayerAuraContainers.CreateBossDebuffDisplay); a scan pick here could disagree.
+	if (canDispel and not element.nativeDispel and API and API.GetPlayerDispellableDebuff) then
 		local auraInstanceID, auraData = API.GetPlayerDispellableDebuff(unit)
 		if (auraInstanceID) then
 			local priority = DispellPriority[Readable(auraData and auraData.dispelName) or ''] or 1

@@ -10,6 +10,24 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.62.4-JuNNeZ (2026-12-14) - Dispels You Can Remove
+
+### Highlights
+
+- **Forever: the big debuff icon shows only what you can dispel.** Party, Raid 25 and Raid 40 now pick the dispellable debuff from the cure spells you know, the way Decursive does it. The game checks the debuff type itself, so this holds in combat. Forever's own "can dispel" flag had given Druids Magic debuffs they cannot remove. A Druid sees Curse once Remove Curse is learned and Poison once Cure or Abolish Poison is learned, without a `/reload`.
+- **New: Big debuff: boss debuffs only when you can remove them** (`/az -> Group Frames -> Party`, `Raid (25)` and `Raid (40)`, off by default). Boss debuffs normally take the big icon whatever their type, because they are raid mechanics to watch. Turn this on if you only want to see the ones you can remove.
+- **The raid aura row clears the corner dots.** The small row under Raid 25 and Raid 40 health bars sits 3px lower.
+
+### Development
+
+- WoW Forever hides aura details from addons during combat and encounters, so an addon cannot read a debuff's type there. The fix hands the type check to Blizzard's own aura display instead: a single dispel slot on the big icon, filtered by the dispel types your known cure spells cover, under the boss debuff so a boss debuff still wins. We compared Decursive, VuhDo and EllesmereUI, which handle Forever dispels the same way, and took the cure spell IDs from VuhDo's Forever table.
+
+### Access and known limits
+
+- Validated offline only; the Forever raid checks are still owed. `/azdebug dispel` (hover a party or raid frame) lists each debuff with its type and boss flag, each cure spell with its in-game name and whether you know it, and what the big icon may show.
+- In combat on Forever, the dispel glow and the small aura row still follow the game's own flag, so they can still mark a Magic debuff for a Druid.
+- Corner dots already show any spell in their list: "Gift of the Wild, Mark of the Wild" shows whichever is up. With "Only mine" on, only your own casts count.
+
 ## 5.62.3-JuNNeZ (2026-12-14) - Party Leader Crown
 
 ### Highlights

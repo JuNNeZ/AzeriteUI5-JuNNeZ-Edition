@@ -205,6 +205,35 @@ do
 	W.filters["HARMFUL"] = { 23 }
 	Fire()
 	check(not element.shown, "a debuff the player cannot dispel does not show")
+
+	-- Forever: a native slot shows dispels by type, so the scan leaves them to it.
+	Reset()
+	W.auras[24] = { auraInstanceID = 24, icon = 4, dispelName = secret("Magic"), spellId = secret(4), isBossAura = secret(false) }
+	W.filters["HARMFUL"] = { 24 }
+	W.filters["HARMFUL|RAID"] = { 24 }
+	element.nativeDispel = true
+	Fire()
+	check(not element.shown, "with the native dispel slot the scan shows no dispellable debuff")
+	W.auras[25] = { auraInstanceID = 25, icon = 5, dispelName = nil, spellId = 5, isBossAura = true }
+	W.filters["HARMFUL"] = { 24, 25 }
+	Fire()
+	check(element.shown and element.auraInstanceID == 25, "with the native dispel slot the scan still shows boss debuffs")
+	element.nativeDispel = nil
+
+	-- "Boss debuffs only when you can remove them": the boss branch is skipped, so a boss
+	-- debuff shows only through the dispel path.
+	Reset()
+	W.auras[26] = { auraInstanceID = 26, icon = 6, dispelName = nil, spellId = 6, isBossAura = true }
+	W.filters["HARMFUL"] = { 26 }
+	element.bossDispellableOnly = true
+	Fire()
+	check(not element.shown, "boss-only-if-dispellable: an undispellable boss debuff stays off the icon")
+	W.auras[27] = { auraInstanceID = 27, icon = 7, dispelName = "Magic", spellId = 7, isBossAura = true }
+	W.filters["HARMFUL"] = { 26, 27 }
+	W.filters["HARMFUL|RAID"] = { 27 }
+	Fire()
+	check(element.shown and element.auraInstanceID == 27, "boss-only-if-dispellable: a dispellable boss debuff shows")
+	element.bossDispellableOnly = nil
 end
 
 -- A client without instance queries keeps the index loop, which no longer stops at a
@@ -223,6 +252,74 @@ do
 	check(element.shown and element.spellID == 77, "the index loop skips the secret aura and finds the boss debuff after it", element.spellID)
 	C_UnitAuras = saved
 	UnitAura = nil
+end
+
+-- Forever: the game's filter handed a Druid Magic debuffs (Neil, 2026-12-14). The types
+-- come from the cure spells the player knows; a readable type outside them is dropped, a
+-- secret one is left to the game.
+do
+	local function LoadAs(class, forever, known)
+		local fns = { oUF = ns.oUF, API = {}, Colors = ns.Colors, IsForever = forever }
+		for k, v in pairs(ns.API) do fns.API[k] = v end
+		fns.API.IsSpellKnownAnywhere = function(spellID) return known and known[spellID] == true end
+		local savedClass = UnitClass
+		UnitClass = function() return class, class end
+		assert(pcall(assert(loadfile(root .. "/Components/UnitFrames/Functions.lua")), "AzeriteUI5_JuNNeZ_Edition", fns))
+		UnitClass = savedClass
+		return fns.API
+	end
+
+	local druidKnows = { [2782] = true, [2893] = true } -- Remove Curse, Abolish Poison
+	local druid = LoadAs("DRUID", true, druidKnows)
+	Reset()
+	W.auras[11] = { auraInstanceID = 11, dispelName = "Poison" }
+	W.auras[12] = { auraInstanceID = 12, dispelName = "Magic" }
+	W.auras[13] = { auraInstanceID = 13, dispelName = "Curse" }
+	W.filters["HARMFUL|RAID"] = { 12, 11, 13 }
+	check(druid.GetPlayerDispellableDebuff("raid3") == 13, "Forever Druid: Magic dropped, Curse ranks above Poison")
+	Reset()
+	W.auras[12] = { auraInstanceID = 12, dispelName = "Magic" }
+	W.filters["HARMFUL|RAID"] = { 12 }
+	check(druid.GetPlayerDispellableDebuff("raid3") == nil, "Forever Druid: Magic only gives no icon and no glow")
+	Reset()
+	W.auras[12] = { auraInstanceID = 12, dispelName = secret("Magic") }
+	W.filters["HARMFUL|RAID"] = { 12 }
+	local ok, id = pcall(druid.GetPlayerDispellableDebuff, "raid3")
+	check(ok and id == 12, "Forever Druid: a secret type is left to the game's filter", id)
+
+	local types = druid.GetForeverDispelTypes()
+	check(types.Curse and types.Poison and not types.Magic, "Forever Druid: types from the known cure spells")
+	types.Magic = true
+	check(not druid.GetForeverDispelTypes().Magic, "GetForeverDispelTypes hands out a copy")
+
+	-- A Druid who has not learned Remove Curse yet cannot remove Curse.
+	local young = LoadAs("DRUID", true, { [8946] = true }) -- Cure Poison only
+	Reset()
+	W.auras[13] = { auraInstanceID = 13, dispelName = "Curse" }
+	W.filters["HARMFUL|RAID"] = { 13 }
+	check(young.GetPlayerDispellableDebuff("raid3") == nil, "Forever Druid without Remove Curse: no Curse")
+	local youngTypes = young.GetForeverDispelTypes()
+	check(youngTypes.Poison and not youngTypes.Curse, "Forever Druid without Remove Curse: Poison only")
+	check(young.RefreshForeverDispelTypes() == false, "spellbook unchanged: no refilter")
+	local learning = { [8946] = true }
+	local learner = LoadAs("DRUID", true, learning)
+	check(not learner.GetForeverDispelTypes().Curse, "before learning Remove Curse")
+	learning[2782] = true
+	check(learner.RefreshForeverDispelTypes() == true and learner.GetForeverDispelTypes().Curse,
+		"learning Remove Curse refilters and adds Curse")
+
+	local priest = LoadAs("PRIEST", true, { [527] = true })
+	Reset()
+	W.auras[12] = { auraInstanceID = 12, dispelName = "Magic" }
+	W.filters["HARMFUL|RAID"] = { 12 }
+	check(priest.GetPlayerDispellableDebuff("raid3") == 12, "Forever Priest keeps Magic")
+
+	local warrior = LoadAs("WARRIOR", true, {})
+	check(warrior.GetForeverDispelTypes() == nil, "a class that cures nothing gets no dispel types")
+
+	local retailDruid = LoadAs("DRUID", false)
+	check(retailDruid.GetForeverDispelTypes() == nil, "Retail: no Forever dispel types")
+	check(retailDruid.GetPlayerDispellableDebuff("raid3") == 12, "Retail Druid: the game's filter alone decides")
 end
 
 print(string.format("Party dispel: %d checks, %d failures (offline only)", checks, failures))

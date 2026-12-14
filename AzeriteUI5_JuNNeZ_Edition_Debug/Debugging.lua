@@ -3679,6 +3679,101 @@ local function DumpHealPredictionDiagnostics(unit)
 	end
 end
 
+-- /azdebug dispel [unit]: hover a group frame or enter a unit (default target).
+-- Read-only. Lists each debuff with the flags that put it on the big centre icon:
+-- the boss flag (native boss icon and scan), the game's "player can dispel" filter,
+-- and our Forever class check (Neil, Forever Druid, Magic on the icon, 2026-12-14).
+local function DumpDispelDiagnostics(unit)
+	local function Report(...)
+		ChatPrint(...)
+		SafePrintToDebugLog(...)
+	end
+	local label = "|cff33ff99AzeriteUI /azdebug dispel:|r"
+	local frame
+	if (unit == "") then
+		local foci = GetMouseFoci and GetMouseFoci() or { GetMouseFocus and GetMouseFocus() }
+		for _, focus in ipairs(foci) do
+			for _ = 1, 12 do
+				if (type(focus) ~= "table") then break end
+				if (rawget(focus, "PriorityDebuff") and rawget(focus, "style")) then
+					frame = focus
+					break
+				end
+				focus = ProbeMethod(focus, "GetParent")
+			end
+			if (frame) then break end
+		end
+		unit = frame and not IsSecretValue(frame.unit) and frame.unit or "target"
+	end
+	unit = unit:lower()
+	local auras = C_UnitAuras
+	if (not auras or not auras.GetUnitAuraInstanceIDs or not auras.GetAuraDataByAuraInstanceID) then
+		Report(label, "this client has no aura instance queries.")
+		return
+	end
+	local _, class = UnitClass("player")
+	Report(label, "unit", unit, "class", tostring(class), "Forever", tostring(ns.IsForever and true or false),
+		"combat", tostring(InCombatLockdown() and true or false))
+
+	local inRaid = {}
+	local okRaid, raidIDs = pcall(auras.GetUnitAuraInstanceIDs, unit, "HARMFUL|RAID")
+	if (okRaid and type(raidIDs) == "table") then
+		for _, id in ipairs(raidIDs) do
+			if (not IsSecretValue(id)) then inRaid[id] = true end
+		end
+	end
+	local ok, ids = pcall(auras.GetUnitAuraInstanceIDs, unit, "HARMFUL")
+	if (not ok or type(ids) ~= "table" or #ids == 0) then
+		Report(label, "no debuffs on", unit)
+	else
+		local canType = API.CanPlayerDispelType
+		for _, id in ipairs(ids) do
+			if (IsSecretValue(id)) then
+				Report("  <secret instance ID>")
+			else
+				local okData, data = pcall(auras.GetAuraDataByAuraInstanceID, unit, id)
+				data = okData and type(data) == "table" and data or {}
+				local typeAllowed = canType and canType(data.dispelName)
+				Report(string.format("  #%s %s (%s) type=%s boss=%s gameFilter=%s classCheck=%s", tostring(id),
+					SecretSafeText(data.name), SecretSafeText(data.spellId), SecretSafeText(data.dispelName),
+					SecretSafeText(data.isBossAura), tostring(inRaid[id] and true or false),
+					canType and tostring(typeAllowed) or "n/a"))
+			end
+		end
+	end
+	-- Forever: the cure spells behind the native dispel slot (IDs from VuhDo's Forever
+	-- table, not yet checked against Forever's DB2); the in-game name confirms each ID.
+	local cures = API.ForeverCureSpells
+	if (cures) then
+		local isKnown = API.IsSpellKnownAnywhere
+		for dispelType, spells in pairs(cures) do
+			if (spells == true) then
+				Report("  cure " .. dispelType .. ": always (pet)")
+			else
+				for _, spellID in ipairs(spells) do
+					local name = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(spellID)
+					Report(string.format("  cure %s: %d %s known=%s", dispelType, spellID, SecretSafeText(name or "<no such spell>"),
+						tostring(isKnown and isKnown(spellID) and true or false)))
+				end
+			end
+		end
+		local types = API.GetForeverDispelTypes and API.GetForeverDispelTypes() or {}
+		local list = {}
+		for dispelType in pairs(types) do list[#list + 1] = dispelType end
+		table.sort(list)
+		Report("  you can remove:", #list > 0 and table.concat(list, ", ") or "nothing yet")
+	end
+	local pick = API.GetPlayerDispellableDebuff and API.GetPlayerDispellableDebuff(unit)
+	Report("  dispellable pick (glow, scan icon):", pick and ("#" .. tostring(pick)) or "none")
+	if (frame) then
+		local element = frame.PriorityDebuff
+		Report("  scan icon:", ProbeMethod(element, "IsShown") and ("shown #" .. tostring(element.auraInstanceID)) or "hidden",
+			"native boss icon:", frame.NativeBossDebuff and (ProbeMethod(frame.NativeBossDebuff, "IsVisible") and "present" or "hidden") or "none",
+			"native dispel slot:", frame.NativeBossDebuff and frame.NativeBossDebuff.hasDispelSlot and "yes (by type, in combat too)" or "no",
+			"boss only if dispellable:", tostring(element and element.bossDispellableOnly and true or false))
+	end
+end
+
 -- /azdebug possess: run while Mind Control is up. Read-only. Shows which bar the
 -- client gives the possessed unit's actions (bonus/vehicle/override pages or the pet
 -- slots), what bar 1 paged to, and how many slots on each candidate page hold an action.
@@ -4191,6 +4286,7 @@ local function PrintDebugHelp()
 	print("|cfff0f0f0  /azdebug editmode|r  (what Edit Mode is showing: previews, overlays, checkboxes)")
 	print("|cfff0f0f0  /azdebug tooltips|r  (what the compare tooltip joins and the aura tooltip style last did)")
 	print("|cfff0f0f0  /azdebug healpred [unit]|r  (hover a unit frame or enter a unit like raid3)")
+	print("|cfff0f0f0  /azdebug dispel [unit]|r  (hover a group frame: each debuff's type, boss flag and whether you can dispel it)")
 	print("|cfff0f0f0  /azdebug possess|r  (during Mind Control: which bar holds the mob's actions, where bar 1 paged)")
 	print("|cfff0f0f0  /azdebug unitmenu|r  (hover a unit frame; which menu it opens, replaced menu code)")
 	print("|cfff0f0f0  /azdebug unitmenu trace [on|off|toggle]|r")
@@ -5722,6 +5818,9 @@ Debugging.DebugMenu = function(self, input)
 	end
 	if (cmd == "healpred") then
 		return DumpHealPredictionDiagnostics(rest)
+	end
+	if (cmd == "dispel") then
+		return DumpDispelDiagnostics(rest)
 	end
 	if (cmd == "possess") then
 		return DumpPossessDiagnostics()

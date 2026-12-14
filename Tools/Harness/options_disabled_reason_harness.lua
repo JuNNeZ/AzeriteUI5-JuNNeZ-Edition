@@ -240,6 +240,8 @@ do
 			end
 			if (key == "rangeIndicatorRange") then return OFF:format("Use range indicator") end
 			if (key:find("^partyPet")) then return OFF:format("Show party pets") end
+			-- Greyed only by the big icon itself (Neil, 2026-12-14).
+			if (key == "bossDebuffsDispellableOnly") then return OFF:format("Show portrait debuff icon") end
 			if (not state.showAuras) then return OFF:format("Show auras") end
 			if (state.partyAuraUseStockBehavior) then return ON:format("Use AzeriteUI stock behavior") end
 			if (state.partyAuraOnlyDispellableDebuffs) then return ON:format("Only show dispellable debuffs") end

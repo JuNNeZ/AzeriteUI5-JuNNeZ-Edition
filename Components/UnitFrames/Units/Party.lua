@@ -79,6 +79,7 @@ local defaults = { profile = ns:Merge({
 
 	showAuras = true,
 	showPriorityDebuff = true,
+	bossDebuffsDispellableOnly = false, -- the big icon shows boss debuffs only when you can remove them
 	showRaidTargetIcons = true,
 	showMythicPlusRating = false,
 	showPartyPets = false, -- a small health bar for each member's pet, under its owner
@@ -1546,10 +1547,15 @@ local style = function(self, unit, asPlayer)
 	self.PriorityDebuff.PostUpdate = PriorityDebuff_PostUpdate
 	local auraContainers = ns.PlayerAuraContainers
 	if (not asPlayer and auraContainers and auraContainers.CreateBossDebuffDisplay) then
-		self.NativeBossDebuff = auraContainers.CreateBossDebuffDisplay(overlay, unit, priorityDebuff)
+		self.NativeBossDebuff = auraContainers.CreateBossDebuffDisplay(overlay, unit, priorityDebuff,
+			ns.API.GetForeverDispelTypes and ns.API.GetForeverDispelTypes())
+		-- Forever: the native slot shows what the player can dispel; the scan keeps boss and custom.
+		priorityDebuff.nativeDispel = self.NativeBossDebuff and self.NativeBossDebuff.hasDispelSlot or nil
 		if (self.NativeBossDebuff) then
 			local profile = GetPartyAuraProfile()
 			self.NativeBossDebuff:SetDisplayEnabled(profile.showPriorityDebuff ~= false)
+			self.NativeBossDebuff:SetBossDispellableOnly(profile.bossDebuffsDispellableOnly == true)
+			priorityDebuff.bossDispellableOnly = profile.bossDebuffsDispellableOnly == true or nil
 		end
 	end
 	ns.API.CreatePrivateAuras(self, self.Health, 22, 3)
@@ -2323,9 +2329,14 @@ PartyFrameMod.UpdateUnits = function(self)
 			frame:DisableElement("PriorityDebuff")
 			frame.PriorityDebuff:Hide()
 		end
+		local bossDispellableOnly = profile.bossDebuffsDispellableOnly == true
 		if (frame.NativeBossDebuff) then
 			frame.NativeBossDebuff:SetDisplayEnabled(profile.showPriorityDebuff ~= false)
+			if (frame.NativeBossDebuff.SetBossDispellableOnly) then
+				frame.NativeBossDebuff:SetBossDispellableOnly(bossDispellableOnly)
+			end
 		end
+		frame.PriorityDebuff.bossDispellableOnly = bossDispellableOnly or nil
 		ApplyPartyAuraLayout(frame)
 		local native = frame.NativeAuras
 		if (profile.showAuras) then

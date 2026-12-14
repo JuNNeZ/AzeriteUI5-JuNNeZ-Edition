@@ -1821,7 +1821,73 @@ end
 
 -- The native provider can classify boss auras even when addon Lua cannot read them.
 -- Put its single icon over the scanning element, which still supplies other priorities.
-ns.PlayerAuraContainers.CreateBossDebuffDisplay = function(parent, unit, anchor)
+-- With dispelTypes (Forever, API.GetForeverDispelTypes) an aura slot under the boss icon
+-- shows the first debuff of a type the player can remove. The game checks the type
+-- itself, so it holds in combat, where the type is secret to addon code and Forever's
+-- own "player can dispel" flag gave a Druid Magic debuffs (Neil, 2026-12-14).
+-- display.hasDispelSlot tells the caller to keep dispels out of its scan. An empty set
+-- (cure spells not learned yet) keeps the slot and shows nothing, as Decursive does;
+-- RefreshDispelSlots refilters every slot when the spellbook changes.
+-- display:SetBossDispellableOnly(true) limits the boss icon to debuffs the player can
+-- remove: by type on Forever, through the game's "HARMFUL|RAID" filter elsewhere.
+local BOSS_GROUP, DISPEL_SLOT = "AzeriteBossDebuff", "AzeriteDispelDebuff"
+local dispelDisplays = setmetatable({}, { __mode = "k" })
+
+local CopySet = function(set)
+	local copy = {}
+	for key in pairs(set) do copy[key] = true end
+	return copy
+end
+
+local ApplyBossFilter = function(display)
+	local container = display.container
+	local filterString, filters = "HARMFUL", { isBossAura = true }
+	if (display.bossDispellableOnly) then
+		if (display.dispelTypes) then
+			filters.includeDispelTypes = CopySet(display.dispelTypes)
+		else
+			filterString = "HARMFUL|RAID"
+		end
+	end
+	pcall(container.SetAuraGroupFilterString, container, BOSS_GROUP, filterString)
+	pcall(container.SetAuraGroupCandidateFilters, container, BOSS_GROUP, filters)
+end
+
+local SetBossDispellableOnly = function(display, enabled)
+	enabled = enabled and true or false
+	if (display.bossDispellableOnly == enabled) then return end
+	display.bossDispellableOnly = enabled
+	ApplyBossFilter(display)
+end
+
+local SetDispelTypes = function(display, types)
+	if (not display.hasDispelSlot or type(types) ~= "table") then return end
+	display.dispelTypes = CopySet(types)
+	local container = display.container
+	pcall(container.SetAuraSlotCandidateFilters, container, DISPEL_SLOT, { includeDispelTypes = CopySet(types) })
+	if (display.bossDispellableOnly) then
+		ApplyBossFilter(display)
+	end
+end
+
+-- Forever: a cure spell learned or lost changes what every slot may show.
+ns.PlayerAuraContainers.RefreshDispelSlots = function()
+	local API = ns.API
+	if (not API or not API.RefreshForeverDispelTypes or not API.RefreshForeverDispelTypes()) then return end
+	local types = API.GetForeverDispelTypes()
+	if (not types) then return end
+	for display in pairs(dispelDisplays) do
+		SetDispelTypes(display, types)
+	end
+end
+
+if (ns.IsForever) then
+	local watcher = CreateFrame("Frame")
+	watcher:RegisterEvent("SPELLS_CHANGED")
+	watcher:SetScript("OnEvent", function() ns.PlayerAuraContainers.RefreshDispelSlots() end)
+end
+
+ns.PlayerAuraContainers.CreateBossDebuffDisplay = function(parent, unit, anchor, dispelTypes)
 	if (not C_XMLUtil or not C_XMLUtil.GetTemplateInfo or not C_XMLUtil.GetTemplateInfo("CustomAuraContainerTemplate")) then
 		return nil
 	end
@@ -1837,17 +1903,37 @@ ns.PlayerAuraContainers.CreateBossDebuffDisplay = function(parent, unit, anchor)
 	SetMouseInputEnabled(container, false)
 	container:SetFlowLayoutAnchorPoint("TOPLEFT")
 	container:SetFlowLayoutMaximumLineSize(size + 1)
-	local options = { size = size, buttonFrameLevel = display:GetFrameLevel(), mouseMotionOnly = true,
+	local options = { size = size, buttonFrameLevel = display:GetFrameLevel() + 2, mouseMotionOnly = true,
 		disableCooldown = true, tooltipAnchor = "ANCHOR_CURSOR" }
-	container:AddAuraGroup("AzeriteBossDebuff", "HARMFUL", {
+	container:AddAuraGroup(BOSS_GROUP, "HARMFUL", {
 		initializeFrame = function(button) StyleAuraButton(button, true, options, false) end,
 		candidateFilters = { isBossAura = true },
 		maxFrameCount = 1,
 		layout = { elementWidth = size, elementHeight = size }
 	})
+	if (type(dispelTypes) == "table" and container.AddAuraSlot) then
+		local slotOptions = { size = size, buttonFrameLevel = display:GetFrameLevel(), mouseMotionOnly = true,
+			disableCooldown = true, tooltipAnchor = "ANCHOR_CURSOR" }
+		local ok = pcall(container.AddAuraSlot, container, DISPEL_SLOT, "HARMFUL", {
+			initializeFrame = function(button)
+				StyleAuraButton(button, true, slotOptions, false)
+				-- A slot is not laid out by the container; it sits where the boss icon does.
+				button:ClearAllPoints()
+				button:SetPoint("TOPLEFT", display, "TOPLEFT")
+			end,
+			candidateFilters = { includeDispelTypes = CopySet(dispelTypes) }
+		})
+		display.hasDispelSlot = ok or nil
+		if (ok) then
+			display.dispelTypes = CopySet(dispelTypes)
+			dispelDisplays[display] = true
+		end
+	end
 	display.container = container
 	display.containers = { container }
 	Mixin(display, GroupDisplayMixin)
+	display.SetBossDispellableOnly = SetBossDispellableOnly
+	display.SetDispelTypes = SetDispelTypes
 	display:SetDisplayUnit(unit)
 	return display
 end

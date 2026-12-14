@@ -144,7 +144,7 @@ end
 check(created.NativeAuras.groupKeys == nil, "primary viewport registers all groups for either layout")
 local nativeContainer
 local bossAnchor = { GetWidth = function() return 40 end, GetFrameLevel = function() return 5 end }
-run(slice(containers, "ns.PlayerAuraContainers.CreateBossDebuffDisplay = function", "-- Called from a group frame's PostUpdate"), {
+run(slice(containers, "local BOSS_GROUP, DISPEL_SLOT", "-- Called from a group frame's PostUpdate"), {
 	ns = ns, C_XMLUtil = { GetTemplateInfo = function() return true end }, GroupDisplayMixin = {},
 	SetMouseInputEnabled = function() end, Mixin = function() end,
 	CreateFrame = function(kind)
@@ -155,6 +155,13 @@ run(slice(containers, "ns.PlayerAuraContainers.CreateBossDebuffDisplay = functio
 		widget.SetFlowLayoutMaximumLineSize = function() end
 		widget.SetDisplayUnit = function(self, unit) self.unit = unit end
 		widget.AddAuraGroup = function(self, _, filter, options) self.filter, self.options = filter, options end
+		widget.AddAuraSlot = function(self, key, filter, options)
+			self.slot = { key = key, filter = filter, options = options }
+			return {}
+		end
+		widget.SetAuraSlotCandidateFilters = function(self, key, filters) self.slot.options.candidateFilters = filters end
+		widget.SetAuraGroupFilterString = function(self, key, filter) self.filter = filter end
+		widget.SetAuraGroupCandidateFilters = function(self, key, filters) self.options.candidateFilters = filters end
 		if (kind == "AuraContainer") then nativeContainer = widget end
 		return widget
 	end
@@ -164,6 +171,37 @@ check(bossDisplay.unit == "party1" and bossDisplay.point[2] == bossAnchor and bo
 	"native priority icon starts on the same anchor above the scanning icon")
 check(nativeContainer.filter == "HARMFUL" and nativeContainer.options.candidateFilters.isBossAura
 	and nativeContainer.options.maxFrameCount == 1, "native provider selects just one harmful boss aura")
+check(nativeContainer.slot == nil and not bossDisplay.hasDispelSlot, "without dispel types (Retail) there is no dispel slot")
+-- Forever (Neil, 2026-12-14): the game checks the dispel type itself, in combat too.
+local foreverDisplay = ns.PlayerAuraContainers.CreateBossDebuffDisplay({}, "raid4", bossAnchor, { Curse = true, Poison = true })
+local slot = nativeContainer.slot
+check(foreverDisplay.hasDispelSlot and slot and slot.filter == "HARMFUL"
+	and slot.options.candidateFilters.includeDispelTypes.Curse and slot.options.candidateFilters.includeDispelTypes.Poison
+	and not slot.options.candidateFilters.includeDispelTypes.Magic, "Forever Druid: the dispel slot takes Curse and Poison, not Magic")
+local forever = nativeContainer
+-- Boss debuffs only when you can remove them: by type on Forever.
+foreverDisplay:SetBossDispellableOnly(true)
+local bossTypes = forever.options.candidateFilters.includeDispelTypes
+check(forever.filter == "HARMFUL" and forever.options.candidateFilters.isBossAura and bossTypes
+	and bossTypes.Curse and not bossTypes.Magic, "Forever boss-only-if-dispellable filters the boss group by type")
+-- Remove Curse unlearned/learned: the slot and the boss group follow the new set.
+foreverDisplay:SetDispelTypes({ Poison = true })
+check(not forever.slot.options.candidateFilters.includeDispelTypes.Curse
+	and forever.slot.options.candidateFilters.includeDispelTypes.Poison, "a spellbook change refilters the slot")
+check(not forever.options.candidateFilters.includeDispelTypes.Curse, "and the boss group while boss-only is on")
+foreverDisplay:SetBossDispellableOnly(false)
+check(forever.filter == "HARMFUL" and forever.options.candidateFilters.includeDispelTypes == nil,
+	"switching boss-only off shows every boss debuff again")
+-- Elsewhere the game's "player can dispel" filter decides.
+bossDisplay:SetBossDispellableOnly(true)
+-- nativeContainer now points at the last container created; find the Retail one through the display.
+check(bossDisplay.container.filter == "HARMFUL|RAID" and bossDisplay.container.options.candidateFilters.isBossAura,
+	"Retail boss-only-if-dispellable uses HARMFUL|RAID")
+bossDisplay:SetBossDispellableOnly(false)
+check(bossDisplay.container.filter == "HARMFUL", "and back")
+local emptyDisplay = ns.PlayerAuraContainers.CreateBossDebuffDisplay({}, "raid4", bossAnchor, {})
+check(emptyDisplay.hasDispelSlot and next(nativeContainer.slot.options.candidateFilters.includeDispelTypes) == nil,
+	"cure spells not learned yet: the slot stays and shows nothing")
 frame.NativeBossDebuff = bossDisplay
 run(slice(containers, "ns.PlayerAuraContainers.UpdateGroupFrameUnit = function", "--[["), { ns = ns })
 for _, display in ipairs({ frame.NativeAuras, frame.NativeDebuffs, frame.NativeBossDebuff }) do

@@ -2096,6 +2096,103 @@ local DISPEL_PRIORITY = { Magic = 4, Curse = 3, Disease = 2, Poison = 1 }
 local DISPEL_CURVE_POINTS = { [0] = "none", "Magic", "Curse", "Disease", "Poison", "none" }
 local dispelColorCurve
 
+-- Forever only: what the player can remove there, from the cure spells they know, as
+-- Decursive and VuhDo do it (VuhDo's Forever table: Flavors/Forever/VuhDoDebuffData.lua).
+-- Forever's own "player can dispel" flag gave a Druid Magic debuffs (Neil, 2026-12-14),
+-- and a class table alone would show Curse to a Druid who has not learned Remove Curse.
+-- `true` means always: the Warlock's Felhunter (Devour Magic), as VuhDo has it.
+local FOREVER_CURE_SPELLS = {
+	DRUID = { Curse = { 2782 }, Poison = { 2893, 8946 } }, -- Remove Curse; Abolish/Cure Poison
+	MAGE = { Curse = { 475 } }, -- Remove Lesser Curse
+	PALADIN = { Magic = { 4987 }, Poison = { 4987, 1152 }, Disease = { 4987, 1152 } }, -- Cleanse; Purify
+	PRIEST = { Magic = { 527, 988 }, Disease = { 552, 528 } }, -- Dispel Magic; Abolish/Cure Disease
+	SHAMAN = { Poison = { 526 }, Disease = { 2870 } }, -- Cure Poison; Cure Disease
+	WARLOCK = { Magic = true }
+}
+local foreverCureSpells
+if (ns.IsForever and UnitClass) then
+	local _, playerClass = UnitClass("player")
+	foreverCureSpells = playerClass and FOREVER_CURE_SPELLS[playerClass]
+end
+API.ForeverCureSpells = foreverCureSpells -- read by /azdebug dispel
+
+-- The current set, rebuilt when the spellbook changes (API.RefreshForeverDispelTypes).
+local foreverDispelTypes
+
+local BuildForeverDispelTypes = function()
+	local types = {}
+	local isKnown = API.IsSpellKnownAnywhere -- Interrupts.lua, read at call time
+	for dispelType, spells in pairs(foreverCureSpells) do
+		if (spells == true) then
+			types[dispelType] = true
+		elseif (isKnown) then
+			for _, spellID in ipairs(spells) do
+				if (isKnown(spellID)) then
+					types[dispelType] = true
+					break
+				end
+			end
+		end
+	end
+	return types
+end
+
+-- Forgets the set; returns true when the next one differs (the caller refilters).
+API.RefreshForeverDispelTypes = function()
+	if (not foreverCureSpells) then
+		return false
+	end
+	local old = foreverDispelTypes
+	foreverDispelTypes = BuildForeverDispelTypes()
+	if (not old) then
+		return true
+	end
+	for dispelType in pairs(DISPEL_PRIORITY) do
+		if ((old[dispelType] == true) ~= (foreverDispelTypes[dispelType] == true)) then
+			return true
+		end
+	end
+	return false
+end
+
+local GetForeverDispelTypeSet = function()
+	if (not foreverCureSpells) then
+		return nil
+	end
+	if (not foreverDispelTypes) then
+		foreverDispelTypes = BuildForeverDispelTypes()
+	end
+	return foreverDispelTypes
+end
+
+-- Forever only: a fresh copy of the dispel types the player can remove now, for a native
+-- container's includeDispelTypes, which the game applies to secret types in combat as
+-- well. Empty when the class has cure spells but knows none yet; nil on other clients
+-- and for classes that cure nothing.
+API.GetForeverDispelTypes = function()
+	local set = GetForeverDispelTypeSet()
+	if (not set) then
+		return nil
+	end
+	local types = {}
+	for dispelType in pairs(set) do
+		types[dispelType] = true
+	end
+	return types
+end
+
+-- False only when the type can be read and the player cannot remove it on Forever.
+API.CanPlayerDispelType = function(dispelName)
+	local set = GetForeverDispelTypeSet()
+	if (not set or dispelName == nil or IsSecretValue(dispelName)) then
+		return true
+	end
+	if (not DISPEL_PRIORITY[dispelName]) then
+		return true
+	end
+	return set[dispelName] == true
+end
+
 local GetDispelColorCurve = function()
 	if (dispelColorCurve ~= nil) then
 		return dispelColorCurve or nil
@@ -2129,7 +2226,7 @@ API.GetPlayerDispellableDebuff = function(unit)
 	for _, auraInstanceID in ipairs(ids) do
 		if (type(auraInstanceID) == "number" and not IsSecretValue(auraInstanceID)) then
 			local okData, auraData = API.TryCall(auras.GetAuraDataByAuraInstanceID, unit, auraInstanceID)
-			if (okData and type(auraData) == "table") then
+			if (okData and type(auraData) == "table" and API.CanPlayerDispelType(auraData.dispelName)) then
 				local dispelName = auraData.dispelName
 				local priority = 0
 				if (not IsSecretValue(dispelName) and DISPEL_PRIORITY[dispelName]) then

@@ -105,6 +105,7 @@ local CreateRaidModule = function(spec)
 		showResurrect = true,
 		showTargetHighlight = true,
 		showPriorityDebuff = true,
+		bossDebuffsDispellableOnly = false, -- the big icon shows boss debuffs only when you can remove them
 		priorityDebuffScale = 100,
 		glowDispellableDebuffs = true, -- tint the frame by debuff type while you can dispel it
 		useClassColors = true,
@@ -239,6 +240,7 @@ local CreateRaidModule = function(spec)
 
 		return {
 			enabled = db.showPriorityDebuff ~= false,
+			bossDispellableOnly = db.bossDebuffsDispellableOnly == true,
 			scale = scalePercent / 100
 		}
 	end
@@ -303,7 +305,11 @@ local CreateRaidModule = function(spec)
 		if (frame.NativeBossDebuff) then
 			frame.NativeBossDebuff:SetScale(size / 40)
 			frame.NativeBossDebuff:SetDisplayEnabled(settings.enabled)
+			if (frame.NativeBossDebuff.SetBossDispellableOnly) then
+				frame.NativeBossDebuff:SetBossDispellableOnly(settings.bossDispellableOnly)
+			end
 		end
+		priorityDebuff.bossDispellableOnly = settings.bossDispellableOnly or nil
 
 		if (priorityDebuff.icon) then
 			priorityDebuff.icon:SetSize(size, size)
@@ -1052,7 +1058,10 @@ local CreateRaidModule = function(spec)
 		self.PriorityDebuff.PostUpdate = PriorityDebuff_PostUpdate
 		local auraContainers = ns.PlayerAuraContainers
 		if (auraContainers and auraContainers.CreateBossDebuffDisplay) then
-			self.NativeBossDebuff = auraContainers.CreateBossDebuffDisplay(overlay, unit, priorityDebuff)
+			self.NativeBossDebuff = auraContainers.CreateBossDebuffDisplay(overlay, unit, priorityDebuff,
+				ns.API.GetForeverDispelTypes and ns.API.GetForeverDispelTypes())
+			-- Forever: the native slot shows what the player can dispel; the scan keeps boss and custom.
+			priorityDebuff.nativeDispel = self.NativeBossDebuff and self.NativeBossDebuff.hasDispelSlot or nil
 		end
 		ApplyPriorityDebuffLayout(self, GetActiveSettings())
 		ns.API.CreatePrivateAuras(self, self.Health, spec.privateAuraSize, 3)

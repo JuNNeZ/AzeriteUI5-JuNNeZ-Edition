@@ -1692,6 +1692,13 @@ local GenerateOptions = function()
 			order = 138, type = "toggle", width = "full", set = setter, get = getter,
 			hidden = isdisabled
 		}
+		suboptions.args.bossDebuffsDispellableOnly = DisabledDesc({
+			name = L["Big debuff: boss debuffs only when you can remove them"],
+			desc = L["Boss debuffs normally take the big icon whatever their type, because they are raid mechanics to watch. Turn this on to show a boss debuff there only when you can remove it."],
+			order = 138.5, type = "toggle", width = "full", set = setter, get = getter,
+			hidden = isdisabled,
+			disabled = function(info) return not getoption(info, "showPriorityDebuff") end
+		}, IsOffReason(L["Show portrait debuff icon"]))
 		suboptions.args.AuraSize = {
 			name = L["Buff size"],
 			desc = L["Resize helpful party auras."],
@@ -1957,6 +1964,12 @@ local GenerateOptions = function()
 			end,
 			disabled = function(info) return not getoption(info, "showPriorityDebuff") end
 		}
+		suboptions.args.bossDebuffsDispellableOnly = DisabledDesc({
+			name = L["Big debuff: boss debuffs only when you can remove them"],
+			desc = L["Boss debuffs normally take the big icon whatever their type, because they are raid mechanics to watch. Turn this on to show a boss debuff there only when you can remove it."],
+			order = 14.5, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled,
+			disabled = function(info) return not getoption(info, "showPriorityDebuff") end
+		}, IsOffReason(L["Show big debuff"]))
 		suboptions.args.glowDispellableDebuffs = {
 			name = L["Glow frame for dispellable debuffs"],
 			desc = L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."],
@@ -2013,6 +2026,12 @@ local GenerateOptions = function()
 			end,
 			disabled = function(info) return not getoption(info, "showPriorityDebuff") end
 		}
+		suboptions.args.bossDebuffsDispellableOnly = DisabledDesc({
+			name = L["Big debuff: boss debuffs only when you can remove them"],
+			desc = L["Boss debuffs normally take the big icon whatever their type, because they are raid mechanics to watch. Turn this on to show a boss debuff there only when you can remove it."],
+			order = 14.5, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled,
+			disabled = function(info) return not getoption(info, "showPriorityDebuff") end
+		}, IsOffReason(L["Show big debuff"]))
 		suboptions.args.glowDispellableDebuffs = {
 			name = L["Glow frame for dispellable debuffs"],
 			desc = L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."],
