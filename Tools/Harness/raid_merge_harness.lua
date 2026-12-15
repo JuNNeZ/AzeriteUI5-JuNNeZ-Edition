@@ -68,7 +68,9 @@ local function NewNamespace()
 		API = setmetatable({
 			GetEffectiveScale = function() return 1 end,
 			GetMedia = function() return "" end,
-			GetFont = function() return {} end
+			GetFont = function() return {} end,
+			-- Components/UnitFrames/Functions.lua's guard, reading whatever UnitIsUnit the test installs.
+			SafeUnitIsUnit = function(a, b) return UnitIsUnit(a, b) == true end
 		}, AutoMT),
 		GetConfig = function(name)
 			if (name == "RaidFrames" or name == "Raid5Frames") then return { UnitSize = { 80, 40 } } end

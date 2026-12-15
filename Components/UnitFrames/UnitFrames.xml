@@ -13,6 +13,7 @@
 	<Script file="SpecIcons.lua"/>
 	<Script file="GroupSorting.lua"/>
 	<Script file="RangeFade.lua"/>
+	<Script file="PowerTicks.lua"/>
 
 	<Script file="Auras\AuraData.lua"/>
 	<Script file="Auras\AuraData_Forever.lua"/>

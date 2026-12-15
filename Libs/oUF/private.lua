@@ -30,6 +30,33 @@ function Private.unitExists(unit)
 	return unit and (UnitExists(unit) or UnitIsVisible(unit))
 end
 
+-- AzeriteUI: UnitIsUnit is SecretWhenUnitComparisonRestricted on both clients. Whether two
+-- tokens are the same unit, without ever testing a secret: the same token always is; other
+-- tokens only when C_Secrets.CanCompareUnitTokens allows it and the answer is readable
+-- (as oUF upstream's Private.unitIsUnit). Anything unreadable answers false.
+function Private.unitIsUnit(unit1, unit2)
+	if(unit1 == nil or unit2 == nil) then
+		return false
+	end
+	if(issecretvalue and (issecretvalue(unit1) or issecretvalue(unit2))) then
+		return false
+	end
+	if(unit1 == unit2) then
+		return true
+	end
+	if(C_Secrets and C_Secrets.CanCompareUnitTokens) then
+		local ok, canCompare = pcall(C_Secrets.CanCompareUnitTokens, unit1, unit2)
+		if(not ok or (issecretvalue and issecretvalue(canCompare)) or not canCompare) then
+			return false
+		end
+	end
+	local ok, same = pcall(UnitIsUnit, unit1, unit2)
+	if(not ok or (issecretvalue and issecretvalue(same))) then
+		return false
+	end
+	return same and true or false
+end
+
 local validator = CreateFrame('Frame')
 
 function Private.validateUnit(unit)

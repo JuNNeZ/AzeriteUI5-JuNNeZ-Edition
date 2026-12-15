@@ -248,7 +248,7 @@ local TargetHighlight_Update = function(self, event, unit, ...)
 	end
 	unit = unit or self.unit
 
-	if (UnitExists(unit) and UnitIsUnit(unit, "target")) then
+	if (UnitExists(unit) and ns.API.SafeUnitIsUnit(unit, "target")) then
 		-- Focus frame highlight should use the focus tint,
 		-- not the stronger target highlight tint.
 		element:SetVertexColor(unpack(element.colorFocus or element.colorTarget))

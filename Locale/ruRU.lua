@@ -567,6 +567,8 @@ L["Enemy player health bars use the player's class color, in PvP too."] = "По�
 L["Class colors for friendly players"] = "Цвета классов для дружественных игроков"
 L["Friendly player health bars use the player's class color. Not used while friendly players show names only."] = "Полосы здоровья дружественных игроков окрашены в цвет их класса. Не действует, пока у дружественных игроков показываются только имена."
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = "Использовать графику ледяного кристалла при активном стиле кристалла силы."
+L["Show energy and mana ticks"] = "Показывать тики энергии и маны"
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = "Искра поднимается по кристаллу силы или сфере маны и достигает верха, когда наступает следующий тик энергии или маны. Пока действует правило пяти секунд после траты маны, она поднимается один раз за эти пять секунд."
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = "Использовать исходное поведение аур рамки группы AzeriteUI. Отключите, чтобы создать собственный фильтр из пользовательских категорий ниже."
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = "Использовать фильтрацию строки игрока по умолчанию в AzeriteUI и смешанный стиль ярких/приглушённых аур. Отключите, чтобы создать собственный фильтр из пользовательских категорий ниже."
 L["Show debuffs only"] = "Показывать только отрицательные эффекты"
@@ -1405,6 +1407,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = "Подсвечивает рамку участника рейда цветом типа эффекта, пока на нём есть отрицательный эффект, который вы можете снять."
 L["Show pet experience"] = "Показывать опыт питомца"
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = "Показывает опыт питомца охотника тонкой полосой под рамкой питомца, пока он ещё может повышать уровень."
+L["Show pet power"] = "Показывать ресурс питомца"
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = "Показывает ману, концентрацию или энергию питомца тонкой полосой под его здоровьем."
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = "Панель меток"

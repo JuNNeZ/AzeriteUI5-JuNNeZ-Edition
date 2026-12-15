@@ -52,6 +52,14 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.63.0-JuNNeZ",
+		items = {
+			{ text = "Forever: a spark on the Power Crystal or Mana Orb shows when your next energy or mana tick is due.", page = "Unit Frames" },
+			{ text = "The pet frame shows your pet's mana, focus or energy under its health.", page = "Unit Frames" },
+			{ text = "Your castbar turns red and names who interrupted you." },
+		},
+	},
+	{
 		version = "5.62.0-JuNNeZ",
 		items = {
 			{ text = "Choose which parts the 25- and 40-player raid frames show, or keep only the basics with Nameplate only.", page = "Group Frames" },

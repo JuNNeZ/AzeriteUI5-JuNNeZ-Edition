@@ -198,6 +198,8 @@ local function build(forever)
 	ns.NewModule = function() return module end
 	ns.GetModule = function() return nil end
 	ns.oUF = {
+		-- Libs/oUF/private.lua's secret-safe UnitIsUnit (2026-12-15); readable here.
+		Private = { unitIsUnit = function(a, b) return env.UnitIsUnit(a, b) and true or false end },
 		AddElement = function(_, _, visibility, enable, disable)
 			ns.__element = { visibility = visibility, enable = enable, disable = disable }
 		end,

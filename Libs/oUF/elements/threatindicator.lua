@@ -30,6 +30,13 @@ A default texture will be applied if the widget is a Texture and doesn't have a 
 
 local _, ns = ...
 local oUF = ns.oUF
+
+-- AzeriteUI: the group APIs answer with secret values where the unit's identity is restricted
+-- (SecretWhenUnitIdentityRestricted / ...ThreatStateRestricted, both clients). A secret is read
+-- as "not shown" instead of being tested, as oUF upstream does.
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
 local Private = oUF.Private
 
 local unitExists = Private.unitExists
@@ -57,6 +64,10 @@ local function Update(self, event, unit)
 		else
 			status = UnitThreatSituation(unit)
 		end
+	end
+
+	if(IsSecret(status)) then
+		status = nil
 	end
 
 	local color

@@ -64,6 +64,9 @@ ns.RegisterConfig("PetFrame", {
 	HealthBarSparkMap = barSparkMap,
 	PetExperienceSize = { 112, 3 }, -- Forever hunters: pet XP under the health bar (Pet.lua)
 	PetExperienceOffset = { 0, -9 },
+	PetPowerSize = { 112, 3 }, -- the pet's mana/focus/energy under the health bar (Pet.lua); XP moves below it
+	PetPowerOffset = { 0, -9 },
+	PetPowerGap = 2,
 	HealthAbsorbColor = { 1, 1, 1, .5 },
 	HealthCastOverlayColor = { 1, 1, 1, .5 },
 

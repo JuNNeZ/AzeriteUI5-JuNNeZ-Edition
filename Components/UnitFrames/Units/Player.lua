@@ -115,6 +115,7 @@ local defaults = { profile = ns:Merge({
 	playerAuraSeparateDebuffsMax = 8,
 	showCastbar = true,
 	showPowerValue = true,
+	showPowerTicks = false, -- Forever only: energy/mana tick spark (Components/UnitFrames/PowerTicks.lua)
 	powerValueCombatDriven = false,
 	PowerValueFormat = "short",
 	powerValueTextScale = 100,
@@ -3727,6 +3728,10 @@ local style = function(self, unit)
 
 	self.ManaOrb = mana
 	self.ManaOrb.Override = ns.API.UpdateManaOrb
+	-- Forever energy/mana ticks over the crystal and orb (no-op elsewhere).
+	if (ns.PowerTicks) then
+		ns.PowerTicks.Attach(self)
+	end
 	self.ManaOrb.PostUpdate = Mana_PostUpdate
 	self.ManaOrb.GetDisplayPowerType = GetManaOrbPowerType
 	self.ManaOrb.ForceUpdate = function(element)
@@ -4108,6 +4113,10 @@ PlayerFrameMod.Update = function(self)
 	end
 
 	UpdatePlayerHealthPercentVisibility(self.frame)
+
+	if (ns.PowerTicks) then
+		ns.PowerTicks.SetEnabled(self.frame, self.db.profile.showPowerTicks)
+	end
 
 	if (UsePlayerIceCrystal()) then
 		self.frame.Power.colorPower = false

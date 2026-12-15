@@ -153,7 +153,7 @@ local UpdateFrame = function(frame)
 
 	-- You are always within your own range, and a disconnected member has no
 	-- position to measure. Both would otherwise read as permanently far away.
-	if (UnitIsUnit(unit, "player") or not UnitIsConnected(unit)) then
+	if (ns.API.SafeUnitIsUnit(unit, "player") or not UnitIsConnected(unit)) then
 		return ApplyAlpha(frame, element, insideAlpha)
 	end
 

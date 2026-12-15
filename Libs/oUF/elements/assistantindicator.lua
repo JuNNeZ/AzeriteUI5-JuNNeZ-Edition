@@ -25,6 +25,13 @@ A default texture will be applied if the widget is a Texture and doesn't have a 
 local _, ns = ...
 local oUF = ns.oUF
 
+-- AzeriteUI: the group APIs answer with secret values where the unit's identity is restricted
+-- (SecretWhenUnitIdentityRestricted / ...ThreatStateRestricted, both clients). A secret is read
+-- as "not shown" instead of being tested, as oUF upstream does.
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
+
 local function Update(self, event)
 	local element = self.AssistantIndicator
 	local unit = self.unit
@@ -38,7 +45,17 @@ local function Update(self, event)
 		element:PreUpdate()
 	end
 
-	local isAssistant = UnitInRaid(unit) and UnitIsGroupAssistant(unit) and not UnitIsGroupLeader(unit)
+	local isAssistant = false
+	local inRaid = UnitInRaid(unit)
+	if(not IsSecret(inRaid) and inRaid) then
+		local isLeader = UnitIsGroupLeader(unit)
+		if(not IsSecret(isLeader) and not isLeader) then
+			isAssistant = UnitIsGroupAssistant(unit)
+			if(IsSecret(isAssistant)) then
+				isAssistant = false
+			end
+		end
+	end
 	if(isAssistant) then
 		element:Show()
 	else

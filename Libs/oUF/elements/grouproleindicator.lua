@@ -25,6 +25,13 @@ A default texture will be applied if the widget is a Texture and doesn't have a 
 local _, ns = ...
 local oUF = ns.oUF
 
+-- AzeriteUI: the group APIs answer with secret values where the unit's identity is restricted
+-- (SecretWhenUnitIdentityRestricted / ...ThreatStateRestricted, both clients). A secret is read
+-- as "not shown" instead of being tested, as oUF upstream does.
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
+
 -- originally sourced from Blizzard_Deprecated/Deprecated_10_1_5.lua
 local function GetTexCoordsForRoleSmallCircle(role)
 	if(role == 'TANK') then
@@ -49,6 +56,9 @@ local function Update(self, event)
 	end
 
 	local role = UnitGroupRolesAssigned(self.unit)
+	if(IsSecret(role)) then
+		role = nil
+	end
 	if(role == 'TANK' or role == 'HEALER' or role == 'DAMAGER') then
 		element:SetTexCoord(GetTexCoordsForRoleSmallCircle(role))
 		element:Show()

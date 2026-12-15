@@ -557,6 +557,8 @@ L["Enemy player health bars use the player's class color, in PvP too."] = "敵�
 L["Class colors for friendly players"] = "友方玩家使用職業顏色"
 L["Friendly player health bars use the player's class color. Not used while friendly players show names only."] = "友方玩家的生命條使用其職業顏色。友方玩家僅顯示名稱時不生效。"
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = "當能量水晶樣式啟用時使用冰晶美術。"
+L["Show energy and mana ticks"] = "顯示能量和法力跳數"
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = "一道火花沿能量水晶或法力球上升，在下一次能量或法力跳動到來時到達頂端。消耗法力後的五秒規則期間，它會在這五秒內上升一次。"
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = "使用原始AzeriteUI隊伍框架光環行為。若想從下方自訂類別建立自己的過濾器，請關閉此選項。"
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = "使用AzeriteUI預設的玩家列過濾與明暗混合光環樣式。若想從下方自訂類別建立自己的過濾器，請關閉此選項。"
 L["Show debuffs only"] = "僅顯示減益效果"
@@ -1405,6 +1407,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = "當團隊成員身上有你可以驅散的減益效果時，以減益類型顏色高亮其團隊框架。"
 L["Show pet experience"] = "顯示寵物經驗"
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = "當你的獵人寵物仍可升級時，在寵物框架下方以細條顯示其經驗。"
+L["Show pet power"] = "顯示寵物能量"
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = "在寵物生命值下方以細條顯示其法力、集中值或能量。"
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = "標記工具列"

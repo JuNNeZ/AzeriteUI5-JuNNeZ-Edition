@@ -206,7 +206,7 @@ GroupSorting.GetRaidUnitOrder = function(mode, direction, count, includePlayer)
 	for i = 1, MAX_RAID_UNITS do
 		local unit = "raid"..i
 		if (UnitExists(unit)) then
-			if (UnitIsUnit(unit, "player")) then
+			if (ns.API.SafeUnitIsUnit(unit, "player")) then
 				playerIndex = i
 				if (includePlayer) then
 					table_insert(entries, { unit = unit, index = i })

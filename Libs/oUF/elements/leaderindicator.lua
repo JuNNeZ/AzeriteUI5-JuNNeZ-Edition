@@ -25,6 +25,13 @@ This element updates by changing the texture.
 local _, ns = ...
 local oUF = ns.oUF
 
+-- AzeriteUI: the group APIs answer with secret values where the unit's identity is restricted
+-- (SecretWhenUnitIdentityRestricted / ...ThreatStateRestricted, both clients). A secret is read
+-- as "not shown" instead of being tested, as oUF upstream does.
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
+
 local function Update(self, event)
 	local element = self.LeaderIndicator
 	local unit = self.unit
@@ -53,6 +60,9 @@ local function Update(self, event)
 		isLeader = UnitIsGroupLeader(unit)
 	else
 		isLeader = UnitLeadsAnyGroup(unit)
+	end
+	if(IsSecret(isLeader)) then
+		isLeader = false
 	end
 
 	if(isLeader) then

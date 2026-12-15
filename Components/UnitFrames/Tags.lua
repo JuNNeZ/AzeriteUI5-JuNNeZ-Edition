@@ -1269,7 +1269,7 @@ else
 	end
 end
 
-Events[prefix("*:Health")] = "UNIT_HEALTH UNIT_MAXHEALTH PLAYER_FLAGS_CHANGED UNIT_CONNECTION GROUP_ROSTER_UPDATE"
+Events[prefix("*:Health")] = "UNIT_HEALTH UNIT_MAXHEALTH PLAYER_FLAGS_CHANGED UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE GROUP_ROSTER_UPDATE"
 Methods[prefix("*:Health")] = function(unit, realUnit, ...)
 	local useSmart, useFull, hideStatus, showAFK = getargs(...)
 	local isDead = SafeBoolean(UnitIsDeadOrGhost(unit), false)
@@ -1329,7 +1329,7 @@ Methods[prefix("*:Health")] = function(unit, realUnit, ...)
 	end
 end
 
-Events[prefix("*:HealthCurrent")] = "UNIT_HEALTH UNIT_MAXHEALTH PLAYER_FLAGS_CHANGED UNIT_CONNECTION GROUP_ROSTER_UPDATE"
+Events[prefix("*:HealthCurrent")] = "UNIT_HEALTH UNIT_MAXHEALTH PLAYER_FLAGS_CHANGED UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE GROUP_ROSTER_UPDATE"
 Methods[prefix("*:HealthCurrent")] = function(unit, realUnit, ...)
 	local _, _, hideStatus, showAFK = getargs(...)
 	local isDead = SafeBoolean(UnitIsDeadOrGhost(unit), false)
@@ -1355,7 +1355,7 @@ Methods[prefix("*:HealthCurrent")] = function(unit, realUnit, ...)
 	end
 end
 
-Events[prefix("*:HealthPercent")] = "UNIT_HEALTH UNIT_MAXHEALTH PLAYER_FLAGS_CHANGED UNIT_CONNECTION"
+Events[prefix("*:HealthPercent")] = "UNIT_HEALTH UNIT_MAXHEALTH PLAYER_FLAGS_CHANGED UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE"
 Methods[prefix("*:HealthPercent")] = function(unit)
 	_tagFrame = _FRAME
 	if (UnitIsDeadOrGhost(unit) or not UnitIsConnected(unit)) then
@@ -1828,17 +1828,18 @@ Methods[prefix("*:Rare:Suffix")] = function(unit)
 	return r and " "..r
 end
 
-Events[prefix("*:Dead")] = "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION"
+Events[prefix("*:Dead")] = "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE"
 Methods[prefix("*:Dead")] = function(unit)
 	return UnitIsConnected(unit) and UnitIsDeadOrGhost(unit) and L_DEAD
 end
 
-Events[prefix("*:Offline")] = "UNIT_CONNECTION"
+-- UNIT_CONNECTION is unreliable on 12.x (oUF issue 818); oUF upstream and ElvUI add the party events.
+Events[prefix("*:Offline")] = "UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE"
 Methods[prefix("*:Offline")] = function(unit)
 	return not UnitIsConnected(unit) and L_OFFLINE
 end
 
-Events[prefix("*:DeadOrOffline")] = "UNIT_CONNECTION UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION"
+Events[prefix("*:DeadOrOffline")] = "UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE UNIT_HEALTH UNIT_MAXHEALTH"
 Methods[prefix("*:DeadOrOffline")] = function(unit)
 	return not UnitIsConnected(unit) and L_OFFLINE or UnitIsDeadOrGhost(unit) and L_DEAD
 end

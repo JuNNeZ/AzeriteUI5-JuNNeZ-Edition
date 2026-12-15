@@ -130,7 +130,7 @@ for _, class in ipairs({"ROGUE", "DRUID", "PALADIN"}) do
 	local element
 	ns.oUF = { AddElement = function(_, _, update, enable, disable)
 		element = { update = update, enable = enable, disable = disable }
-	end }
+	end, Private = { unitIsUnit = function(a, b) return env.UnitIsUnit(a, b) and true or false end } }
 	run("Libs/oUF/elements/classpower.lua", env, ns)
 	if class == "PALADIN" then
 		check(element == nil, "Holy Power omitted on Forever")

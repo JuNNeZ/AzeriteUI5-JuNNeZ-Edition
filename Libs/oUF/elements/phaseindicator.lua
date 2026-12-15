@@ -36,6 +36,13 @@ OnEnter and/or OnLeave handlers.
 local _, ns = ...
 local oUF = ns.oUF
 
+-- AzeriteUI: the group APIs answer with secret values where the unit's identity is restricted
+-- (SecretWhenUnitIdentityRestricted / ...ThreatStateRestricted, both clients). A secret is read
+-- as "not shown" instead of being tested, as oUF upstream does.
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
+
 --[[ Override: PhaseIndicator:UpdateTooltip()
 Used to populate the tooltip when the widget is hovered.
 
@@ -81,6 +88,9 @@ local function Update(self, event, unit)
 	-- BUG: UnitPhaseReason returns wrong data for friendly NPCs in phased scenarios like WM or Chromie Time
 	-- https://github.com/Stanzilla/WoWUIBugs/issues/49
 	local phaseReason = UnitIsPlayer(unit) and UnitIsConnected(unit) and UnitPhaseReason(unit) or nil
+	if(IsSecret(phaseReason)) then
+		phaseReason = nil
+	end
 	if(phaseReason) then
 		element:Show()
 	else

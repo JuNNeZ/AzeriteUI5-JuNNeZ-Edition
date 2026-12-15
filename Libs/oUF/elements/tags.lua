@@ -210,7 +210,10 @@ local tagStrings = {
 	['group'] = [[function(unit)
 		if(IsInRaid()) then
 			for index = 1, GetNumGroupMembers() do
-				if(UnitIsUnit(unit, 'raid' .. index)) then
+				-- AzeriteUI: UnitIsUnit can be secret; only a readable answer counts.
+				local raidUnit = 'raid' .. index
+				local same = (not (C_Secrets and C_Secrets.CanCompareUnitTokens) or C_Secrets.CanCompareUnitTokens(unit, raidUnit)) and UnitIsUnit(unit, raidUnit)
+				if(not (issecretvalue and issecretvalue(same)) and same) then
 					local _, _, group = GetRaidRosterInfo(index)
 					return group
 				end
@@ -527,7 +530,7 @@ local tagEvents = {
 	['missinghp']           = 'UNIT_HEALTH UNIT_MAXHEALTH',
 	['missingpp']           = 'UNIT_MAXPOWER UNIT_POWER_UPDATE',
 	['name']                = 'UNIT_NAME_UPDATE',
-	['offline']             = 'UNIT_HEALTH UNIT_CONNECTION',
+	['offline']             = 'UNIT_HEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE',
 	['perhp']               = 'UNIT_HEALTH UNIT_MAXHEALTH',
 	['perpp']               = 'UNIT_MAXPOWER UNIT_POWER_UPDATE',
 	['plus']                = 'UNIT_CLASSIFICATION_CHANGED',
@@ -539,7 +542,7 @@ local tagEvents = {
 	['shortclassification'] = 'UNIT_CLASSIFICATION_CHANGED',
 	['smartlevel']          = 'UNIT_LEVEL PLAYER_LEVEL_UP UNIT_CLASSIFICATION_CHANGED',
 	['soulshards']          = 'UNIT_POWER_UPDATE',
-	['status']              = 'UNIT_HEALTH PLAYER_UPDATE_RESTING UNIT_CONNECTION',
+	['status']              = 'UNIT_HEALTH PLAYER_UPDATE_RESTING UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE',
 	['threat']              = 'UNIT_THREAT_SITUATION_UPDATE',
 	['threatcolor']         = 'UNIT_THREAT_SITUATION_UPDATE',
 }

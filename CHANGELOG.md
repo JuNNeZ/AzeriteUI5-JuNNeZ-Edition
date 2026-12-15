@@ -10,6 +10,29 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.63.0-JuNNeZ (2026-12-15) - Ticks, Pet Power and Interrupted Casts
+
+### Highlights
+
+- **New on Forever: energy and mana ticks** (`/az -> Unit Frames -> Player -> Show energy and mana ticks`, off by default). A spark climbs the Power Crystal or the Mana Orb and reaches the top when your next energy or mana tick is due. After you spend mana it climbs once in gold over the five-second rule. Ability costs do not reset it, and it hides at full mana and for rage.
+- **New: a power bar on the pet frame** (`/az -> Unit Frames -> Pet -> Show pet power`, on by default). A thin bar under the pet's health shows its mana, focus or energy, such as a Warlock imp's mana. On Forever the hunter pet XP bar moves down under it.
+- **You can see when your own cast is interrupted.** The player castbar used to hold a stopped cast in its normal colour with the timer frozen, so it looked finished. It now turns red for half a second and reads "Interrupted by" with the name of whoever interrupted you, or just "Interrupted"; a failed cast turns red too.
+- **Single-Button Assistant shows the spell it suggests.** With Assisted Highlight off, the icon on our action bars could stay on an old suggestion. It now follows the suggestion within about a fifth of a second.
+- **Offline group members grey out reliably.** Party and raid frames, their health and power colour, "Offline" text and range fade now also react to the game's party member enable and disable events, because the usual connection event is unreliable on WoW 12.
+- **The extra action button cooldown shows in combat.** AzeriteUI no longer resizes Blizzard's cooldown on the extra action and zone ability buttons; the game only shows that cooldown in combat when no addon has resized it. The countdown numbers stay, and the dark swipe is off so it does not spill over the ring.
+
+### Development
+
+- Went through the unit frames for game answers that WoW 12 and Forever can hide from addons, such as who the leader is, a unit's role, phase, threat, class and GUID, and whether two units are the same. Leader, assistant, role, phase and threat icons, portraits, target and focus outlines, class power, runes, stagger, the extra mana bar, the resting icon, master looter, raid sorting, range fade and the `[group]` tag now treat a hidden answer as "no" or "unknown" instead of raising a Lua error. The checks follow what the current oUF does upstream.
+- Compared each fix with other UIs first: DiabolicUI3 for the extra button cooldown, oUF and ElvUI for offline members, ElvUI's regen timing for the ticks, EllesmereUI for the Single-Button Assistant icon and Blizzard's own castbar for interrupts. The tick spark never reads your power, which Forever hides; it times ticks from power update events instead.
+- Added offline test harnesses for each change. Each one fails against the previous release and catches deliberate breakages of the fix.
+
+### Access and known limits
+
+- Validated offline only; all of it is still owed in game. The ticks need checking on a Forever rogue or cat and a mana user, the pet power bar on an imp, a hunter pet and a ghoul, and the interrupted text against a mob's interrupt.
+- In rated PvP and arena, where the game hides more, some icons and portraits may stay hidden or on their plain fallback rather than show wrong information.
+- The interrupted castbar has no glow or shake yet; that waits for AzeriteUI art.
+
 ## 5.62.5-JuNNeZ (2026-12-14) - Party Updates and Micro Alerts
 
 ### Highlights

@@ -24,7 +24,7 @@ UnitIsUnit = function(a, b) return a == b end
 local element
 local ns = { IsForever = true, oUF = { AddElement = function(_, name, update, enable, disable)
 	element = { name = name, update = update, enable = enable, disable = disable }
-end } }
+end, Private = { unitIsUnit = function(a, b) return UnitIsUnit(a, b) and true or false end } } }
 assert(loadfile(root .. "/Libs/oUF/elements/masterlooterindicator.lua"))("AzeriteUI5_JuNNeZ_Edition", ns)
 check(element and element.name == "MasterLooterIndicator", "element registered")
 

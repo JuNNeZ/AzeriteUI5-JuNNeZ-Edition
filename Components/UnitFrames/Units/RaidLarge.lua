@@ -705,6 +705,10 @@ local CreateRaidModule = function(spec)
 		end
 
 		local role = UnitGroupRolesAssigned(self.unit)
+		-- A secret role (identity-restricted unit) hides the plate instead of indexing with it.
+		if (issecretvalue and issecretvalue(role)) then
+			role = nil
+		end
 
 		-- These frames carry no portrait, so the role plate is the only round slot
 		-- the specialization icon can occupy. It says everything the role art said
@@ -777,10 +781,10 @@ local CreateRaidModule = function(spec)
 		local profile = RaidMod.presetSettings or RaidMod.db and RaidMod.db.profile or defaults.profile
 		if (profile.showTargetHighlight == false) then
 			element:Hide()
-		elseif (UnitIsUnit(unit, "target")) then
+		elseif (ns.API.SafeUnitIsUnit(unit, "target")) then
 			element:SetVertexColor(unpack(element.colorTarget))
 			element:Show()
-		elseif (UnitIsUnit(unit, "focus")) then
+		elseif (ns.API.SafeUnitIsUnit(unit, "focus")) then
 			element:SetVertexColor(unpack(element.colorFocus))
 			element:Show()
 		else

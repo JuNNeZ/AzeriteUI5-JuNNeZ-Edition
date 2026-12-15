@@ -119,14 +119,16 @@ ExtraButtons.UpdateButton = function(self, button)
 
 	local cooldown = button.cooldown or button.Cooldown
 	if (cooldown) then
+		-- WoW 12.1: the size and anchors of this cooldown are Blizzard's and stay so.
+		-- Blizzard feeds it with SetCooldown(start, duration, modRate), whose arguments
+		-- are allowed secret only when untainted; in combat the secret duration reaches
+		-- only a cooldown no addon has resized or re-anchored, and nothing showed
+		-- otherwise (DiabolicUI3 found and fixed it the same way). Left at Blizzard's
+		-- size (the button minus 2px) a swipe would cover the ring around our 44px icon,
+		-- so the swipe is off and the countdown numbers carry the cooldown.
 		cooldown:SetFrameLevel(button:GetFrameLevel() + 1)
-		cooldown:SetSize(unpack(db.ExtraButtonCooldownSize))
-		cooldown:ClearAllPoints()
-		cooldown:SetPoint(unpack(db.ExtraButtonCooldownPosition))
 		cooldown:SetReverse(false)
-		cooldown:SetSwipeTexture(m)
-		cooldown:SetSwipeColor(unpack(db.ExtraButtonCooldownColor))
-		cooldown:SetDrawSwipe(true)
+		cooldown:SetDrawSwipe(false)
 		cooldown:SetBlingTexture(b, 0, 0, 0, 0)
 		cooldown:SetDrawBling(false)
 		cooldown:SetEdgeTexture(b)
@@ -144,11 +146,9 @@ ExtraButtons.UpdateButton = function(self, button)
 
 		RegisterCooldown(cooldown, cooldownCount)
 
-		hooksecurefunc(cooldown, "SetSwipeTexture", function(c,t) if t ~= m then c:SetSwipeTexture(m) end end)
 		hooksecurefunc(cooldown, "SetBlingTexture", function(c,t) if t ~= b then c:SetBlingTexture(b,0,0,0,0) end end)
 		hooksecurefunc(cooldown, "SetEdgeTexture", function(c,t) if t ~= b then c:SetEdgeTexture(b) end end)
-		hooksecurefunc(cooldown, "SetSwipeColor", function(c,r,g,b,a) if not a or a>.76 then c:SetSwipeColor(r,g,b,.75) end end)
-		hooksecurefunc(cooldown, "SetDrawSwipe", function(c,h) if not h then c:SetDrawSwipe(true) end end)
+		hooksecurefunc(cooldown, "SetDrawSwipe", function(c,h) if h then c:SetDrawSwipe(false) end end)
 		hooksecurefunc(cooldown, "SetDrawBling", function(c,h) if h then c:SetDrawBling(false) end end)
 		hooksecurefunc(cooldown, "SetDrawEdge", function(c,h) if h then c:SetDrawEdge(false) end end)
 		hooksecurefunc(cooldown, "SetHideCountdownNumbers", function(c,h) if h then c:SetHideCountdownNumbers(false) end end)

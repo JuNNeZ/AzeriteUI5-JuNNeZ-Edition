@@ -200,7 +200,7 @@ local GetSubgroupNameListWithoutPlayer = function(profile)
 
 	local playerIndex, playerSubgroup
 	for i = 1, numMembers do
-		if (UnitIsUnit("raid"..i, "player")) then
+		if (ns.API.SafeUnitIsUnit("raid"..i, "player")) then
 			local _, _, subgroup = GetRaidRosterInfo(i)
 			playerIndex = i
 			-- Same fallback as GetActiveGroupFilter. Instanced PvP has been known to
@@ -1030,6 +1030,10 @@ local GroupRoleIndicator_Override = function(self, event)
 	end
 
 	local role = UnitGroupRolesAssigned(self.unit)
+	-- A secret role (identity-restricted unit) hides the plate instead of indexing with it.
+	if (issecretvalue and issecretvalue(role)) then
+		role = nil
+	end
 	if (role and element[role]) then
 		element.Icon:SetTexture(element[role])
 		element:Show()
@@ -1130,10 +1134,10 @@ local TargetHighlight_Update = function(self, event, unit, ...)
 	local element = self.TargetHighlight
 	unit = unit or self.unit
 
-	if (UnitIsUnit(unit, "target")) then
+	if (ns.API.SafeUnitIsUnit(unit, "target")) then
 		element:SetVertexColor(unpack(element.colorTarget))
 		element:Show()
-	elseif (UnitIsUnit(unit, "focus")) then
+	elseif (ns.API.SafeUnitIsUnit(unit, "focus")) then
 		element:SetVertexColor(unpack(element.colorFocus))
 		element:Show()
 	else
@@ -1837,6 +1841,9 @@ local style = function(self, unit, asPlayer)
 	self:RegisterEvent("PLAYER_TARGET_CHANGED", UnitFrame_OnEvent, true)
 	self:RegisterEvent("UNIT_AURA", UnitFrame_OnEvent)
 	self:RegisterEvent("UNIT_CONNECTION", UnitFrame_OnEvent)
+	-- UNIT_CONNECTION is unreliable on 12.x (oUF issue 818); the party events cover a disconnect.
+	self:RegisterEvent("PARTY_MEMBER_ENABLE", UnitFrame_OnEvent)
+	self:RegisterEvent("PARTY_MEMBER_DISABLE", UnitFrame_OnEvent)
 	self:RegisterEvent("PLAYER_FLAGS_CHANGED", UnitFrame_OnEvent)
 	if (self.NativeAuras) then
 		-- Either range edge can trigger a native refresh. The event's

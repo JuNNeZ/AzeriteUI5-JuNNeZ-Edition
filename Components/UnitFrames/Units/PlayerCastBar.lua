@@ -374,6 +374,41 @@ local Cast_Update = function(element, unit)
 
 end
 
+-- An interrupted or failed cast stays up for timeToHold seconds, filled, with oUF's
+-- localized Interrupted/Failed text (Libs/oUF/elements/castbar.lua CastFail/CastStop).
+-- Here it turns red, and the timer text stops, so it reads as stopped, not finished.
+-- The next cast's PostCastStart (Cast_Update) puts the colour back.
+local Cast_PostCastFail = function(element, unit)
+	element:SetStatusBarColor(unpack(Colors.red))
+	element.Backdrop:Show()
+	if (element.Time) then element.Time:SetText("") end
+	if (element.Delay) then element.Delay:SetText("") end
+end
+
+-- "Interrupted by <name>" as Blizzard's castbar says it (CastingBarMixin:GetInterruptText).
+-- Your own interrupt event is not secret, but the name may be: it only goes to the widget.
+local Cast_PostCastInterrupted = function(element, unit, interruptedBy)
+	Cast_PostCastFail(element, unit)
+	local text = element.Text
+	local format = SPELL_INTERRUPTED_BY
+	if (not text or type(format) ~= "string" or type(UnitNameFromGUID) ~= "function") then
+		return
+	end
+	local secretGUID = issecretvalue and issecretvalue(interruptedBy)
+	if (not secretGUID and (type(interruptedBy) ~= "string" or interruptedBy == "")) then
+		return
+	end
+	local ok, name = pcall(UnitNameFromGUID, interruptedBy)
+	if (not ok) then
+		return
+	end
+	if (issecretvalue and issecretvalue(name)) then
+		text:SetFormattedText(format, name)
+	elseif (type(name) == "string" and name ~= "") then
+		text:SetFormattedText(format, name)
+	end
+end
+
 -- Frame Script Handlers
 --------------------------------------------
 local style = function(self, unit)
@@ -512,8 +547,10 @@ local style = function(self, unit)
 	cast.CustomTimeText = Cast_CustomTimeText
 	cast.PostCastInterruptible = Cast_Update
 	cast.PostCastStart = Cast_Update
-	--cast.PostCastInterrupted = Cast_PostCastInterrupted -- TODO: needs custom glow asset
-	--cast.PostCastFail = Cast_PostCastFail -- TODO: needs custom glow asset
+	-- Red and held on interrupt/fail (peer audit 2026-12-15). The glow/shake above stays
+	-- off until it has AzeriteUI art.
+	cast.PostCastInterrupted = Cast_PostCastInterrupted
+	cast.PostCastFail = Cast_PostCastFail
 
 	self.Castbar = cast
 	ns.API.CreateCastBarSpark(cast) -- rides the fill edge for every cast (Functions.lua)

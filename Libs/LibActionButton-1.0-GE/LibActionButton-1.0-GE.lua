@@ -1,7 +1,7 @@
 -- License: LICENSE.txt
 
 local MAJOR_VERSION = "LibActionButton-1.0-GE"
-local MINOR_VERSION = 83 -- release held keys for regular action slots
+local MINOR_VERSION = 84 -- Single-Button Assistant icon follows the suggestion
 
 -- Whether secure handler snippets compile on this client.
 --
@@ -208,6 +208,7 @@ local Update, UpdateButtonState, UpdateUsable, UpdateCount, UpdateCooldown, Upda
 local StartFlash, StopFlash, UpdateFlash, UpdateHotkeys, UpdateRangeTimer, UpdateOverlayGlow
 local UpdateFlyout, ShowGrid, HideGrid, UpdateGrid, SetupSecureSnippets, WrapOnClick
 local ShowOverlayGlow, HideOverlayGlow
+local GetAssistedIconTexture, WatchAssistedIcon -- AzeriteUI: Single-Button Assistant icon
 local ClearChargeCooldown
 local UpdateRange -- Sezz
 
@@ -1900,7 +1901,7 @@ function OnEvent(_, event, arg1, arg2, arg3, arg4)
 		end
 	elseif event == "UNIT_MODEL_CHANGED" then
 		for button in next, ActiveButtons do
-			local texture = button:GetTexture()
+			local texture = GetAssistedIconTexture(button)
 			if texture then
 				button.icon:SetTexture(texture)
 			end
@@ -2558,8 +2559,8 @@ function Update(self, which)
 		end
 	end
 
-	-- Update icon and hotkey
-	local texture = self:GetTexture()
+	-- Update icon and hotkey (the assistant shows its suggestion, see GetAssistedIconTexture)
+	local texture = GetAssistedIconTexture(self)
 	if texture then
 		self:SetScript("OnUpdate", Generic.OnUpdate)
 		self.icon:SetTexture(texture)
@@ -2672,6 +2673,95 @@ function Generic:UpdateLocal()
 -- dummy function the other button types can override for special updating
 end
 
+-- AzeriteUI: the Single-Button Assistant icon.
+-- The assistant's slot texture only changes when the game refreshes the slot.
+-- Blizzard's own buttons do that from the rotation template's OnUpdate, which calls
+-- C_ActionBar.ForceUpdateAction; that path is off for our buttons (see
+-- UpdateAssistedCombatRotationFrame) and must stay off. Nothing else fires when the
+-- suggestion changes, so the icon lagged until the next button state event.
+-- Like EllesmereUI, ask for the suggested spell on a short timer while an assistant
+-- button exists and repaint its icon only when the suggestion changes.
+-- C_AssistedCombat.GetNextCastSpell returns a plain spell ID (no SecretReturns on
+-- either client), so comparing it is safe. The timer stops with the last button.
+local GetNextCastSpell = C_AssistedCombat and C_AssistedCombat.GetNextCastSpell
+local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture
+local AssistIconButtons = {}
+local assistIconSpell -- last suggestion seen by the timer
+local assistIconElapsed, assistIconRate = 0, .2
+
+local function IsAssistedIconButton(button)
+	return button._state_type == "action" and button.config and button.config.actionButtonUI
+		and IsAssistedCombatAction(button._state_action) and true or false
+end
+
+-- Suggested spell's icon, else the slot's own texture.
+function GetAssistedIconTexture(self)
+	if GetNextCastSpell and GetSpellTexture and IsAssistedIconButton(self) then
+		local spellID = assistIconSpell
+		if spellID == nil then
+			spellID = GetNextCastSpell(false)
+		end
+		if spellID then
+			local texture = GetSpellTexture(spellID)
+			if texture then
+				return texture
+			end
+		end
+	end
+	return self:GetTexture()
+end
+
+local function AssistIcon_OnUpdate(frame, elapsed)
+	assistIconElapsed = assistIconElapsed + elapsed
+	if assistIconElapsed < assistIconRate then
+		return
+	end
+	assistIconElapsed = 0
+
+	local spellID = GetNextCastSpell(false)
+	local changed = spellID ~= assistIconSpell
+	assistIconSpell = spellID
+
+	for button in next, AssistIconButtons do
+		if not IsAssistedIconButton(button) then
+			AssistIconButtons[button] = nil
+		elseif changed then
+			local texture = GetAssistedIconTexture(button)
+			if texture then
+				button.icon:SetTexture(texture)
+				button.icon:Show()
+			end
+		end
+	end
+
+	if not next(AssistIconButtons) then
+		assistIconSpell = nil
+		frame:Hide()
+	end
+end
+
+function WatchAssistedIcon(self)
+	if not (GetNextCastSpell and GetSpellTexture and IsAssistedIconButton(self)) then
+		return
+	end
+	AssistIconButtons[self] = true
+
+	local frame = lib.assistIconFrame
+	if not frame then
+		frame = CreateFrame("Frame")
+		frame:Hide()
+		lib.assistIconFrame = frame
+	end
+	frame:SetScript("OnUpdate", AssistIcon_OnUpdate)
+	if not frame:IsShown() then
+		-- Blizzard's own rate (assistedCombatIconUpdateRate, 0-1 s), kept within 0.1-1 s.
+		local rate = tonumber(GetCVar("assistedCombatIconUpdateRate")) or .2
+		assistIconRate = math.min(math.max(rate, .1), 1)
+		assistIconElapsed = 0
+		frame:Show()
+	end
+end
+
 function UpdateButtonState(self)
 	if (self:IsCurrentlyActive() or self:IsAutoRepeat()) and (not WoWRetail or not self.TargetReticleAnimFrame:IsShown()) then
 		self:SetChecked(true)
@@ -2685,13 +2775,14 @@ function UpdateButtonState(self)
 		UpdateAbilityInfo(self) -- lets clean that up
 		UpdateCooldown(self) -- update cooldown
 
-		local texture = self:GetTexture()
+		local texture = GetAssistedIconTexture(self)
 		if texture then
 			self.icon:SetTexture(texture)
 			self.icon:Show()
 		else
 			self.icon:Hide()
 		end
+		WatchAssistedIcon(self)
 	end
 
 	lib.callbacks:Fire("OnButtonState", self)

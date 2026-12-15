@@ -30,6 +30,7 @@ Only WoW Forever has master loot; on Retail the element does not enable.
 
 local _, ns = ...
 local oUF = ns.oUF
+local unitIsUnit = oUF.Private.unitIsUnit -- secret-safe UnitIsUnit (private.lua)
 
 local function Update(self, event)
 	local element = self.MasterLooterIndicator
@@ -59,7 +60,7 @@ local function Update(self, event)
 				looterUnit = 'raid' .. raidIndex
 			end
 
-			shouldShow = looterUnit and UnitIsUnit(unit, looterUnit) and true or false
+			shouldShow = looterUnit and unitIsUnit(unit, looterUnit) and true or false
 		end
 	end
 

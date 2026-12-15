@@ -567,6 +567,8 @@ L["Enemy player health bars use the player's class color, in PvP too."] = "적 �
 L["Class colors for friendly players"] = "아군 플레이어에 직업 색상 사용"
 L["Friendly player health bars use the player's class color. Not used while friendly players show names only."] = "아군 플레이어의 생명력 바가 직업 색상을 사용합니다. 아군 플레이어를 이름만 표시할 때는 사용되지 않습니다."
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = "파워 크리스탈 스타일이 활성화될 때 얼음 크리스탈 아트워크를 사용합니다."
+L["Show energy and mana ticks"] = "기력 및 마나 틱 표시"
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = "파워 크리스탈 또는 마나 구슬을 따라 불꽃이 올라가며 다음 기력 또는 마나 틱 시점에 꼭대기에 닿습니다. 마나를 사용한 뒤 5초 규칙이 적용되는 동안에는 그 5초에 걸쳐 한 번 올라갑니다."
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = "원본 AzeriteUI 파티창 오라 동작을 사용합니다. 아래 사용자 정의 카테고리에서 직접 필터를 만들려면 끄세요."
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = "AzeriteUI 기본 플레이어 행 필터링과 밝음/어두움 혼합 오라 스타일을 사용합니다. 아래 사용자 정의 카테고리로 직접 필터를 만들려면 끄세요."
 L["Show debuffs only"] = "약화 효과만 표시"
@@ -1405,6 +1407,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = "제거할 수 있는 약화 효과가 있는 동안 해당 공격대 프레임을 약화 효과 유형 색으로 강조합니다."
 L["Show pet experience"] = "소환수 경험치 표시"
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = "사냥꾼 소환수가 아직 레벨을 올릴 수 있는 동안 소환수 프레임 아래에 얇은 막대로 경험치를 표시합니다."
+L["Show pet power"] = "소환수 자원 표시"
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = "소환수의 마나, 집중 또는 기력을 생명력 아래에 얇은 바로 표시합니다."
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = "징표 도구 모음"

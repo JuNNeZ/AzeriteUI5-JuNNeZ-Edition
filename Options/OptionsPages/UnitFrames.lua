@@ -782,6 +782,13 @@ local GenerateOptions = function()
 			desc = L["Use the Ice Crystal artwork when Power Crystal style is active."],
 			order = 130, type = "toggle", width = "full", set = setter, get = getter, hidden = hiddenUnderLegacy
 		}
+		-- Forever only: Retail power regenerates without ticks (Components/UnitFrames/PowerTicks.lua).
+		suboptions.args.showPowerTicks = {
+			name = L["Show energy and mana ticks"],
+			desc = L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."],
+			order = 135, type = "toggle", width = "full", set = setter, get = getter,
+			hidden = function(info) return not ns.IsForever or hiddenUnderLegacy(info) end
+		}
 		-- The orb ships four interchangeable fill textures and three decorative
 		-- layers. Only the clouds fill and the case were ever wired up; the glass
 		-- and pedestal textures were created on every login and hidden again.
@@ -980,6 +987,11 @@ local GenerateOptions = function()
 				desc = L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."],
 				order = 10, type = "toggle", width = "full", set = setter, get = getter,
 				hidden = function(info) return not (ns.IsForever and ns.PlayerClass == "HUNTER") or isdisabled(info) end
+			}
+			suboptions.args.showPetPower = {
+				name = L["Show pet power"],
+				desc = L["Shows your pet's mana, focus or energy as a thin bar under its health."],
+				order = 5, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
 			}
 			options.args.pet = suboptions
 		end

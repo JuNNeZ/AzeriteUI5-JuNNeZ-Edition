@@ -342,10 +342,10 @@ local TargetHighlight_Update = function(self, event, unit, ...)
 	local element = self.TargetHighlight
 	unit = unit or self.unit
 
-	if (UnitIsUnit(unit, "focus")) then
+	if (ns.API.SafeUnitIsUnit(unit, "focus")) then
 		element:SetVertexColor(unpack(element.colorFocus))
 		element:Show()
-	elseif (UnitIsUnit(unit, "target")) then
+	elseif (ns.API.SafeUnitIsUnit(unit, "target")) then
 		element:SetVertexColor(unpack(element.colorTarget))
 		element:Show()
 	else

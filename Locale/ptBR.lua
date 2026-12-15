@@ -565,6 +565,8 @@ L["Enemy player health bars use the player's class color, in PvP too."] = "As ba
 L["Class colors for friendly players"] = "Cores de classe para jogadores amigos"
 L["Friendly player health bars use the player's class color. Not used while friendly players show names only."] = "As barras de vida dos jogadores amigos usam a cor da classe. Não é usado enquanto jogadores amigos mostram apenas nomes."
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = "Usar a arte do Cristal de Gelo quando o estilo Cristal de Poder está ativo."
+L["Show energy and mana ticks"] = "Mostrar ticks de energia e mana"
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = "Uma faísca sobe pelo Cristal de Poder ou pelo Orbe de Mana e chega ao topo quando o próximo tick de energia ou mana estiver para acontecer. Durante a regra dos cinco segundos após gastar mana, ela sobe uma vez ao longo desses cinco segundos."
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = "Usar o comportamento de aura original do AzeriteUI para o quadro de grupo. Desative se quiser criar seu próprio filtro a partir das categorias personalizadas abaixo."
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = "Usar a filtragem padrão da linha do jogador do AzeriteUI e o estilo de aura misto claro/sombreado. Desative se quiser criar seu próprio filtro a partir das categorias personalizadas abaixo."
 L["Show debuffs only"] = "Mostrar apenas penalidades"
@@ -1405,6 +1407,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = "Destaca o quadro de raide afetado com a cor do tipo de penalidade enquanto ele tiver uma penalidade que você pode remover."
 L["Show pet experience"] = "Mostrar experiência do ajudante"
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = "Mostra a experiência do seu ajudante de caçador como uma barra fina sob o quadro do ajudante enquanto ele ainda puder subir de nível."
+L["Show pet power"] = "Mostrar poder do mascote"
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = "Mostra a mana, o foco ou a energia do seu mascote como uma barra fina abaixo da vida."
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = "Barra de marcadores"

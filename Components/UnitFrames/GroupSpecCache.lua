@@ -113,7 +113,7 @@ local CanInspectUnit = function(unit)
 	if (type(unit) ~= "string" or not UnitExists(unit)) then
 		return false
 	end
-	if (UnitIsUnit(unit, "player")) then
+	if (API.SafeUnitIsUnit(unit, "player")) then
 		return false
 	end
 	if (not UnitIsPlayer(unit) or not UnitIsConnected(unit)) then
@@ -161,7 +161,7 @@ GroupSpecCache.GetSpecID = function(_, unit)
 	if (type(unit) ~= "string" or not UnitExists(unit)) then
 		return nil
 	end
-	if (UnitIsUnit(unit, "player")) then
+	if (API.SafeUnitIsUnit(unit, "player")) then
 		return GetPlayerSpecID()
 	end
 	local guid = UnitGUID(unit)

@@ -35,7 +35,8 @@ local string_gsub = string.gsub
 
 
 local defaults = { profile = ns:Merge({
-	showPetExperience = true -- Forever hunters: a thin XP bar under the pet's health
+	showPetExperience = true, -- Forever hunters: a thin XP bar under the pet's health
+	showPetPower = true -- the pet's mana, focus or energy as a thin bar under its health
 }, ns.MovableModulePrototype.defaults) }
 
 -- Generate module defaults on the fly
@@ -248,10 +249,10 @@ local TargetHighlight_Update = function(self, event, unit, ...)
 	local element = self.TargetHighlight
 	unit = unit or self.unit
 
-	if (UnitIsUnit(unit, "focus")) then
+	if (ns.API.SafeUnitIsUnit(unit, "focus")) then
 		element:SetVertexColor(unpack(element.colorFocus))
 		element:Show()
-	elseif (UnitIsUnit(unit, "target")) then
+	elseif (ns.API.SafeUnitIsUnit(unit, "target")) then
 		element:SetVertexColor(unpack(element.colorTarget))
 		element:Show()
 	else
@@ -304,6 +305,43 @@ local PetExperience_Update = function(self)
 	bar:SetMinMaxValues(0, max)
 	bar:SetValue(cur < max and cur or max)
 	bar:Show()
+end
+
+-- The pet's power bar is on or off as one switch (oUF element + the bar). The Forever XP
+-- bar sits directly under the health bar without it, and under the power bar with it.
+-- layoutOnly: during the style, before oUF has enabled the elements; only place the XP bar.
+-- PetFrameMod.Update (from the module's enable and every settings change) switches the element.
+local PetPower_Apply = function(self, layoutOnly)
+	local power = self.Power
+	if (not power) then return end
+	local profile = PetFrameMod.db and PetFrameMod.db.profile
+	local enabled = not (profile and profile.showPetPower == false)
+	if (layoutOnly) then
+		power:SetShown(enabled)
+	elseif (enabled) then
+		if (not self:IsElementEnabled("Power")) then
+			self:EnableElement("Power")
+		end
+		power:Show()
+		if (power.ForceUpdate) then
+			power:ForceUpdate()
+		end
+	else
+		if (self:IsElementEnabled("Power")) then
+			self:DisableElement("Power")
+		end
+		power:Hide()
+	end
+	local experience = self.PetExperience
+	if (experience) then
+		local db = ns.GetConfig("PetFrame")
+		experience:ClearAllPoints()
+		if (enabled) then
+			experience:SetPoint("TOP", power, "BOTTOM", 0, -(db.PetPowerGap or 2))
+		else
+			experience:SetPoint("TOP", self.Health, "BOTTOM", unpack(db.PetExperienceOffset or { 0, -9 }))
+		end
+	end
 end
 
 local UnitFrame_PostUpdate = function(self, event)
@@ -484,6 +522,31 @@ local style = function(self, unit)
 		-- self.HealthPrediction.absorbBar = absorb -- Superseded in 5.7.0 by Components/UnitFrames/HealthPrediction.lua.
 	end
 
+	-- Power
+	--------------------------------------------
+	-- The pet's own resource (imp mana, hunter focus, ghoul energy): a thin bar in the
+	-- pet's casing under the health bar, like the Forever XP bar. Values go to the bar
+	-- through ns.API.UpdatePower, which never does arithmetic on secret power.
+	local power = self:CreateBar()
+	power:DisableSmoothing(false) -- Eases while /az -> Unit Frames -> Smooth health and power is on (UnitFrame.lua).
+	power:SetFrameLevel(health:GetFrameLevel())
+	power:SetPoint("TOP", health, "BOTTOM", unpack(db.PetPowerOffset or { 0, -9 }))
+	power:SetSize(unpack(db.PetPowerSize or { 112, 3 }))
+	power:SetStatusBarTexture(db.HealthBarTexture)
+	power:SetOrientation(db.HealthBarOrientation)
+	power:SetSparkTexture("")
+	power.frequentUpdates = true
+	power.colorPower = true
+
+	local powerBackground = power:CreateTexture(nil, "BACKGROUND", nil, -1)
+	powerBackground:SetPoint("TOPLEFT", -1, 1)
+	powerBackground:SetPoint("BOTTOMRIGHT", 1, -1)
+	powerBackground:SetColorTexture(0, 0, 0, .75)
+
+	self.Power = power
+	self.Power.Override = ns.API.UpdatePower
+	self.Power.Background = powerBackground
+
 	-- Target Highlight
 	--------------------------------------------
 	local targetHighlight = overlay:CreateTexture(nil, "BACKGROUND", nil, -2)
@@ -536,6 +599,7 @@ local style = function(self, unit)
 
 		self.PetExperience = experience
 	end
+	PetPower_Apply(self, true)
 
 	-- The theme in use, if it dresses the pet frame (Hunter's casing, Mage's seal).
 	if (ns.ThemeEngine) then ns.ThemeEngine:StylePet(self) end
@@ -572,6 +636,7 @@ end
 -- Settings refresh (UnitFrameModule.UpdateSettings calls this while enabled).
 PetFrameMod.Update = function(self)
 	if (self.frame) then
+		PetPower_Apply(self.frame)
 		PetExperience_Update(self.frame)
 	end
 end

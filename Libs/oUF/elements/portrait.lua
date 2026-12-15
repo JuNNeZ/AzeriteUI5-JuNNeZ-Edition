@@ -39,8 +39,34 @@ the unit.
 local _, ns = ...
 local oUF = ns.oUF
 
+-- AzeriteUI: UnitGUID and UnitClass are SecretWhenUnitIdentityRestricted and UnitIsUnit
+-- SecretWhenUnitComparisonRestricted on both clients. A secret is never compared, concatenated
+-- or tested; the portrait falls back to what is still readable (as oUF upstream does).
+local function IsSecret(value)
+	return issecretvalue ~= nil and issecretvalue(value) and true or false
+end
+
+-- Whether the event's unit is this frame's unit. When the game will not compare the two
+-- tokens, only the same token counts.
+local function IsFrameUnit(frameUnit, unit)
+	if(frameUnit == unit) then
+		return true
+	end
+	if(C_Secrets and C_Secrets.CanCompareUnitTokens) then
+		local ok, canCompare = pcall(C_Secrets.CanCompareUnitTokens, frameUnit, unit)
+		if(not ok or IsSecret(canCompare) or not canCompare) then
+			return false
+		end
+	end
+	local same = UnitIsUnit(frameUnit, unit)
+	if(IsSecret(same)) then
+		return false
+	end
+	return same and true or false
+end
+
 local function Update(self, event, unit)
-	if(not unit or not UnitIsUnit(self.unit, unit)) then return end
+	if(not unit or not IsFrameUnit(self.unit, unit)) then return end
 
 	local element = self.Portrait
 
@@ -54,7 +80,16 @@ local function Update(self, event, unit)
 
 	local guid = UnitGUID(unit)
 	local isAvailable = UnitIsConnected(unit) and UnitIsVisible(unit)
-	local hasStateChanged = event ~= 'OnUpdate' or element.guid ~= guid or element.state ~= isAvailable
+	-- A secret GUID (now or stored) counts as unchanged on the OnUpdate poll, so a restricted
+	-- unit's model is not rebuilt twice a second; every real event still refreshes it.
+	local hasStateChanged
+	if(event ~= 'OnUpdate' or element.state ~= isAvailable) then
+		hasStateChanged = true
+	elseif(not IsSecret(guid) and not IsSecret(element.guid)) then
+		hasStateChanged = element.guid ~= guid
+	else
+		hasStateChanged = false
+	end
 	if(hasStateChanged) then
 		if(element:IsObjectType('PlayerModel')) then
 			if(not isAvailable) then
@@ -76,6 +111,9 @@ local function Update(self, event, unit)
 				-- BUG: UnitClassBase can't be trusted
 				--      https://github.com/Stanzilla/WoWUIBugs/issues/621
 				_, class = UnitClass(unit)
+				if(IsSecret(class)) then
+					class = nil
+				end
 			end
 
 			if(class) then

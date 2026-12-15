@@ -152,7 +152,7 @@ ExecuteProbe.Run = function(rest, out)
 	end
 	if (not plate and ns.ActiveNamePlates) then
 		for frame in next, ns.ActiveNamePlates do
-			if (frame.unit and UnitIsUnit(frame.unit, "target")) then plate = frame break end
+			if (frame.unit and ns.API.SafeUnitIsUnit(frame.unit, "target")) then plate = frame break end
 		end
 	end
 	if (not plate) then

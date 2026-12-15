@@ -53,6 +53,15 @@ lua Tools/Harness/castbar_target_harness.lua .             # nameplate cast targ
 lua Tools/Harness/quest_marker_harness.lua .               # nameplate quest marker: when it shows, hides and asks; progress text, hide when done
 lua Tools/Harness/merchant_harness.lua     .               # auto sell junk / auto repair (waits for the sale's money) / fast loot
 lua Tools/Harness/quest_item_button_harness.lua .          # Quest Item Button: quest pick, combat-safe swap, borrowed extra action key, rival
+lua Tools/Harness/peer_audit_offline_extra_harness.lua .  # Peer audit 1+2: extra button cooldown geometry untouched; offline members via PARTY_MEMBER_ENABLE/DISABLE (health, power, range, tags, party)
+lua Tools/Harness/assisted_icon_harness.lua .            # Single-Button Assistant icon: suggestion timer and repaint (LAB-GE minor 84), no ForceUpdateAction
+lua Tools/Harness/power_ticks_harness.lua .              # Forever energy/mana tick spark: tick timing, cast cost, five-second rule, secret-safe full mana
+lua Tools/Harness/own_cast_interrupted_harness.lua .     # player castbar red + held on interrupt/fail, "Interrupted by" name, secret-safe
+lua Tools/Harness/pet_power_harness.lua .                # pet frame power bar: switch, layout-only style call, Forever XP bar below it
+lua Tools/Harness/group_icon_guards_harness.lua .        # oUF leader/assistant/phase/role/threat + Party/RaidLarge role art hide on secret answers
+lua Tools/Harness/portrait_guards_harness.lua .          # oUF portrait: secret GUID/UnitIsUnit/class never compared, no rebuild loop
+lua Tools/Harness/target_highlight_guards_harness.lua .  # target/focus outline on Arena/Boss/Focus/Party/Pet/Raid frames via SafeUnitIsUnit
+lua Tools/Harness/unitisunit_guards_harness.lua .        # oUF Private.unitIsUnit, oUF elements + [group] tag, AzeriteUI player checks; scans for unguarded UnitIsUnit
 lua Tools/Harness/totems_harness.lua .                     # Retail/Forever: timerless slots, pooled secret visibility, stale-pool fallback
 lua Tools/Harness/game_menu_conflict_harness.lua .         # game menu style prompt: asked once per rival, Both for Console Port, GUID addon key
 lua Tools/Harness/neil_frame_options_harness.lua .         # independent party aura sizes/viewports, icon vs glow, per-bar range/count isolation

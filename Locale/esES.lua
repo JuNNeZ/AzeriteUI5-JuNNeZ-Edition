@@ -575,6 +575,8 @@ L["Enemy player health bars use the player's class color, in PvP too."] = "Las b
 L["Class colors for friendly players"] = "Colores de clase para jugadores amistosos"
 L["Friendly player health bars use the player's class color. Not used while friendly players show names only."] = "Las barras de salud de los jugadores amistosos usan el color de su clase. No se aplica mientras los jugadores amistosos muestran solo nombres."
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = "Usar el arte del Cristal de hielo cuando el estilo Cristal de poder está activo."
+L["Show energy and mana ticks"] = "Mostrar ticks de energía y maná"
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = "Una chispa sube por el Cristal de poder o el Orbe de maná y llega arriba cuando toca tu siguiente tick de energía o maná. Mientras dura la regla de los cinco segundos tras gastar maná, sube una vez durante esos cinco segundos."
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = "Usar el comportamiento de auras del marco de grupo original de AzeriteUI. Desactívalo para crear tu propio filtro con las categorías personalizadas de abajo."
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = "Usar el filtrado predeterminado de la fila del jugador de AzeriteUI y el estilo mixto brillante/atenuado de auras. Desactívalo si quieres crear tu propio filtro con las categorías personalizadas de abajo."
 L["Show debuffs only"] = "Mostrar solo perjuicios"
@@ -1405,6 +1407,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = "Resalta el marco de banda afectado con el color del tipo de perjuicio mientras tenga un perjuicio que puedas quitar."
 L["Show pet experience"] = "Mostrar experiencia de la mascota"
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = "Muestra la experiencia de tu mascota de cazador como una barra fina bajo el marco de mascota mientras aún pueda subir de nivel."
+L["Show pet power"] = "Mostrar poder de la mascota"
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = "Muestra el maná, el foco o la energía de tu mascota como una barra fina bajo su salud."
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = "Barra de marcadores"

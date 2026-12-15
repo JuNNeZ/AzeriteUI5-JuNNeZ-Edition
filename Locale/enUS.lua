@@ -574,6 +574,8 @@ L["Players shown as names get a thin health bar under the name while their healt
 L["Target marker size on names"] = true
 L["Size of the raid target icon above plates shown as names only. 0 uses the target marker size above."] = true
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = true
+L["Show energy and mana ticks"] = true
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = true
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = true
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = true
 L["Show debuffs only"] = true
@@ -1422,6 +1424,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = true
 L["Show pet experience"] = true
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = true
+L["Show pet power"] = true
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = true
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = true

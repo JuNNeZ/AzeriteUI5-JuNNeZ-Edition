@@ -575,6 +575,8 @@ L["Enemy player health bars use the player's class color, in PvP too."] = "Leben
 L["Class colors for friendly players"] = "Klassenfarben für freundliche Spieler"
 L["Friendly player health bars use the player's class color. Not used while friendly players show names only."] = "Lebensbalken freundlicher Spieler nutzen die Klassenfarbe des Spielers. Nicht aktiv, solange freundliche Spieler nur Namen zeigen."
 L["Use the Ice Crystal artwork when Power Crystal style is active."] = "Eiskristall-Grafik verwenden, wenn der Kraftkristall-Stil aktiv ist."
+L["Show energy and mana ticks"] = "Energie- und Manaticks anzeigen"
+L["A spark climbs the Power Crystal or Mana Orb and reaches the top when your next energy or mana tick is due. While the five-second rule after spending mana runs, it climbs once over those five seconds."] = "Ein Funke steigt im Kraftkristall oder in der Manakugel auf und erreicht die Spitze, wenn dein nächster Energie- oder Manatick fällig ist. Während der Fünf-Sekunden-Regel nach dem Ausgeben von Mana steigt er einmal über diese fünf Sekunden."
 L["Use the original AzeriteUI party-frame aura behavior. Turn this off if you want to build your own filter from the custom categories below."] = "Originales AzeriteUI-Gruppenrahmen-Auren-Verhalten verwenden. Deaktivieren, um einen eigenen Filter aus den benutzerdefinierten Kategorien unten zu erstellen."
 L["Use AzeriteUI's default player-row filtering and mixed bright/dim aura styling. Turn this off if you want to build your own filter from the custom categories below."] = "AzeriteUIs standardmäßige Filterung der Spielerleiste und gemischte Hell/Dunkel-Aurenstile verwenden. Deaktivieren, um einen eigenen Filter aus den benutzerdefinierten Kategorien unten zu erstellen."
 L["Show debuffs only"] = "Nur Debuffs anzeigen"
@@ -1405,6 +1407,8 @@ L["Shows your totems, statues, ghoul and other totem-slot summons with their tim
 L["Highlight the affected raid frame using the debuff type color while it has a debuff you can remove."] = "Hebt den betroffenen Schlachtzugsrahmen in der Farbe des Schwächungstyps hervor, solange er einen Schwächungszauber trägt, den du entfernen kannst."
 L["Show pet experience"] = "Begleiter-Erfahrung anzeigen"
 L["Shows your hunter pet's experience as a thin bar under the pet frame while it can still gain levels."] = "Zeigt die Erfahrung deines Jägerbegleiters als schmale Leiste unter dem Begleiterrahmen, solange er noch Stufen aufsteigen kann."
+L["Show pet power"] = "Begleiterkraft anzeigen"
+L["Shows your pet's mana, focus or energy as a thin bar under its health."] = "Zeigt Mana, Fokus oder Energie deines Begleiters als schmale Leiste unter seiner Gesundheit."
 
 -- AzeriteUI marker toolbar.
 L["Marker toolbar"] = "Markierungsleiste"
