@@ -162,7 +162,10 @@ local function client(flavor)
 	-- Use the real shared settings notification without touching plate/CVar code.
 	local moduleSource = source("Components/UnitFrames/NamePlates/Module.lua")
 	local notify = assert(moduleSource:match("NamePlatesMod.UpdateSettings = function%(self%)(.-)\n	%-%- Check if"))
-	local notifyChunk = assert(loadstring("local ns = ...\nreturn function(self)\n"..notify.."\nend"))
+	-- The body also reaches Module.lua's file locals NP (ns.NamePlatesPrivate) and ApplyStackingBounds
+	-- (combo points and plate bounds, not under test here), and walks ns.NamePlates.
+	ns.NamePlates = ns.NamePlates or {}
+	local notifyChunk = assert(loadstring("local ns = ...\nlocal NP = ns.NamePlatesPrivate\nlocal ApplyStackingBounds = function() end\nreturn function(self)\n"..notify.."\nend"))
 	setfenv(notifyChunk, env); plates.UpdateSettings = notifyChunk(ns)
 	local health = setmetatable({}, Region)
 	health.Overlay = setmetatable({}, Region)

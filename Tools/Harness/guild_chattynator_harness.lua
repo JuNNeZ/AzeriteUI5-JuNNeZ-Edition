@@ -45,6 +45,11 @@ check(#live == 0, "disabling removes real API wrapper")
 ChatTypeGroup, ChatFrameUtil = {}, {}
 addon.Display = {}
 addon.CallbackRegistry = { RegisterCallback = function() end }
+-- Chattynator 249 reads saved data through Core/Utilities.lua at load; same rule as its GetSV/SetSV.
+addon.Utilities = addon.Utilities or {
+    GetSV = function(key) return addon[key] or _G[key] end,
+    SetSV = function(key, data) if addon[key] then addon[key] = data else _G[key] = data end end
+}
 assert(loadfile(chatty .. "/Core/Messages.lua"))("Chattynator", addon)
 assert(loadfile(chatty .. "/Display/Main.lua"))("Chattynator", addon)
 assert(loadfile(chatty .. "/Display/ScrollingMessages.lua"))("Chattynator", addon)
@@ -73,7 +78,7 @@ fontMethods.SetAlpha = function(self, alpha) self.alpha = alpha end
 fontMethods.GetAlpha = function(self) return self.alpha or 1 end
 local pool = { Acquire = function() return setmetatable({}, { __index = fontMethods }) end,
     Release = function() end, ReleaseAll = function() end }
-local scroll = setmetatable({ pool = pool, barPool = pool, visibleLines = {}, scrollIndex = 1,
+local scroll = setmetatable({ pool = pool, barPool = pool, clickerPool = pool, visibleLines = {}, scrollIndex = 1,
     currentFadeOffsetTime = 0, accumulatedTime = 0, timestampOffset = 0, GetHeight = function() return 150 end },
     { __index = addon.Display.ScrollingMessagesMixin })
 local frame = setmetatable({ ScrollingMessages = scroll, GetID = function() return 1 end }, { __index = addon.Display.ChatFrameMixin })

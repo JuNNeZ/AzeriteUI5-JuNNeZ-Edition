@@ -1809,7 +1809,8 @@ API.UpdateHealth = function(self, event, unit)
 end
 
 API.UpdatePower = function(self, event, unit)
-	if(self.unit ~= unit) then return end
+	-- An empty header/pet slot has no unit; ForceUpdate passes nil and UnitGUID(nil) raises.
+	if (not unit or self.unit ~= unit) then return end
 	local element = self.Power
 
 	--[[ Callback: Power:PreUpdate(unit)

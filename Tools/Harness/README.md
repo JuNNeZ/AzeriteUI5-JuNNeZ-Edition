@@ -85,7 +85,9 @@ lua Tools/Harness/cooldown_manager_harness.lua .           # styling, own skins/
 lua Tools/Harness/target_execute_harness.lua .             # target tiers, mirrored crops, shared threshold, secrets, off/on
 lua Tools/Harness/target_castbar_harness.lua .             # native fallback geometry, timer transitions, fresh interrupt flags and unknown-state colour
 lua Tools/Harness/target_health_crop_harness.lua .         # target shaped fill: eased crop helper, scale, spark on its edge
-lua Tools/Harness/cdready_menu_harness.lua .               # real debug page, row layout, immediate probe vs queued repairs
+# Elune only (securecall/debug.setstacktaint); plain lua cannot run these two:
+Tools/Run-Elune.ps1 -Script Tools/Harness/cdready_menu_harness.lua .            # real debug page, row layout, immediate probe vs queued repairs
+Tools/Run-Elune.ps1 -Script Tools/Harness/personal_resource_skin_harness.lua .  # PRD skins, native bar handoff, split/stacked layouts, secure post-hooks
 lua Tools/Harness/cdready_harness.lua .                    # opt-in probe, secrets, callbacks, polling and cleanup
 lua Tools/Harness/auracost_harness.lua .                   # /azdebug auracost: alternating windows, noise verdict, report
 lua Tools/Harness/snapping_harness.lua .                   # /lock snapping: Edit Mode magnetism rules, grid lines

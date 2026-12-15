@@ -54,6 +54,19 @@ local function newFrame()
 	return { unit = "party1", Power = bar }
 end
 
+-- An empty header child or party pet slot has no unit yet; oUF's ForceUpdate passes that nil
+-- (BugSack 2026-12-15: Functions.lua:1825 bad argument #1 to 'UnitGUID'). The game raises on
+-- UnitGUID(nil); the update must return before reading anything.
+do
+	local realGUID = UnitGUID
+	UnitGUID = function(unit) if (unit == nil) then error("bad argument #1 to 'UnitGUID'") end return "Player-1" end
+	local empty = newFrame(); empty.unit = nil
+	local okEmpty, errEmpty = pcall(UpdatePower, empty, "ForceUpdate", nil)
+	check(okEmpty, "a frame with no unit skips the power update: " .. tostring(errEmpty))
+	check(empty.Power.v == nil and empty.Power.hi == nil, "nothing is written to an empty slot's bar")
+	UnitGUID = realGUID
+end
+
 -- Readable values: unchanged behaviour.
 local frame = newFrame()
 power.cur, power.max = 120000, 250000

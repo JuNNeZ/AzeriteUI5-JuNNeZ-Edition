@@ -1,3 +1,10 @@
+-- Personal Resource Display skins: layouts, native bar handoff and the secure post-hooks.
+-- Run with Tools/Run-Elune.ps1 -Script Tools/Harness/personal_resource_skin_harness.lua .
+-- It needs Elune's securecall and debug.setstacktaint; plain Lua 5.1 cannot run it.
+if (type(securecall) ~= "function" or type(debug.setstacktaint) ~= "function") then
+	io.stderr:write("personal_resource_skin_harness needs Elune: Tools/Run-Elune.ps1 -Script Tools/Harness/personal_resource_skin_harness.lua .\n")
+	os.exit(2)
+end
 local function NewRegion(atlas)
 	return {
 		GetAtlas = function() return atlas end,

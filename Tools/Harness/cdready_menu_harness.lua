@@ -11,7 +11,7 @@ local mutations = {
  ["all-immediate"]={"Options/Kit/Combat.lua",'return true\nend\n\n-- The entry waiting','return false\nend\n\n-- The entry waiting'},
  ["renderer-no-path"]={"Options/Kit/Renderer.lua",'Combat:ShouldQueue(options, path)','Combat:ShouldQueue(options)'},
  ["auto-start"]={"Options/OptionsPages/Debug.lua",'Watch()\n\t\treturn','Watch(); Probe(spell)\n\t\treturn'},
- ["ungated"]={"Options/OptionsPages/Debug.lua",'(value == "off" or Dev())','true'},
+ ["ungated"]={"Options/OptionsPages/Debug.lua",'elseif (Dev()) then debug = LoadDebug() end','else debug = LoadDebug() end',nil,'(value == "off" or Dev())','true'},
  ["invalid-start"]={"Options/OptionsPages/Debug.lua",'Capable() and ValidID(spell)','Capable()'},
  ["missing-api"]={"Options/OptionsPages/Debug.lua",'type(C_Spell.GetSpellCooldownDuration) == "function"','true'},
  ["combat-preview"]={"Options/OptionsPages/Debug.lua",'if (OOC()) then Probe("preview") end','Probe("preview")'},
@@ -87,6 +87,8 @@ local function client(forever)
  click("Stop test");check(not active and actions[#actions]=="off" and Combat:Count()==0,"stop immediate in combat")
  check(control("Preview flash").disabled and control("Inspect icons").disabled,"drawing controls disabled in combat")
  n=#actions;force("Preview flash");force("Inspect icons");check(#actions==n and Combat:Count()==0,"stale drawing callbacks refuse combat rather than queue")
+ -- Since the 5.29 navigation only the opened section draws its rows; unfold Health first, as a link would.
+ check(Panel:RevealPath({"Debug tools","health","PlayerFrame"},false),"reveal the Health section")
  click("Reattach player bars");check(repaired==0 and Combat:Count()==1,"repairs queued during combat")
  combat=false;Combat:Flush();check(repaired==1 and Combat:Count()==0,"repair applies after combat")
  refresh();secretCombat=true;refresh();check(control("Preview flash").disabled,"secret combat state refuses drawing");secretCombat=false;refresh()

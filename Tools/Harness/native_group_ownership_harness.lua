@@ -249,7 +249,10 @@ do
 		return { SetAllPoints = noop, Hide = function() writes = writes + 1 end, SetScript = noop, RegisterEvent = noop,
 			SetParent = function() writes = writes + 1 end, UnregisterAllEvents = function() writes = writes + 1 end }
 	end
-	local env = setmetatable({ UIParent = {}, CreateFrame = frame, InCombatLockdown = function() return false end }, { __index = _G })
+	-- handleFrame hooks SetParent on each frame it reparents (oUF blizzard.lua); without the
+	-- stub the call raised after the frames were already hidden, and the check failed.
+	local env = setmetatable({ UIParent = {}, CreateFrame = frame, InCombatLockdown = function() return false end,
+		hooksecurefunc = noop }, { __index = _G })
 	env._G = env
 	env.PartyFrame = frame()
 	env.PartyFrame.PartyMemberFramePool = { EnumerateActive = function() return function() end end }

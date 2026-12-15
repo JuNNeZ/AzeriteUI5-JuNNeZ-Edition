@@ -281,6 +281,11 @@ StatusBars.UpdateXPStats = function(self)
 	stats.level, stats.xp, stats.maximum = level, xp, maximum
 end
 
+-- Events that also feed the session XP rate. AceEvent keeps one handler per event and module,
+-- so these stay on UpdateBars, which queues the stats; registering QueueXPStats as well replaced
+-- UpdateBars and the ring stopped refreshing on XP gain (5.55.0 to 5.63.0).
+local XP_STATS_EVENTS = { PLAYER_ENTERING_WORLD = true, PLAYER_LEVEL_UP = true, PLAYER_XP_UPDATE = true }
+
 StatusBars.QueueXPStats = function(self)
 	if (self.xpStatsQueued or not XPStatsProfile()) then return end
 	-- XP and level updates can both fire for the same reward. Read the settled values together.
@@ -430,6 +435,7 @@ StatusBars.UpdateScale = function(self, event, ...)
 end
 
 StatusBars.UpdateBars = function(self, event, ...)
+	if (event and XP_STATS_EVENTS[event]) then self:QueueXPStats() end
 	if (not self.Bar) then return end
 
 	local bar, bonus = self.Bar, self.Bonus
@@ -784,9 +790,6 @@ StatusBars.OnEnable = function(self)
 	self:RegisterEvent("PLAYER_ALIVE", "UpdateBars")
 	self:RegisterEvent("PLAYER_LEVEL_UP", "UpdateBars")
 	self:RegisterEvent("PLAYER_XP_UPDATE", "UpdateBars")
-	self:RegisterEvent("PLAYER_ENTERING_WORLD", "QueueXPStats")
-	self:RegisterEvent("PLAYER_LEVEL_UP", "QueueXPStats")
-	self:RegisterEvent("PLAYER_XP_UPDATE", "QueueXPStats")
 	self:RegisterEvent("PLAYER_FLAGS_CHANGED", "UpdateBars")
 	self:RegisterEvent("DISABLE_XP_GAIN", "UpdateBars")
 	self:RegisterEvent("ENABLE_XP_GAIN", "UpdateBars")

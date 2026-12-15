@@ -292,7 +292,11 @@ do
 				items = items + 1
 				-- Mythic+ has no page on Forever.
 				local absentHere = forever and item.page == "MythicPlus"
-				if (not absentHere and type(options.args[item.page]) ~= "table") then
+				-- A page whose module is not loaded under the stubs (Layout Presets needs
+				-- ns.LayoutPresets, Info Bar its module) builds no group here, but it is still
+				-- registered under its key (Options.AddGroup); a translated key is in neither.
+				local registered = type(Options.sections) == "table" and Options.sections[item.page] ~= nil
+				if (not absentHere and type(options.args[item.page]) ~= "table" and not registered) then
 					missing[#missing + 1] = tostring(entry.version) .. ": " .. tostring(item.page)
 				end
 			end

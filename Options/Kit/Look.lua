@@ -319,7 +319,7 @@ local SECTION_ICONS = {
 	pvpIndicatorHeader = "arena", playerAuraDebuffsHeader = "page:auras",
 	playerAuraWhatToShowHeader = "page:auras", playerAuraLayoutHeader = "page:auras",
 	playerAuraSettingsHeader = "page:auras", auraLayoutHeader = "page:auras",
-	textHeader = "text", textureHeader = "page:themes", bindHeader = "key",
+	textHeader = "text", textureHeader = "page:themes", levelArtHeader = "page:themes", bindHeader = "key",
 	multiHeader = "page:tracker", reloadHeader = "shield", fadingHeader = "eyeslash",
 	newprofileheader = "page:profiles", header = "eye", groupLootHeader = "dice"
 }

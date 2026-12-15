@@ -363,7 +363,10 @@ ActionButtonSpellAlertManager:ShowAlert(essential.active[2])
 
 local M = Load()
 M:OnEnable()
-check(fonts[11].configured and not fonts[10].configured, "font model matches shipped 11px and missing 10px outlined families")
+-- Outlined families ship from 8 to 34 since 5.62.0 (FontStyles.xml); 7 is still missing, so the
+-- model can still tell a configured font from a blank one (the 5.16.1 "Font not set" error).
+check(fonts[11].configured and fonts[10].configured and not fonts[7].configured,
+	"font model matches shipped 10/11px and missing 7px outlined families")
 for _, f in ipairs(viewers.UtilityCooldownViewer.active) do
 	-- OnEnable has already written text to this label; the font-aware stub must allow it.
 	check(Mask(f).texture == Assets("actionbutton-mask-square-rounded"), "Utility viewer styles successfully with configured key font")

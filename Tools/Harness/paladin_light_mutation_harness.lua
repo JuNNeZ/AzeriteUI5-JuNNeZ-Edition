@@ -17,7 +17,8 @@ local mutants = {
 		'content.Spheres[i] = art', "sphere foreground shares silhouette and draws above waves" },
 	{ "public effect gated again", '\treturn effect\nend',
 		'\tif (effect == "paladin" and not (ns.db.global and ns.db.global.enableDevelopmentMode)) then effect = "none" end\n\treturn effect\nend',
-		"public Lite+ shows effects and Holy light strength", "Core/ThemeEffects.lua" },
+		-- The orb check (Flowing mana, added later) now runs first and fails on the same gate.
+		{ "public Lite+ shows effects and Holy light strength", "Flowing mana preserves actual Paladin fill" }, "Core/ThemeEffects.lua" },
 	{ "public theme gated again", 'for _, key in ipairs(THEMES) do list[#list + 1] = key end',
 		'for _, key in ipairs(THEMES) do if (key ~= "paladin") then list[#list + 1] = key end end',
 		"the full Paladin theme is offered without Development Mode", "Core/ThemeEffects.lua" },
@@ -53,6 +54,11 @@ for _, mutant in ipairs(mutants) do
 	assert(not ok, mutant[1].." survived")
 	-- The wrong wrap is caught by the explicit last->first sample check.
 	local expected = mutant[1] == "wrong atlas wrap" and "last frame crossfades directly to first frame" or mutant[4]
-	assert(tostring(err):find(expected, 1, true), mutant[1].." failed for an unrelated reason: "..tostring(err))
+	-- A mutant may name several checks that the same broken code can fail first.
+	local matched = false
+	for _, text in ipairs(type(expected) == "table" and expected or { expected }) do
+		if (tostring(err):find(text, 1, true)) then matched = true end
+	end
+	assert(matched, mutant[1].." failed for an unrelated reason: "..tostring(err))
 	print("Paladin Light mutant rejected: "..mutant[1])
 end

@@ -1,6 +1,8 @@
 -- Offline contracts for Forever's menu owner and reload-scoped bag ownership.
 -- No WoW frame, controller binding, menu rendering or taint emulation.
 local root = arg[1] or "."
+-- WoW adds table.wipe; plain Lua 5.1 has none (oUF blizzard.lua's combat-end watcher calls it).
+table.wipe = table.wipe or function(t) for key in pairs(t) do t[key] = nil end return t end
 local checks, failures = 0, 0
 local function check(ok, label)
 	checks = checks + 1

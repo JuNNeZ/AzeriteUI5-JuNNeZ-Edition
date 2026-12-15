@@ -143,6 +143,22 @@ for _, event in ipairs({ "MAJOR_FACTION_RENOWN_LEVEL_CHANGED", "PLAYER_MAX_LEVEL
 	check(registered[event] == "UpdateBars", event .. " refreshes the ring")
 end
 check(registered.UPDATE_FACTION == "UpdateBars" and registered.PLAYER_XP_UPDATE == "UpdateBars", "existing events still registered")
+-- AceEvent keeps one handler per event and module: the session XP rate rides on UpdateBars
+-- (a second RegisterEvent for QueueXPStats replaced UpdateBars from 5.55.0 to 5.63.0).
+do
+	local queued, original = {}, m.QueueXPStats
+	m.QueueXPStats = function() queued[#queued + 1] = true end
+	for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_LEVEL_UP", "PLAYER_XP_UPDATE" }) do
+		check(registered[event] == "UpdateBars", event .. " still refreshes the ring")
+		local before = #queued
+		m:UpdateBars(event)
+		check(#queued == before + 1, event .. " also queues the session XP stats")
+	end
+	local before = #queued
+	m:UpdateBars("UPDATE_FACTION")
+	check(#queued == before, "other events leave the XP stats alone")
+	m.QueueXPStats = original
+end
 
 -- A client without the rule API (old builds, a stripped client): a no-op, bar shown.
 ok, m = pcall(Load, false)
