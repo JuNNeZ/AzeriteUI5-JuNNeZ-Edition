@@ -225,6 +225,12 @@ local UnitFrame_CreateBar = function(self, name, parent, ...)
 		end
 		return percent
 	end
+	-- Remember the path this bar was given. HealthPrediction.lua matches it to its
+	-- shaped art; reading it back through GetTexture() is not reliable on every
+	-- client (Neil: Forever party/raid drew no incoming heals, player did).
+	hooksecurefunc(bar, "SetStatusBarTexture", function(element, texture)
+		element.__AzeriteUI_TexturePath = type(texture) == "string" and texture or nil
+	end)
 
 	return bar
 end

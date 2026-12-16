@@ -4,15 +4,36 @@ local Addon, ns = ...
 local API = ns.API
 local WHITE = [[Interface\Buttons\WHITE8X8]]
 local frames = setmetatable({}, { __mode = "k" })
-local shapes = {}
-for _, name in ipairs({ "cast_bar", "hp_lowmid_bar", "hp_cap_bar", "hp_boss_bar", "hp_critter_bar", "nameplate_bar" }) do
-	shapes[API.GetMedia(name):lower()] = name
-	shapes[("Interface\\AddOns\\"..Addon.."\\Assets\\Hunter\\"..name..".tga"):lower()] = name
+-- One spelling per file: lower case, backslashes, no extension, so a path the
+-- client hands back in another form still finds its shape.
+local NormalizePath = function(path)
+	if (type(path) ~= "string" or (issecretvalue and issecretvalue(path))) then return nil end
+	path = path:lower():gsub("/", "\\")
+	path = path:gsub("%.tga$", ""):gsub("%.blp$", "")
+	return path
 end
 
-shapes[("Interface\\AddOns\\"..Addon.."\\Assets\\Hunter\\pet-fill.tga"):lower()] = "pet-fill"
+local shapes = {}
+local AddShape = function(path, name) shapes[NormalizePath(path)] = name end
+for _, name in ipairs({ "cast_bar", "hp_lowmid_bar", "hp_cap_bar", "hp_boss_bar", "hp_critter_bar", "nameplate_bar" }) do
+	AddShape(API.GetMedia(name), name)
+	AddShape("Interface\\AddOns\\"..Addon.."\\Assets\\Hunter\\"..name..".tga", name)
+end
 
-shapes[("Interface\\AddOns\\"..Addon.."\\Assets\\Legacy\\statusbar-power.tga"):lower()] = "Legacy\\statusbar-power"
+AddShape("Interface\\AddOns\\"..Addon.."\\Assets\\Hunter\\pet-fill.tga", "pet-fill")
+
+AddShape("Interface\\AddOns\\"..Addon.."\\Assets\\Legacy\\statusbar-power.tga", "Legacy\\statusbar-power")
+
+-- The path we set (Player/Target/ToT cache it; every CreateBar bar records it),
+-- and only then what the texture reports.
+local GetBarPath = function(health, native)
+	return health._cachedTexture or health.__AzeriteUI_TexturePath or (native and native:GetTexture())
+end
+
+local GetShape = function(path)
+	local key = NormalizePath(path)
+	return key and shapes[key]
+end
 
 local function GetProfile()
 	local module = ns:GetModule("UnitFrames", true)
@@ -72,8 +93,8 @@ end
 local function Layout(self)
 	local health, element = self.Health, self.HealthPrediction
 	local native = health:GetStatusBarTexture()
-	local path = health._cachedTexture or (native and native:GetTexture())
-	local shape = type(path) == "string" and shapes[path:lower()]
+	local path = GetBarPath(health, native)
+	local shape = GetShape(path)
 	if (not shape or health:GetOrientation() ~= "HORIZONTAL") then
 		HideLayers(element)
 		return false
@@ -273,9 +294,10 @@ API.DescribeHealthPrediction = function(self)
 	Add("shapedPrediction (Initialize ran)", element.shapedPrediction == true)
 	Add("registered for refresh", frames[self] == true)
 	local native = health:GetStatusBarTexture()
-	local path = health._cachedTexture or (native and native:GetTexture())
+	local path = GetBarPath(health, native)
 	Add("bar texture", Read(path))
-	Add("shape", IsSecret(path) and "<secret>" or type(path) == "string" and shapes[path:lower()] or "none (Layout hides)")
+	Add("texture reports", Read(native and native:GetTexture()))
+	Add("shape", IsSecret(path) and "<secret>" or GetShape(path) or "none (Layout hides)")
 	Add("orientation", Read(health:GetOrientation()))
 	Add("health width", Read(health:GetWidth()))
 	local profile = GetProfile()

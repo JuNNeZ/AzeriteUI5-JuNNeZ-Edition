@@ -472,4 +472,19 @@ update(legacy)
 check(legacy.HealthPrediction.shapedPrediction, "Legacy fill recognized")
 equal(legacy.HealthPrediction.damageAbsorb.Art.path,ns.API.GetMedia("Legacy\\statusbar-power-absorb"),"Legacy rectangular absorb path")
 segment(legacy.HealthPrediction.damageAbsorb, 70, 85)
+-- The client may hand the bar's path back in another form (Neil, Forever: party and
+-- raid drew no incoming heals while the player frame did). Group frames have no
+-- _cachedTexture, so the shape must survive another spelling or a file ID.
+local respelled=frame("cast_bar",false,"Party",false)
+respelled.Health.fill.path="interface/addons/test/assets/CAST_BAR"
+update(respelled)
+check(respelled.HealthPrediction.healingAll.shown,"slashes/case/extension-free path still recognized")
+local fileID=frame("cast_bar",false,"Raid",false)
+fileID.Health.fill.path=1234567
+update(fileID)
+check(not fileID.HealthPrediction.healingAll.shown,"file ID without a recorded path hides (the reported failure)")
+fileID.Health.__AzeriteUI_TexturePath=ns.API.GetMedia("cast_bar") -- what CreateBar's hook records
+update(fileID)
+check(fileID.HealthPrediction.healingAll.shown,"recorded path wins over a file ID")
+equal(fileID.HealthPrediction.healingAll.Art.path,ns.API.GetMedia("cast_bar"),"recorded path picks the cast_bar art")
 print("health_prediction_harness: "..tests.." assertions passed (not a WoW rendering test)")

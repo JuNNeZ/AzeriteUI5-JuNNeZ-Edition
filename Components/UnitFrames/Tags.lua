@@ -1652,7 +1652,12 @@ Methods[prefix("*:Name")] = function(unit, realUnit, ...)
 		return ""
 	end
 
-	local maxChars, showLevel, showLevelLast, showFull = getargs(...)
+	local maxChars, showLevel, showLevelLast, showFull, withSurname = getargs(...)
+	-- Forever players have a surname beside the first name (K15, 2026-12-16).
+	if (withSurname and (unitName or realUnitName)) then
+		local surname = API.GetForeverSurname(unitName and unit or realUnit)
+		if (surname) then name = name .. " " .. surname end
+	end
 	-- Legacy owns this choice for its player, target and party frames. Keep
 	-- it on the frame so the target's small/full name retags also respect it.
 	if (frame and frame.LegacyShowLevel ~= nil) then showLevel = frame.LegacyShowLevel end

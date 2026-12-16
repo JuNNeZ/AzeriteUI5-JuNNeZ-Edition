@@ -520,6 +520,8 @@ local function Load(options)
 			GetFont = function() end, GetMedia = function(name) return name end,
 			GetUnitColor = function() return { colorCode = "|cff00ff00" } end,
 			AbbreviateNumber = tostring, AbbreviateNumberBalanced = tostring,
+			-- Core/API/Frames.lua answers nil on Retail; options.surname plays a Forever player.
+			GetForeverSurname = function() return options.surname end,
 			IsAddOnEnabled = function(name) return options.tacoTip and name == "TacoTip" or false end
 		},
 		Colors = {
@@ -994,6 +996,20 @@ do
 	local bare = NewFrame("NoLinesTooltip", env.UIParent)
 	function bare:GetUnit() return nil, "target" end
 	check(pcall(module.OnTooltipSetUnit, module, bare), label .. ": a tooltip without a name line is skipped")
+	CheckErrors(label)
+end
+
+-- Forever: UnitName's second result is the surname, shown after the first name (K15, 2026-12-16).
+do
+	local label = "Forever surname"
+	local module, env = Load({ theme = "Classic", side = "right", surname = "Ashford" })
+	local other = NewFrame("SurnameTooltip", env.UIParent)
+	other.TextLeft1 = NewFontString()
+	function other:GetUnit() return nil, "target" end
+	world.units.target, world.names.target = true, "Bob"
+	local ok, err = pcall(module.OnTooltipSetUnit, module, other)
+	check(ok, label .. ": no error", err)
+	check(other.TextLeft1:GetText() == "|cff00ff00Bob Ashford|r", label .. ": full name on the name line", other.TextLeft1:GetText())
 	CheckErrors(label)
 end
 

@@ -1033,6 +1033,12 @@ Tooltips.OnTooltipSetUnit = function(self, tooltip, data)
 		-- Blizzard already drew a secret name; "Unknown" would only replace it.
 		if (IsSecretValue(unitName)) then return end
 		if (IsSecretValue(unitRealm)) then unitRealm = nil end
+		-- On Forever the second result is the surname, not a realm (K15, 2026-12-16).
+		local surname = unitName and API.GetForeverSurname(unit)
+		if (surname) then
+			unitName = unitName .. " " .. surname
+			unitRealm = nil
+		end
 		unitName = unitName or _G.UNKNOWN
 		local displayName = color.colorCode..unitName.."|r"
 		local gray = Colors.quest.gray.colorCode

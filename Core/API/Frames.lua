@@ -221,10 +221,27 @@ local GetMythicPlusRating = function(unit)
 	return score, color
 end
 
+-- A player's surname on Forever, or nil. Forever's UnitName returns the surname where
+-- Retail returns the realm (as NamePlates/Settings.lua GetNamePlateDisplayName reads it).
+-- nil on Retail, for NPCs, for secret values, and when the first result already holds
+-- the full name, so callers can always write name .. " " .. surname.
+local GetForeverSurname = function(unit)
+	if (not ns.IsForever) then return end
+	if (type(unit) ~= "string" or IsSecret(unit)) then return end
+	local okPlayer, isPlayer = pcall(UnitIsPlayer, unit)
+	if (not okPlayer or IsSecret(isPlayer) or not isPlayer) then return end
+	local ok, name, surname = pcall(UnitName, unit)
+	if (not ok or IsSecret(name) or IsSecret(surname)) then return end
+	if (type(name) ~= "string" or name == "" or name:find(" ", 1, true)) then return end
+	if (type(surname) ~= "string" or surname == "") then return end
+	return surname
+end
+
 -- Global API
 ---------------------------------------------------------
 API.CreateFrameUnscaled = CreateFrameUnscaled
 API.GetMythicPlusRating = GetMythicPlusRating
+API.GetForeverSurname = GetForeverSurname
 API.IsHouseEditorActive = IsHouseEditorActive
 API.IsPlayerAtEffectiveMaxLevel = IsPlayerAtEffectiveMaxLevel
 API.IsLevelAtEffectiveMaxLevel = IsLevelAtEffectiveMaxLevel

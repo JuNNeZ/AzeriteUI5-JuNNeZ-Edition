@@ -10,6 +10,22 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.63.2-JuNNeZ (2026-12-16) - Full Names and Group Heals on Forever
+
+### Highlights
+
+- **Forever: players show their full name.** The target frame and the unit tooltip showed only a first name, because Forever puts the surname where Retail puts the realm. Both now show first name and surname; the tooltip no longer treats the surname as a realm. Party, raid, focus and boss frames keep first names to stay narrow, and nameplates already had a full-name option.
+- **Incoming heals on party and raid frames.** The green incoming-heal overlay could be missing on group frames while the player frame showed it (reported on Forever). The overlay recognised the bar's art by reading its texture path back from the game, and that answer did not always match; each bar now remembers the path it was given.
+
+### Development
+
+- Followed the heal overlay through the whole prediction path and compared it with how other UIs handle it, which pointed at the texture path read-back; the health prediction harness now covers a path in another spelling and a texture that reports only a file ID. The tooltip harness covers the Forever surname, and both new checks fail against the old code.
+
+### Access and known limits
+
+- Validated offline only. Still owed on Forever: a party and raid member's frame while someone heals them, and a player with a surname on the target frame (wide and with Target of Target shown) and in the tooltip. On Retail the target name must still show no realm.
+- If group frames still show no incoming heals on Forever, `/azdebug healpred party1` while that member is being healed shows where it stops.
+
 ## 5.63.1-JuNNeZ (2026-12-15) - XP Ring and Empty Group Slots
 
 ### Highlights

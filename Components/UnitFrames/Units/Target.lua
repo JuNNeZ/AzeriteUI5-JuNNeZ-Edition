@@ -2916,13 +2916,13 @@ local Name_PostUpdate = function(self)
 			name.usingSmallWidth = true
 			self:Untag(name)
 			--self:Tag(name, prefix("[*:Name(30,true,nil,true)]"))
-			self:Tag(name, prefix("[*:Name(30,true,nil,nil)]")) -- maxChars, showLevel, showLevelLast, showFull
+			self:Tag(name, prefix("[*:Name(30,true,nil,nil,true)]")) -- maxChars, showLevel, showLevelLast, showFull, withSurname
 		end
 	else
 		if (name.usingSmallWidth) then
 			name.usingSmallWidth = nil
 			self:Untag(name)
-			self:Tag(name, prefix("[*:Name(64,true,nil,true)]"))
+			self:Tag(name, prefix("[*:Name(64,true,nil,true,true)]"))
 		end
 	end
 end
@@ -4214,7 +4214,7 @@ local style = function(self, unit, id)
 	name:SetTextColor(unpack(db.NameColor))
 	name:SetJustifyH(db.NameJustifyH)
 	name:SetJustifyV(db.NameJustifyV)
-	name.tag = prefix("[*:Name(64,true,nil,true)]")
+	name.tag = prefix("[*:Name(64,true,nil,true,true)]") -- 5th: Forever surname
 	self:Tag(name, name.tag)
 
 	self.Name = name
