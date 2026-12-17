@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -42,6 +43,14 @@ LOCAL_GUIDES = [
      '<Script file="Leveling\\ZygorLevelingAllianceCleanup.lua"/> <!-- local addition: quest log and item cleanup -->'),
 ]
 MARKER = re.compile(rb"^(<<<<<<< |=======\r?$|>>>>>>> )", re.M)
+# Guide typos Zygor has shipped before. Only hits that are new compared with the current install block a merge:
+# that catches upstream regressions of fixes we made (a three-way merge takes those silently).
+LINT = {
+    "doubled verb": re.compile(r"^(talk|accept|turnin|kill|click) \1 "),
+    "misspelt verb": re.compile(r"^(acccept|acept|turnn|tunrin|Reachg) "),
+    "empty id": re.compile(r"##(_|\s*$|\s*\|)"),
+    "id without ##": re.compile(r"^(kill|talk|accept|turnin) [A-Za-z][^#|\n]*[A-Za-z']\d{3,}\b"),
+}
 
 
 def die(msg, code=1):
@@ -152,6 +161,22 @@ def ensure_autoload(merged):
     return added
 
 
+def lint(root):
+    hits = Counter()
+    for p in (root / "Guides-Forever").rglob("*.lua"):
+        rel = p.relative_to(root).as_posix()
+        for line in p.read_bytes().decode("utf-8", "replace").replace("\r", "").split("\n"):
+            s = line.strip()
+            for name, rx in LINT.items():
+                if rx.search(s):
+                    hits[(rel, name, s)] += 1
+    return hits
+
+
+def new_lint(merged, installed):
+    return sorted((lint(merged) - lint(installed)).elements())
+
+
 def check(merged):
     """Regenerate the local guides, compile every Lua file, run the guide tests. Returns error list."""
     errors = []
@@ -227,6 +252,7 @@ def main():
         merged, release = work / "merged", work / "release" / ADDON
         ensure_autoload(merged)
         errors = check(merged)
+        errors += [f"new guide typo ({n}) in {r}: {s[:100]}" for r, n, s in new_lint(merged, INTERFACE / "AddOns" / ADDON)]
         if errors:
             die("checks failed:\n  " + "\n  ".join(errors))
         install(merged, INTERFACE / "AddOns" / ADDON, release if release.exists() else None)
@@ -266,8 +292,10 @@ def main():
     if added:
         print(f"  Autoload.xml: re-added {', '.join(added)}")
     errors = check(merged)
+    errors += [f"new guide typo ({n}) in {r}: {s[:100]}" for r, n, s in new_lint(merged, installed)]
     if errors:
-        die("checks failed:\n  " + "\n  ".join(errors) + f"\n  staging left in {work}")
+        print(f'Fix these in the staging folder, then: python -I "{Path(__file__)}" --install "{work}"')
+        die("checks failed:\n  " + "\n  ".join(errors) + f"\n  staging left in {work}", 2)
     if a.dry_run:
         print(f"Dry run: nothing installed. Staging: {merged}")
         return

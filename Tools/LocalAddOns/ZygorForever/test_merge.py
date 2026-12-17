@@ -31,7 +31,7 @@ def edit(path, old, new):
     path.write_bytes(b.replace(old, new))
 
 
-def make_release(base, dest, conflict):
+def make_release(base, dest, mode):
     shutil.copytree(base, dest)
     ver = dest / "Ver.lua"
     ver.write_bytes(re.sub(rb"\$Revision: \d+ \$", b"$Revision: 37999 $", ver.read_bytes()))
@@ -42,8 +42,11 @@ def make_release(base, dest, conflict):
          b'ZygorGuidesViewer.GuideMenuTier = "CLA" -- upstream 37999')
     # upstream reshuffles Autoload.xml
     edit(dest / "Guides-Forever/Autoload.xml", b"<!-- INCLUDES -->", b"<!-- INCLUDES (37999) -->")
-    if conflict:
+    if mode == "conflict":
         edit(dest / ALLIANCE, HYJAL + b"\r\n", HYJAL + b" |noobsolete\r\n")
+    if mode == "regression":   # upstream drops a correct NPC id: merges cleanly, the lint must stop it
+        edit(dest / "Guides-Forever/Dungeons/ZygorDungeonAllianceCLASSIC.lua",
+             b"kill Withermaw##247195\r\n", b"kill Withermaw##\r\n")
 
 
 def run(release, install_dir, base):
@@ -59,19 +62,19 @@ assert bases, "no pristine base"
 base = bases[-1]
 tmp = Path(tempfile.mkdtemp(prefix="zygor-merge-test-"))
 try:
-    for conflict in (False, True):
-        print(f"case: {'conflict' if conflict else 'clean merge'}")
-        case = tmp / ("conflict" if conflict else "clean")
+    for mode in ("clean", "conflict", "regression"):
+        print(f"case: {mode}")
+        case = tmp / mode
         inst = case / "AddOns" / ADDON
         shutil.copytree(LIVE, inst)
         release = case / "release"
-        make_release(base, release, conflict)
+        make_release(base, release, mode)
         before = {p.relative_to(inst).as_posix(): p.read_bytes() for p in inst.rglob("*") if p.is_file()}
         code = run(release, inst, base)
-        if conflict:
-            check(code == 2, "stops with exit 2 on a conflict")
+        if mode != "clean":
+            check(code == 2, f"stops with exit 2 on a {mode}")
             after = {p.relative_to(inst).as_posix(): p.read_bytes() for p in inst.rglob("*") if p.is_file()}
-            check(after == before, "install folder untouched on conflict")
+            check(after == before, f"install folder untouched on a {mode}")
             continue
         check(code == 0, "clean merge installs")
         al = (inst / ALLIANCE).read_bytes()
