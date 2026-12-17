@@ -76,6 +76,8 @@
 	<Script file="ThemeEffects.lua"/>
 	<Script file="HalloweenEffects.lua"/>
 	<Script file="Halloween.lua"/>
+	<Script file="WinterVeilEffects.lua"/>
+	<Script file="WinterVeil.lua"/>
 	<Script file="ThemeBarPreview.lua"/>
 	<Script file="MoverGhosts.lua"/>
 

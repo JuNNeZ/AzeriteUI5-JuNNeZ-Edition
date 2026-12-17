@@ -55,6 +55,7 @@ ns.RegisterConfig("Tooltips", {
 				-- Bottom of the compare tooltips' "Equipped" tab, above the tooltip's top edge:
 				-- 1px behind where this border becomes visible, as Blizzard tucks it behind its own.
 				compareHeaderOffsetY = 3,
+				paintedCornerInsets = { left = 2, right = 2, top = 2, bottom = 2 },
 				backdropColor = { .05, .05, .05, .95 },
 				backdropBorderColor = { .6, .6, .6, 1 },
 				backdrop = {
@@ -85,6 +86,9 @@ ns.RegisterConfig("Tooltips", {
 				offsetBarBottom = -6,
 				-- The art's solid top edge starts 12px inside the backdrop (offsetTop - 12 = 6).
 				compareHeaderOffsetY = 5,
+				-- The 64px edge art renders at 32px. Use the center of the
+				-- solid paint by the corners, not the backdrop quad's edge.
+				paintedCornerInsets = { left = 6.5, right = 6.5, top = 15, bottom = 16 },
 				backdropColor = { .05, .05, .05, .95 },
 				backdropBorderColor = { 1, 1, 1, 1 },
 				backdrop = {

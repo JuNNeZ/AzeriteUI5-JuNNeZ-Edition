@@ -11,5 +11,6 @@
 	<Script file="zhCN.lua"/>
 	<Script file="zhTW.lua"/>
 	<Script file="Halloween.lua"/>
+	<Script file="WinterVeil.lua"/>
 	<Script file="Details.lua"/>
 </Ui>

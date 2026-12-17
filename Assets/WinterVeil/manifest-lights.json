@@ -1,0 +1,93 @@
+{
+  "crystal": {
+    "source": "seasonal_winterveil_crystal.tga",
+    "source_sha256": "bc5e9fbae1b1b0bca93aa7fe16eb30213acbf8457e0f811421b44288c14a8ba5",
+    "tile": 64,
+    "bulbs": [
+      {
+        "centre": [
+          67,
+          135
+        ],
+        "sha256": "5f46578d4625da02ab2bba24746d4169cd45e74f7a705de7d75d80f6ab7d9993"
+      },
+      {
+        "centre": [
+          110,
+          151
+        ],
+        "sha256": "21b5c958603762212818399f5f3b900256e87ed98a9f7a18eb9a5c6459533efe"
+      },
+      {
+        "centre": [
+          113,
+          92
+        ],
+        "sha256": "9b4f2051ede03726812dc3043b8858b3281b33dbdbc417953d8f3382420357ae"
+      },
+      {
+        "centre": [
+          151,
+          110
+        ],
+        "sha256": "3a8a3aad757fb2264887a66eb83a1bbe678e509255cabf74c56717b84d6b0cd9"
+      },
+      {
+        "centre": [
+          174,
+          146
+        ],
+        "sha256": "152b10fd2d96845fa36a2b03ef4818c3140011d8d3caddd5e67a698c3196fb97"
+      }
+    ]
+  },
+  "orb": {
+    "source": "seasonal_winterveil_orb.tga",
+    "source_sha256": "22ea309581dfc33286dbf75a07ac327d1679fd88cc5814675e6d8c25eb40a60c",
+    "tile": 64,
+    "bulbs": [
+      {
+        "centre": [
+          59,
+          109
+        ],
+        "sha256": "181cb2b2a876d34a3a999324744f70a7e86690ca27075e3faffb527137f626c7"
+      },
+      {
+        "centre": [
+          93,
+          151
+        ],
+        "sha256": "3732062697dcbc310fc6f84530b1653319c39fd28ef311d682259a5b40304ead"
+      },
+      {
+        "centre": [
+          104,
+          86
+        ],
+        "sha256": "f32e95d5e70f0250a2c7ea253ab85f56657dd71e95f64c1c38a60d5c1089f658"
+      },
+      {
+        "centre": [
+          156,
+          66
+        ],
+        "sha256": "94de66cdd1b4b70a6a4eaa5391eeb67f8273a5584ae29a29445d4649c3ba8a7d"
+      },
+      {
+        "centre": [
+          160,
+          118
+        ],
+        "sha256": "e9707c1ec3d19562cfb52709530b52f824a6e2578b2c333c5121a94efd4a01c5"
+      },
+      {
+        "centre": [
+          196,
+          88
+        ],
+        "sha256": "81cd2cf47585117f09be4e97e623de02deffe83cb62afa49422083474a7830ce"
+      }
+    ]
+  }
+}

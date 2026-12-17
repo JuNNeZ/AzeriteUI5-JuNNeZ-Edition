@@ -10,6 +10,16 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.64.0-JuNNeZ (2026-12-17) - Something Extra
+
+### Highlights
+
+- **Something extra.**
+
+### Access and known limits
+
+- Checked offline; Forever and parts of Retail are not yet confirmed in game.
+
 ## 5.63.2-JuNNeZ (2026-12-16) - Full Names and Group Heals on Forever
 
 ### Highlights

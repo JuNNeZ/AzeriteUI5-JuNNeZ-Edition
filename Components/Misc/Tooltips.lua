@@ -300,6 +300,15 @@ local Backdrops = setmetatable({}, { __index = function(t,k)
 end })
 
 local TooltipBackdropSignature = setmetatable({}, { __mode = "k" })
+-- Read the applied, addon-owned layout record without querying tooltip geometry.
+Tooltips.GetPaintedCorners = function(self, tooltip)
+	local backdrop = rawget(Backdrops, tooltip)
+	local insets = backdrop and backdrop.paintedCornerInsets
+	if (not insets or not TooltipBackdropSignature[tooltip]) then return end
+	return backdrop.offsetLeft+insets.left, backdrop.offsetTop-insets.top,
+		backdrop.offsetRight-insets.right, backdrop.offsetBottom+insets.bottom
+end
+
 local TooltipBackdropLastUpdate = setmetatable({}, { __mode = "k" })
 local StatusBarThemeSignature = setmetatable({}, { __mode = "k" })
 local StatusBarText = setmetatable({}, { __mode = "k" })
@@ -630,6 +639,7 @@ Tooltips.UpdateBackdropTheme = function(self, tooltip, style, embedded)
 	backdrop.offsetBottom = db.offsetBottom
 	backdrop.offsetBar = db.offsetBar
 	backdrop.offsetBarBottom = db.offsetBarBottom
+	backdrop.paintedCornerInsets = db.paintedCornerInsets
 
 	-- Ensure Blizzard visuals are suppressed even after a disable/enable cycle.
 	tooltip:DisableDrawLayer("BACKGROUND")

@@ -116,6 +116,7 @@ function ns:NewModule(name)
 	return module
 end
 local function load(relative) return assert(loadfile(root .. "/" .. relative))("AzeriteUI5_JuNNeZ_Edition", ns) end
+load("Core/API/Time.lua")
 load("Core/HalloweenEffects.lua")
 load("Core/Halloween.lua")
 local H = ns.Halloween
@@ -136,6 +137,11 @@ for _, case in ipairs({ {10,17,false}, {10,18,true}, {10,31,true}, {11,1,true}, 
 	today.month, today.day = case[1], case[2]
 	check((H:GetSeasonYear() ~= nil) == case[3], "season boundary " .. case[1] .. "/" .. case[2])
 end
+-- The realm calendar wins over the local clock when the client provides it.
+C_DateAndTime = { GetCurrentCalendarTime = function() return { year = 2026, month = 10, monthDay = 18 } end }
+today.month, today.day = 10, 17
+check(H:GetSeasonYear() == 2026, "realm calendar starts Halloween before the local clock")
+C_DateAndTime = nil
 today.month, today.day = 10, 30
 tick()
 check(main.Power.HalloweenHead.shown and main.ManaOrb.HalloweenHead.shown and H.minimapOverlay.shown, "date tick starts both resource heads without reload")

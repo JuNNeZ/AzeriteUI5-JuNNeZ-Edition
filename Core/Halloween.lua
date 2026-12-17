@@ -12,12 +12,20 @@ local styles = {
 	[ns.Prefix .. "PlayerParty"] = true
 }
 
--- Local calendar dates, like Winter Veil and Love is in the Air. This is a
--- cosmetic window, not a claim about a region's in-game holiday schedule.
-Halloween.GetSeasonYear = function(self)
+-- Realm calendar dates (API.GetCalendarDate, local clock as fallback), like
+-- Winter Veil. This is a cosmetic window, not a claim about a region's
+-- in-game holiday schedule.
+local Today = function()
+	local api = ns.API
+	if (api and api.GetCalendarDate) then return api.GetCalendarDate() end
 	local now = date("*t")
-	if ((now.month == 10 and now.day >= 18) or (now.month == 11 and now.day == 1)) then
-		return now.year
+	return now.year, now.month, now.day
+end
+
+Halloween.GetSeasonYear = function(self)
+	local year, month, day = Today()
+	if ((month == 10 and day >= 18) or (month == 11 and day == 1)) then
+		return year
 	end
 end
 

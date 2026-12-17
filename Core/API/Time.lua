@@ -95,6 +95,20 @@ local GetTime = function(useStandardTime, useServerTime)
     end
 end
 
+-- Today's date as year, month, day on the realm calendar, so seasonal
+-- decorations follow the realm and not the player's time zone. Falls back to
+-- the local clock when the client gives no complete answer.
+local GetCalendarDate = function()
+	local calendar = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime
+	local now = calendar and calendar()
+	if (type(now) == "table" and type(now.year) == "number" and type(now.month) == "number"
+		and type(now.monthDay) == "number") then
+		return now.year, now.month, now.monthDay
+	end
+	now = date("*t")
+	return now.year, now.month, now.day
+end
+
 -- Update for Winter Veil 2023-2024
 local IsWinterVeil = function()
 	local year = tonumber(date("%Y"))
@@ -114,5 +128,6 @@ API.ComputeStandardHours = ComputeStandardHours
 API.GetTime = GetTime
 API.GetLocalTime = GetLocalTime
 API.GetServerTime = GetServerTime
+API.GetCalendarDate = GetCalendarDate
 API.IsWinterVeil = IsWinterVeil
 API.IsLoveFestival = IsLoveFestival

@@ -2142,10 +2142,15 @@ local ResolvePlayerPowerColorFromTable = function(colorTable, token, fallbackCol
 	return color
 end
 
+local IsPlayerWinterVeil = function()
+	if (ns.WinterVeil) then return ns.WinterVeil:IsVisible() end
+	return ns.API.IsWinterVeil()
+end
+
 local UsePlayerIceCrystal = function()
 	if (ns.LegacyHUD and ns.LegacyHUD:IsActive()) then return false end
 	if (ns.MageCrystalPreview and ns.MageCrystalPreview:IsActive()) then return false end
-	local requested = PlayerFrameMod.db.profile.useWrathCrystal or ns.API.IsWinterVeil()
+	local requested = PlayerFrameMod.db.profile.useWrathCrystal or IsPlayerWinterVeil()
 	if (ns.ThemeEngine) then return ns.ThemeEngine:UseIceCrystal(requested) end
 	return requested
 end
@@ -3224,6 +3229,13 @@ local UnitFrame_PostUpdate = function(self)
 	UnitFrame_UpdateTextures(self)
 end
 
+local UpdatePlayerCrystalColorMode = function(power)
+	local ice = UsePlayerIceCrystal()
+	power.colorPower = not ice
+	power.PostUpdateColor = not ice and Power_PostUpdateColor or nil
+	if (ice) then power:SetStatusBarColor(1, 1, 1, 1) end
+end
+
 -- Frame Script Handlers
 --------------------------------------------
 local UnitFrame_OnEvent = function(self, event, unit, ...)
@@ -3951,21 +3963,36 @@ local style = function(self, unit)
 	-- Seasonal Flavors
 	--------------------------------------------
 	-- Feast of Winter Veil
-	if (ns.API.IsWinterVeil() and UsePlayerIceCrystal()) then
-		local winterVeilPower = power:CreateTexture(nil, "OVERLAY", nil, 0)
-		winterVeilPower:SetSize(unpack(config.Seasonal.WinterVeilPowerSize))
-		winterVeilPower:SetPoint(unpack(config.Seasonal.WinterVeilPowerPlace))
-		winterVeilPower:SetTexture(config.Seasonal.WinterVeilPowerTexture)
+	self.WinterVeilActive = IsPlayerWinterVeil()
+	self.UpdateWinterVeil = function(frame, visible)
+		if (InCombatLockdown()) then return end
+		local showLights = visible and UsePlayerIceCrystal()
+		if (showLights and not power.WinterVeil) then
+			local seasonal = ns.GetConfig("PlayerFrame").Seasonal
+			local winterVeilPower = power:CreateTexture(nil, "OVERLAY", nil, 0)
+			winterVeilPower:SetSize(unpack(seasonal.WinterVeilPowerSize))
+			winterVeilPower:SetPoint(unpack(seasonal.WinterVeilPowerPlace))
+			winterVeilPower:SetTexture(seasonal.WinterVeilPowerTexture)
+			power.WinterVeil = winterVeilPower
 
-		self.Power.WinterVeil = winterVeilPower
-
-		local winterVeilMana = manaCaseFrame:CreateTexture(nil, "OVERLAY", nil, 0)
-		winterVeilMana:SetSize(unpack(config.Seasonal.WinterVeilManaSize))
-		winterVeilMana:SetPoint(unpack(config.Seasonal.WinterVeilManaPlace))
-		winterVeilMana:SetTexture(config.Seasonal.WinterVeilManaTexture)
-
-		self.ManaOrb.WinterVeil = winterVeilMana
+			local winterVeilMana = manaCaseFrame:CreateTexture(nil, "OVERLAY", nil, 0)
+			winterVeilMana:SetSize(unpack(seasonal.WinterVeilManaSize))
+			winterVeilMana:SetPoint(unpack(seasonal.WinterVeilManaPlace))
+			winterVeilMana:SetTexture(seasonal.WinterVeilManaTexture)
+			frame.ManaOrb.WinterVeil = winterVeilMana
+		end
+		if (power.WinterVeil) then
+			power.WinterVeil:SetShown(showLights and true or false)
+			frame.ManaOrb.WinterVeil:SetShown(showLights and true or false)
+		end
+		if (frame.WinterVeilActive ~= visible) then
+			frame.WinterVeilActive = visible
+			UpdatePlayerCrystalColorMode(power)
+			UnitFrame_PostUpdate(frame)
+			if (frame:IsElementEnabled("Power")) then power:ForceUpdate() end
+		end
 	end
+	self:UpdateWinterVeil(self.WinterVeilActive)
 
 	-- Love is in the Air
 	if (ns.API.IsLoveFestival()) then
@@ -4118,14 +4145,8 @@ PlayerFrameMod.Update = function(self)
 		ns.PowerTicks.SetEnabled(self.frame, self.db.profile.showPowerTicks)
 	end
 
-	if (UsePlayerIceCrystal()) then
-		self.frame.Power.colorPower = false
-		self.frame.Power.PostUpdateColor = nil
-		self.frame.Power:SetStatusBarColor(1,1,1,1)
-	else
-		self.frame.Power.colorPower = true
-		self.frame.Power.PostUpdateColor = Power_PostUpdateColor
-	end
+	UpdatePlayerCrystalColorMode(self.frame.Power)
+	self.frame:UpdateWinterVeil(IsPlayerWinterVeil())
 
 	UpdateManaOrbVisibility(self.frame, GetPlayerPowerUnit(self.frame))
 	if (self.frame.PvPIndicator and self.frame.PvPIndicator.ForceUpdate) then

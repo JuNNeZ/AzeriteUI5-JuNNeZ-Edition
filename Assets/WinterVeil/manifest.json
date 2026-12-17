@@ -1,0 +1,275 @@
+{
+  "bounds_alpha": 8,
+  "sprites": {
+    "holly": {
+      "source": "sheet-a-source.png",
+      "source_sha256": "7efdc1c2bcb7863558c6e8bf15d3be49df367040554404a02100b3e52cb6d05d",
+      "quadrant": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "alpha_bounds": [
+        84,
+        99,
+        513,
+        570
+      ],
+      "scale": 0.25477707006369427,
+      "size": [
+        109,
+        120
+      ],
+      "offset": [
+        9,
+        4
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "sha256": "87f6746f266a96b3c9a4b8a04b1d758fe283e887c1af76fe080f335cf4e17fa2"
+    },
+    "lantern": {
+      "source": "sheet-a-source.png",
+      "source_sha256": "7efdc1c2bcb7863558c6e8bf15d3be49df367040554404a02100b3e52cb6d05d",
+      "quadrant": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "alpha_bounds": [
+        174,
+        81,
+        434,
+        562
+      ],
+      "scale": 0.12474012474012475,
+      "size": [
+        32,
+        60
+      ],
+      "offset": [
+        16,
+        2
+      ],
+      "canvas": [
+        64,
+        64
+      ],
+      "sha256": "c81a467cb0641cffd02df5fb4ada8d571b7d7aa344493cd219cddc3a0c092971"
+    },
+    "gift-sled": {
+      "source": "sheet-a-source.png",
+      "source_sha256": "7efdc1c2bcb7863558c6e8bf15d3be49df367040554404a02100b3e52cb6d05d",
+      "quadrant": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "alpha_bounds": [
+        28,
+        152,
+        597,
+        473
+      ],
+      "scale": 0.210896309314587,
+      "size": [
+        120,
+        68
+      ],
+      "offset": [
+        4,
+        30
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "sha256": "0cd06e96d52ec37205360a732ccbc48073fa50fb1e3e58fd817ef2dd78f17fb1"
+    },
+    "frost-sigil": {
+      "source": "sheet-b-source.png",
+      "source_sha256": "006b6624f4a8cd373495c4797d117568ae5d419b7030d97fc9c7b525cacf391a",
+      "quadrant": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "alpha_bounds": [
+        58,
+        39,
+        572,
+        597
+      ],
+      "scale": 0.4444444444444444,
+      "size": [
+        228,
+        248
+      ],
+      "offset": [
+        14,
+        4
+      ],
+      "canvas": [
+        256,
+        256
+      ],
+      "sha256": "a415129b7aa600c52a37725f297bcb17f461749548d0cbdab6ba03e49e50222a"
+    },
+    "flake": {
+      "source": "sheet-b-source.png",
+      "source_sha256": "006b6624f4a8cd373495c4797d117568ae5d419b7030d97fc9c7b525cacf391a",
+      "quadrant": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "alpha_bounds": [
+        232,
+        236,
+        393,
+        415
+      ],
+      "scale": 0.16759776536312848,
+      "size": [
+        27,
+        30
+      ],
+      "offset": [
+        2,
+        1
+      ],
+      "canvas": [
+        32,
+        32
+      ],
+      "sha256": "2c9ece5ac725546621ab1b73f655ac56d1d217d0f9850a909ff073da69d23bcd"
+    },
+    "flake-soft": {
+      "source": "sheet-b-source.png",
+      "source_sha256": "006b6624f4a8cd373495c4797d117568ae5d419b7030d97fc9c7b525cacf391a",
+      "quadrant": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "alpha_bounds": [
+        177,
+        189,
+        438,
+        443
+      ],
+      "scale": 0.11494252873563218,
+      "size": [
+        30,
+        29
+      ],
+      "offset": [
+        1,
+        1
+      ],
+      "canvas": [
+        32,
+        32
+      ],
+      "sha256": "645dbee705f0b7ab32fb6e879b1a7456c930668fc7696611eebb702e0335f975"
+    },
+    "flakes": {
+      "source": "sheet-b-source.png",
+      "source_sha256": "006b6624f4a8cd373495c4797d117568ae5d419b7030d97fc9c7b525cacf391a",
+      "quadrant": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "alpha_bounds": [
+        162,
+        103,
+        504,
+        483
+      ],
+      "scale": 0.15789473684210525,
+      "size": [
+        54,
+        60
+      ],
+      "offset": [
+        5,
+        2
+      ],
+      "canvas": [
+        64,
+        64
+      ],
+      "sha256": "e9d9e5ddf9bb0c13e8552d38053760ab2a345ab245ca81bb8c55378a0d7285c3"
+    },
+    "winter-host-alliance": {
+      "source": "sheet-c-source.png",
+      "source_sha256": "cddc5eb0e60dc09d795b448b80d625ccdf1d9cc5dacf21246866d7fcb449425b",
+      "quadrant": [
+        0,
+        0,
+        887,
+        887
+      ],
+      "alpha_bounds": [
+        25,
+        132,
+        856,
+        808
+      ],
+      "scale": 0.1444043321299639,
+      "size": [
+        120,
+        98
+      ],
+      "offset": [
+        4,
+        15
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "sha256": "1e203a1c00087c58fcf153ebf71b265381761ace71f78be94d7c20dcd8c4e5cb"
+    },
+    "winter-host-horde": {
+      "source": "sheet-c-source.png",
+      "source_sha256": "cddc5eb0e60dc09d795b448b80d625ccdf1d9cc5dacf21246866d7fcb449425b",
+      "quadrant": [
+        887,
+        0,
+        1774,
+        887
+      ],
+      "alpha_bounds": [
+        23,
+        133,
+        863,
+        826
+      ],
+      "scale": 0.14285714285714285,
+      "size": [
+        120,
+        99
+      ],
+      "offset": [
+        4,
+        14
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "sha256": "142198638e70723ffec958f7f3bbe5994c0fe41697fb91d04a6fd52b749ab22a"
+    }
+  }
+}

@@ -52,6 +52,12 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.64.0-JuNNeZ",
+		items = {
+			{ text = "Something extra." },
+		},
+	},
+	{
 		version = "5.63.0-JuNNeZ",
 		items = {
 			{ text = "Forever: a spark on the Power Crystal or Mana Orb shows when your next energy or mana tick is due.", page = "Unit Frames" },

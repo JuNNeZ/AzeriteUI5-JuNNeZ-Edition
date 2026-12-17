@@ -772,6 +772,23 @@ local GenerateOptions = function()
 				get = function() return ns.Halloween:IsHidden() end,
 				set = function(_, value) ns.Halloween:SetHidden(value) end
 			},
+			winterVeil = {
+				name = L["Hide Winter Veil decorations"],
+				desc = L["Hide the seasonal decorations for this character until next Winter Veil. Available only during the event."],
+				order = 3.6, type = "toggle", width = "full",
+				hidden = function() return not ns.WinterVeil or not ns.WinterVeil:GetSeasonYear() end,
+				get = function() return ns.WinterVeil:IsHidden() end,
+				set = function(_, value) ns.WinterVeil:SetHidden(value) end
+			},
+			winterVeilStill = {
+				name = L["Keep Winter Veil decorations still"],
+				desc = L["Show the decorations without snow, blinking lights, swinging lanterns or visitors on the minimap."],
+				order = 3.7, type = "toggle", width = "full",
+				hidden = function() return not ns.WinterVeil or not ns.WinterVeil:GetSeasonYear() end,
+				disabled = function() return ns.WinterVeil:IsHidden() end,
+				get = function() return ns.WinterVeil:IsStill() end,
+				set = function(_, value) ns.WinterVeil:SetStill(value) end
+			},
 			effects = {
 				name = "Lite+",
 				order = 4,

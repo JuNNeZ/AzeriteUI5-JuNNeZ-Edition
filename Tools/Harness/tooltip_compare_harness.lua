@@ -1082,6 +1082,14 @@ end
 do
 	for _, theme in ipairs({ "Azerite", "Classic" }) do
 		local module, env, style, themes = Load({ theme = theme, side = "right" })
+		local function CheckPaintedCorners(tip, name)
+			local left, top, right, bottom = module:GetPaintedCorners(tip)
+			local x = name == "Azerite" and 3.5 or 4
+			local y = name == "Azerite" and 3 or 4
+			local lower = name == "Azerite" and -2 or -4
+			check(left == -x and top == y and right == x and bottom == lower,
+				name .. ": reports the painted corners of the applied backdrop")
+		end
 		local function NewTip(name)
 			local tip = NewFrame(name, env.UIParent)
 			tip.width, tip.height = 280, 120
@@ -1098,6 +1106,7 @@ do
 				theme .. ": addon tooltip placement and scale retained")
 			check(not tip.scripts.OnShow and not tip.scripts.OnSizeChanged,
 				theme .. ": no tooltip show or size script installed")
+			CheckPaintedCorners(tip, theme)
 		end
 		for _, name in ipairs({ "DropDownList1", "L_DropDownList2", "Lib_DropDownList1", "AddonMenuBackdrop", "DropDownCustomBackdrop" }) do
 			local tip = NewTip(name)
@@ -1126,11 +1135,13 @@ do
 		module:UpdateSettings()
 		for _, tip in ipairs(tips) do
 			check(tip.__backdrop.backdrop == themes[other].backdropStyle.backdrop, theme .. ": discovered tooltip follows theme change")
+			CheckPaintedCorners(tip, other)
 		end
 		module.db.profile.disableAzeriteUITooltips = true
 		module:UpdateSettings()
 		for _, tip in ipairs(tips) do
 			check(not tip.__backdrop.shown and tip.NineSlice.parent == tip, theme .. ": discovered tooltip restored on disable")
+			check(module:GetPaintedCorners(tip) == nil, theme .. ": removed backdrop exposes no corner offsets")
 		end
 		local off = NewTip("TooltipCreatedWhileDisabled")
 		env.SharedTooltip_SetBackdropStyle(off)
