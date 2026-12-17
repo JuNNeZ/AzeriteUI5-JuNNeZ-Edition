@@ -110,11 +110,29 @@ def order(quests):
     return ordered
 
 
+ITEMQ = re.compile(r"^(collect|get)\s+(?:\d+\s+)?(.+?)##(\d+)\b.*?\|q (\d+)")
+BANKER = ("talk Izzy Coppergrab##13917", "Winterspring/0 61.46,36.97")
+
+
+def collect_items():
+    """item id -> (name, quest ids) for items the guides collect for a quest objective."""
+    items = {}
+    for src in SOURCES:
+        text = src.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        for _, body in guides(text):
+            for raw in body.split("\n"):
+                m = ITEMQ.match(raw.strip())
+                if m:
+                    name, quests = items.setdefault(int(m.group(3)), (m.group(2).strip("_ "), set()))
+                    quests.add(int(m.group(4)))
+    return items
+
+
 def cond(*qids):
     return "ZygorGuidesViewer.SweepReady(" + ",".join(str(q) for q in qids) + ")"
 
 
-def render(ordered):
+def render(ordered, items):
     out = []
     w = out.append
     w("-- Local addition (not from Zygor): turns in every completed quest the Alliance guides know,")
@@ -135,6 +153,27 @@ def render(ordered):
     w("\treturn false")
     w("end")
     w("")
+    w("-- item -> quests that collect it. Objectives only count items in the bags, so a quest whose items sit")
+    w("-- in the bank never shows as finished; the first stop takes them out.")
+    w("ZygorGuidesViewer.SweepBankItems = {")
+    for iid in sorted(items):
+        w(f"\t[{iid}]={{{','.join(map(str, sorted(items[iid][1])))}}},")
+    w("}")
+    w("function ZygorGuidesViewer.SweepBankNeeded(...)")
+    w("\tlocal byid = ZygorGuidesViewer.questsbyid")
+    w("\tif not byid then return false end")
+    w("\tfor i = 1, select('#', ...) do")
+    w("\t\tlocal iid = select(i, ...)")
+    w("\t\tif C_Item.GetItemCount(iid, true) > C_Item.GetItemCount(iid) then")
+    w("\t\t\tfor _, qid in ipairs(ZygorGuidesViewer.SweepBankItems[iid] or {}) do")
+    w("\t\t\t\tlocal q = byid[qid]")
+    w("\t\t\t\tif q and q.inlog and not q.complete and not q.failed then return true end")
+    w("\t\t\tend")
+    w("\t\tend")
+    w("\tend")
+    w("\treturn false")
+    w("end")
+    w("")
     w('ZygorGuidesViewer:RegisterGuide("Leveling Guides\\\\Turn In Completed Quests -> Mount Hyjal (55-60)",{')
     w('description="Visits every quest giver where you have a finished quest waiting, Kalimdor first, then the Eastern Kingdoms, '
       'and ends in Everlook. Steps for quests you do not have finished are skipped automatically. Then continues with the quest log and item cleanup, and Mount Hyjal.",')
@@ -148,6 +187,17 @@ def render(ordered):
     w("|tip Steps for quests you do not have, or have not finished, are skipped automatically.")
     w("|tip Quests that no Zygor guide knows about are not covered. Check your quest log at the end.")
     w("Click Here to Continue |confirm")
+    ids = sorted(items)
+    for k in range(0, len(ids), 150):
+        part = ids[k:k + 150]
+        w("step")
+        w(BANKER[0])
+        w(f"Take these quest items out of the bank |goto {BANKER[1]}")
+        w("|tip Quests only count items in your bags. These belong to quests in your log.")
+        for iid in part:
+            w(f"Take _{items[iid][0]}_ out of the bank |complete itembanked({iid})==0 "
+              f"|only if ZygorGuidesViewer.SweepBankNeeded({iid})")
+        w("|only if ZygorGuidesViewer.SweepBankNeeded(" + ",".join(map(str, part)) + ")")
     total = 0
     for zone, route in ordered:
         if zone == "Western Plaguelands":
@@ -189,8 +239,10 @@ def render(ordered):
 
 found, skipped = collect()
 ordered = order(found)
-text, total = render(ordered)
+items = collect_items()
+text, total = render(ordered, items)
 OUT.write_bytes(text.encode("utf-8"))
+print(f"bank items checked: {len(items)}")
 print(f"turn-ins: {total} in {sum(len(r) for _, r in ordered)} steps across {len(ordered)} zones")
 print("zones:", ", ".join(f"{z}({sum(len(g) for g in r)})" for z, r in ordered))
 reasons = {}

@@ -15,6 +15,8 @@ for line in text:gmatch("[^\n]+") do
 	if line == "step" then steps = steps + 1 end
 	if line:match("^turnin ") then turnins = turnins + 1
 		assert(line:match("##%d+ |goto [^|]+/0 [%d.]+,[%d.]+"), "bad turnin line: " .. line) end
+	local cc = line:match("|complete ([^|]+)")
+	if cc then assert(loadstring("return (" .. cc .. ")"), "bad complete: " .. line); conds = conds + 1 end
 	local c = line:match("|only if (.+)$")
 	if c then
 		assert(not c:find("|"), "pipe inside condition: " .. line)
@@ -45,4 +47,26 @@ assert(R(10) and R(12), "ready quests")
 assert(not R(11) and not R(13) and not R(14) and not R(15), "not-ready quests")
 assert(R(11, 13, 10), "variadic any-of")
 assert(not R(11, 13, 99), "variadic none")
+
+-- bank pickup comes before the first turn-in and only lists items for unfinished quests in the log
+local bankAt = text:find("Take these quest items out of the bank", 1, true)
+assert(bankAt and bankAt < text:find("\nturnin ", 1, true), "bank step must come before the turn-ins")
+local items = Z.SweepBankItems
+local iid, qs = next(items)
+assert(iid and #qs > 0, "no bank items")
+assert(text:find("itembanked(" .. iid .. ")==0 |only if ZygorGuidesViewer.SweepBankNeeded(" .. iid .. ")", 1, true),
+	"no goal for bank item " .. iid)
+local bags, bank = {}, {}
+C_Item = { GetItemCount = function(id, withBank) return (bags[id] or 0) + (withBank and (bank[id] or 0) or 0) end }
+local N, qid = Z.SweepBankNeeded, qs[1]
+Z.questsbyid = {}
+bank[iid] = 3
+assert(not N(iid), "quest not in log")
+Z.questsbyid[qid] = {inlog=true, complete=false}
+assert(N(iid), "banked item for an unfinished quest in the log")
+Z.questsbyid[qid].complete = true
+assert(not N(iid), "quest already complete")
+Z.questsbyid[qid].complete = false
+bank[iid], bags[iid] = 0, 3
+assert(not N(iid), "item already in bags")
 print(("OK: %d steps, %d turn-ins, %d conditions compiled"):format(steps, turnins, conds))
