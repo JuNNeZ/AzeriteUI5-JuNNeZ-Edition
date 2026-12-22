@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Zygor Forever Collections
+## Notes: Secret collectibles, rare recipes and targeted loot farms.
+## RequiredDeps: ZygorGuidesViewerForever
+
+Guides.lua
+GearFinder.lua
+Explore.lua

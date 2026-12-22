@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: Azerite Orb Ring Proof
+## Notes: Maintainer prototype for the native radial texture API
+## Dependencies: AzeriteUI5_JuNNeZ_Edition
+
+OrbRing.lua

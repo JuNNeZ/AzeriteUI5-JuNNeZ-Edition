@@ -1,6 +1,39 @@
-# Zygor Forever: turn-in sweep and cleanup guides
+# Zygor Forever local guides
 
 Local tooling for the maintainer's own Zygor Guides Viewer (Forever) install. Not part of AzeriteUI and not shipped.
+
+## Library of Azeroth
+
+Install the `ZygorForeverLibrary` folder next to `ZygorGuidesViewerForever` under Forever's `Interface/AddOns`.
+Open **Leveling Guides → Library of Azeroth → Book Route** for your faction. The guide groups stops geographically,
+with Kalimdor first, then Eastern Kingdoms and the faction library. Zygor handles travel between the waypoints.
+
+The route uses Books Forever item IDs, quest IDs and coordinates, with location notes from Wowdee and quest titles
+from ForeverLevelingBiS. The Alliance route has 35 pickups. Horde has 36, including *Archmage Theocritus' Research
+Journal* at the Tower of Azora, for which a Horde turn-in is documented. Horde can check *Rumi of Gnomeregan* in
+**Optional Leads** because sources disagree on faction access. A completed Rumi quest also counts toward Horde's
+reward steps. Both factions have *A Luddite's Guide to Caring for Your Demonic Pet* and *The Liminal and the Arcane*
+in **Optional Leads**. The guide treats the 35-book reward as conditional on completed book quests and the three
+earlier rewards.
+
+The December 20 cross-check used [Wowhead's reward quest and player reports](https://www.wowhead.com/forever/quest=84394/greater-friend-of-the-library),
+[the recorded Theocritus hand-ins](https://www.youtube.com/watch?v=pAHm3wDztbg),
+[the Rumi quest data](https://bindonforever.com/quest/79093),
+[Library Guide Forever](https://github.com/coffeelover1010/library-guide-forever),
+and [current reports on the cage key](https://us.forums.blizzard.com/en/wow/t/rusted-cage-key/2436820).
+
+Regenerate from a Forever installation with all three source addons available:
+
+```powershell
+python -I Tools/LocalAddOns/ZygorForever/gen_library.py "C:/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns"
+```
+
+For in-game verification, reload or restart if WoW has not discovered the new addon. Open the faction route, check
+the first missing book's arrow, and pick it up to confirm that the guide moves on. Open your bank if you have any
+stored books and check that the withdrawal list updates. At the end, verify the NPCs for an ordinary book and a
+level-60 book, and compare the reward quests offered with the guide's steps.
+
+## Quest turn-ins and cleanup
 
 The guides run in this order:
 

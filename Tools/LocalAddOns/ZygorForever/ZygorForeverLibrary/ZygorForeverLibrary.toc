@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: Zygor Forever Library
+## Notes: Faction-specific Library of Azeroth collecting and hand-in guides.
+## RequiredDeps: ZygorGuidesViewerForever
+
+Library.lua
