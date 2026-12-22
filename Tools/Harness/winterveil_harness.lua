@@ -48,6 +48,7 @@ local function region(parent)
 	function r:GetHeight() return self.height end
 	function r:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
 	function r:IsShown() return self.shown end
+	function r:SetScript(event, callback) self.scripts[event] = callback end
 	function r:HookScript(event, callback)
 		local old = self.scripts[event]
 		self.scripts[event] = function(...) if old then old(...) end; callback(...) end
@@ -72,6 +73,7 @@ local function region(parent)
 	function r:CreateMaskTexture() writable(); local mask = region(self); self.mask = mask; return mask end
 	function r:AddMaskTexture(mask) writable(); self.mask = mask end
 	function r:SetSize(w, h) writable(); self.width, self.height = w, h end
+	function r:SetHeight(h) writable(); self.height = h end
 	function r:SetPoint(...) writable(); self.point = {...} end
 	function r:SetRotation(angle) writable(); self.rotation = angle end
 	function r:CreateTexture(_, layer, _, sublevel)
@@ -107,7 +109,16 @@ local callback, module, page
 local minimap = { frame = region(), enabled = true }
 function minimap:IsEnabled() return self.enabled end
 local ns = { Prefix = "AzeriteUI", db = { char = {} }, oUF = {} }
-ns.OptionsKit = { Panel = { Open = function() _G.AzeriteUIOptionsPanel = region() end } }
+ns.OptionsKit = { Panel = { Open = function(self)
+	if (not self.header) then
+		self.frame = region()
+		self.frame:SetSize(800, 560)
+		self.header = region(self.frame)
+		self.logo = self.header:CreateTexture(nil, "ARTWORK")
+	end
+	self.frame:SetShown(true)
+	self.header:SetShown(true)
+end } }
 function ns.oUF:RegisterInitCallback(fn) callback = fn end
 local options = { AddGroup = function(_, name, generate) assert(name == "Themes"); page = generate() end }
 function ns:GetModule(name)
@@ -171,6 +182,7 @@ end
 
 -- The shared calendar helper is real; IsWinterVeil keeps its stub.
 load("Core/API/Time.lua")
+load("Core/Seasons.lua")
 ns.API.IsWinterVeil = function() return true end
 check(type(ns.API.GetCalendarDate) == "function", "shared realm calendar helper")
 load("Core/WinterVeilEffects.lua")
@@ -195,7 +207,9 @@ local function player(style, withLights)
 end
 
 local main = player("Player", true)
+ns.OptionsKit.Panel:Open()
 check(created == 0 and not main.Power.WinterVeilSigil and not main.Power.WinterVeil, "off-season does not allocate art")
+check(#ns.OptionsKit.Panel.header.textures == 1, "off-season options header allocates only its normal logo")
 check(not main.UseIce(), "installed module's visibility controls the seasonal crystal")
 ns.WinterVeil = nil
 check(main.UseIce(), "unavailable seasonal module falls back to API.IsWinterVeil")
@@ -237,12 +251,31 @@ check(globe.Frame.level < main.ManaOrb.Glass:GetParent().level, "snow is below g
 check(#globe.Frame.textures == 6, "six orb flakes")
 check(globe.Frame.mask.path:match("orb2%.tga$"), "the orb clips to its own art")
 local globeStarts = {}
+local function invisibleReset(group)
+	local path, appear, hold, fade, cut
+	for _, animation in ipairs(group.animations) do
+		if (animation.kind == "Path") then
+			path = animation
+		elseif (animation.kind == "Alpha") then
+			if (not appear) then appear = animation
+			elseif (not hold) then hold = animation
+			elseif (not fade) then fade = animation
+			else cut = animation end
+		end
+	end
+	return path and appear and hold and fade and cut and group.finalAlpha
+		and appear.FromAlpha == 0 and appear.StartDelay > path.StartDelay
+		and fade.ToAlpha == 0 and cut.FromAlpha == 0 and cut.ToAlpha == 0 and cut.Duration >= .4
+		and near(fade.StartDelay + fade.Duration, cut.StartDelay)
+		and near(cut.StartDelay + cut.Duration, path.StartDelay + path.Duration)
+end
 for _, flake in ipairs(globe.Flakes) do
 	local texture = flake.Texture
 	check(texture.mask == globe.Frame.mask and #texture.groups == 1 and flake.Group.playing, "masked, animated orb flake")
 	check(flake.Path.Duration >= 14 and flake.Path.Duration <= 20, "orb fall duration")
 	check(flake.FadeIn.ToAlpha <= .5 and flake.Group.finalAlpha, "orb flake alpha cap")
-	check(near(flake.FadeOut.StartDelay, flake.Path.StartDelay + flake.Path.Duration - 2), "fade ends with the fall")
+	check(invisibleReset(flake.Group) and texture.point[5] - texture.height/2 > globe.Height/2,
+		"orb snowfall starts above the glass and stays invisible before the next fall")
 	globeStarts[texture.point[4]] = true
 end
 local function size(t) local n = 0; for _ in pairs(t) do n = n + 1 end; return n end
@@ -309,9 +342,9 @@ for _ = 1, 3 do tick() end
 check(created == before and main.layouts == 1 and fx.FlurryTimer == flurryTimer
 	and fx.VisitTimer == visitTimer, "ordinary refresh keeps frames and timers")
 check(W.minimapOverlay.mouse == false and fx.Passage.mouse == false, "click-through minimap")
-check(#fx.Flurry == 24 and #fx.Passage.textures == 13, "twelve flurry flakes and one faction host")
+check(#fx.Flakes == 12 and #fx.Passage.textures == 13, "twelve flurry sprites and one faction host")
 check(flurryTimer.interval == 75 and visitTimer.interval == 25, "calm opening visit and independent flurry timer")
-check(fx.LastBurst == 0 and fx.Flurry[1].playing, "the first flurry starts as soon as decorations become visible")
+check(fx.LastBurst == 0 and fx.Passage.scripts.OnUpdate, "the first flurry starts as soon as decorations become visible")
 for i = 1, 12 do check(fx.Passage.textures[i].mask == fx.Passage.mask, "minimap flake uses the fixed round mask") end
 check(fx.Passage.mask.path:match("minimap%-mask%-opaque%.tga$"), "the minimap snow clips to the minimap's opaque mask")
 check(#fx.Visits.Sled == 12 and fx.Movers[3].Points == fx.Movers[1].Points and fx.Movers[3].Shift[1] == 0
@@ -319,27 +352,52 @@ check(#fx.Visits.Sled == 12 and fx.Movers[3].Points == fx.Movers[1].Points and f
 	"propeller snow follows the sled's route from its tail, a little lower")
 check(fx.Passage.textures[6].path:match("flakes%.tga$") and fx.Passage.textures[6].width > 25, "larger snow clusters in the snowfall")
 local spins, starts, durations, shapes = {}, {}, {}, {}
-for i, flake in ipairs(fx.Flakes) do
-	local degrees = flake.Spin.Degrees
+for index, flake in ipairs(fx.Flakes) do
+	local degrees = math.deg(flake.Spin)
 	spins[degrees < 0 and "ccw" or "cw"] = true
-	starts[flake.Texture.point[4]] = true
-	local fallen = flake.Texture.point[5] + flake.Controls[5].y
-	check(flake.Texture.point[5] > .5*196 and fallen < -.5*196, "flake " .. i .. " falls from above the map to below it")
-	durations[flake.Path.Duration] = true
-	shapes[flake.Controls[3].y - flake.Controls[2].y] = true
-	check(math.abs(degrees) >= 20 and math.abs(degrees) <= 120 and flake.Path.Duration >= 6
-		and flake.Path.Duration <= 10.5 and near(flake.Hold.Duration, flake.Path.Duration-.92), "rolled flake " .. i)
+	starts[flake.StartX] = true
+	durations[flake.Duration] = true
+	shapes[flake.Sway] = true
+	local texture = flake.Texture
+	local radius = texture.width * math.sqrt(.5)
+	check(texture.point[5] == flake.Extent and flake.Extent - radius > .5*196 and texture.alpha == 0,
+		"flake " .. index .. " starts transparent and above the map even while rotated")
+	check(math.abs(degrees) >= 20 and math.abs(degrees) <= 120 and flake.Duration >= 6
+		and flake.Duration <= 10.5 and #texture.groups == 0, "rolled flake " .. index .. " has a single downward update")
 end
 check(spins.cw and spins.ccw and count(starts) >= 8 and count(durations) >= 8 and count(shapes) >= 8,
-	"each flake gets its own spot, speed, sway and spin direction (not one shape on a string)")
+	"each flake gets its own spot, speed, sway and spin direction")
 local function showerPrint()
 	local parts = {}
 	for _, flake in ipairs(fx.Flakes) do
-		parts[#parts+1] = string.format("%.4f/%.4f/%.4f", flake.Texture.point[4], flake.Controls[5].x, flake.Path.Duration)
+		parts[#parts+1] = string.format("%.4f/%.4f/%.4f", flake.StartX, flake.Sway, flake.Duration)
 	end
 	return table.concat(parts, " ")
 end
 local firstShower = showerPrint()
+local previous, wasVisible, onlyFell = {}, {}, true
+local updateShower = assert(fx.Passage.scripts.OnUpdate)
+combat = true
+updateShower(fx.Passage, .05)
+combat = false
+for _ = 1, 420 do
+	if (not fx.Passage.scripts.OnUpdate) then break end
+	updateShower(fx.Passage, .05)
+	for index, flake in ipairs(fx.Flakes) do
+		local y = flake.Texture.point[5]
+		if (previous[index] and y > previous[index]) then onlyFell = false end
+		previous[index] = y
+		if (flake.Texture.alpha > 0) then wasVisible[index] = true end
+	end
+end
+check(onlyFell and count(wasVisible) == 12, "every minimap flake only moves down through a full visible shower")
+for _, flake in ipairs(fx.Flakes) do
+	local texture = flake.Texture
+	check(texture.point[5] + texture.width * math.sqrt(.5) < -.5*196 and texture.alpha == 0,
+		"each completed fall remains transparent below the minimap")
+end
+check(not fx.Passage.scripts.OnUpdate and fx.FlurryTimer == flurryTimer and fx.VisitTimer == visitTimer,
+	"the flurry update detaches after the last flake without changing the timers")
 local peek = fx.Visits.Host[1]
 local rise, sink
 for _, animation in ipairs(peek.animations) do
@@ -412,6 +470,10 @@ check(not fx:Burst(), "hover cooldown")
 clock = 45
 check(fx:Burst(), "hover resumes at 45 seconds")
 check(showerPrint() ~= firstShower, "a new snow shower rolls new paths")
+for _, flake in ipairs(fx.Flakes) do
+	check(flake.Texture.point[5] == flake.Extent and flake.Texture.alpha == 0,
+		"a new burst repositions each flake while the sprite is transparent")
+end
 clock = 120
 flurryTimer.callback()
 check(fx.LastBurst == 120 and fx.FlurryTimer ~= flurryTimer and fx.FlurryTimer.interval == 75,
@@ -420,7 +482,8 @@ visitTimer.callback()
 check(fx.VisitTimer ~= visitTimer and fx.VisitTimer.interval == 150, "opening visit re-arms with repeat timing")
 minimap.frame.shown = false
 minimap.frame.scripts.OnHide()
-check(not fx.FlurryTimer and not fx.VisitTimer and not fx.Visits.Sled[1].playing, "hidden map stops timers and animation")
+check(not fx.FlurryTimer and not fx.VisitTimer and not fx.Visits.Sled[1].playing and not fx.Passage.scripts.OnUpdate,
+	"hidden map stops timers and animation")
 minimap.frame.shown = true
 clock = 170
 minimap.frame.scripts.OnShow()
@@ -439,9 +502,9 @@ minimap.enabled = true
 W:Refresh()
 check(W.minimapOverlay.shown and fx.VisitTimer, "re-enabled minimap restores the same effects")
 
-ns.OptionsKit.Panel:Open()
-local panel = AzeriteUIOptionsPanel.children[1]
-check(panel and panel.mouse == false and #panel.textures == 3, "options opens with two holly sprites and one lantern")
+local panel = GameMenuFrame.children[1]
+check(panel and panel.mouse == false and #panel.textures == 4 and panel.textures[4].path:match("frost%-rime%.tga$"),
+	"game menu keeps its holly and lantern and gets crystalline rim frost")
 local lantern = panel.textures[3]
 check(panel.textures[2].rotation == math.pi and lantern.groups[1].playing, "rotated holly and swinging lantern")
 local function swingOrigin(texture) return texture.groups[1].animations[1].origin end
@@ -452,6 +515,60 @@ check(lantern.width == 27 and lantern.point[4] == .3 and lantern.point[5] == -40
 	"lantern has one animation with steady colour")
 check(swing.kind == "Rotation" and swing.Degrees == -4 and swing.Duration == 3.6
 	and swing.Smoothing == "IN_OUT" and swingGroup.loop == "BOUNCE", "lantern eases through the same gentle swing in both directions")
+local kitPanel = ns.OptionsKit.Panel
+local header = kitPanel.header
+local frost, headerLantern, leftHolly, rightHolly = unpack(header.textures, 2, 5)
+local menuFrost = header.textures[6]
+check(#header.textures == 6 and frost.shown and frost.layer == "BACKGROUND" and frost.point[2] == kitPanel.logo
+	and menuFrost.path:match("frost%-rime%.tga$") and menuFrost.point[2] == kitPanel.frame,
+	"header keeps its decorations and adds crystalline rim frost")
+check(headerLantern.shown and headerLantern.groups[1].playing and leftHolly.shown and rightHolly.shown,
+	"static header decorations show and the lantern sways")
+local overlay = kitPanel.frame.children[1]
+local bank, snow = overlay.textures[1], overlay.textures[13]
+check(overlay.allPoints == kitPanel.frame and overlay.mouse == false and overlay.clipsChildren,
+	"snow fills the options window in a passive clipped overlay")
+check(#overlay.textures == 48, "snow uses twelve banks and 36 flakes")
+local initialBankHeight = bank.height
+local previous, wraps, descending = {}, 0, true
+local update = assert(overlay.scripts.OnUpdate)
+for _ = 1, 1500 do
+	update(overlay, .05)
+	for index = 13, #overlay.textures do
+		local flake = overlay.textures[index]
+		if (flake.point) then
+			local old, y = previous[index], flake.point[5]
+			if (old and y > old.Y) then
+				wraps = wraps + 1
+				descending = descending and old.Alpha == 0 and flake.alpha == 0
+			end
+			previous[index] = { Y = y, Alpha = flake.alpha }
+		end
+	end
+end
+check(descending and wraps >= 108 and #snow.groups == 0,
+	"every upward reposition across many falls is transparent at both ends")
+check(bank.point[1] == "BOTTOM" and bank.alpha == .85 and bank.height > initialBankHeight and bank.height <= 10,
+	"snow collects in a bank with capped height and opacity")
+local beforeResize = snow.point[5]
+kitPanel.frame:SetSize(1080, 710)
+kitPanel.frame.scripts.OnSizeChanged(kitPanel.frame)
+update(overlay, .05)
+check(snow.point[5] <= beforeResize and bank.point[4] == 1080/24 and overlay.scripts.OnUpdate == update,
+	"resizing moves the banks without rewinding the falling snow")
+combat = true
+update(overlay, .05)
+combat = false
+-- In the client the child frames receive visibility scripts with the parent.
+overlay.scripts.OnHide(overlay)
+header:SetShown(false)
+check(not overlay.scripts.OnUpdate and not headerLantern.groups[1].playing, "closing options stops snow and sway")
+kitPanel:Open()
+check(overlay.scripts.OnUpdate == update and headerLantern.groups[1].playing and #overlay.textures == 48,
+	"reopening resumes snow and sway without allocating new textures")
+local panelSource = read("Options/Kit/Panel.lua")
+check(not panelSource:find("UpdateWinterVeilTitles", 1, true) and #kitPanel.frame.textures == 0,
+	"the rim remains decorated without adding frost to any heading")
 local function checkTooltipClearance(tooltip, label, left, topEdge, right, bottomEdge)
 	local textures = tooltip.children[1].textures
 	local top, bottom = textures[1], textures[2]
@@ -504,8 +621,12 @@ check(W:SetStill(true) and W:IsStill(), "still choice stored")
 check(sigil.shown and not sigil.groups[1].playing and sigil.alpha == .29, "still sigil keeps its mid-pulse glow")
 check(main.Power.WinterVeil.shown and not globe.Frame.shown and not crystalTwinkle.Bulbs[1].Texture.shown
 	and not crystalTwinkle.Bulbs[1].Group.playing, "still mode keeps the lights, drops snow and blinking")
-check(not W.minimapOverlay.shown and not fx.FlurryTimer and not fx.VisitTimer, "still mode keeps the minimap calm")
+check(not W.minimapOverlay.shown and not fx.FlurryTimer and not fx.VisitTimer and not fx.Passage.scripts.OnUpdate,
+	"still mode keeps the minimap calm")
 check(panel.shown and not lantern.groups[1].playing, "still mode keeps the holly and a hanging lantern")
+check(frost.shown and headerLantern.shown and leftHolly.shown and rightHolly.shown
+	and bank.shown and bank.alpha == .85 and not snow.shown and not overlay.scripts.OnUpdate
+	and not headerLantern.groups[1].playing, "still mode keeps the banks and header decorations and stops motion")
 local stillToggle
 LibStub = function() return { GetLocale = function() return setmetatable({}, { __index = function(_, k) return k end }) end } end
 ns.ThemeEffects = { GetTheme = function() return "azerite" end }
@@ -516,6 +637,7 @@ check(stillToggle and not stillToggle.hidden() and stillToggle.get() and stillTo
 stillToggle.set(nil, false)
 check(not W:IsStill() and globe.Frame.shown and crystalTwinkle.Bulbs[1].Group.playing and W.minimapOverlay.shown
 	and lantern.groups[1].playing and sigil.groups[1].playing, "moving again")
+check(snow.shown and overlay.scripts.OnUpdate, "turning motion back on resumes the snowfall")
 main.Power.width = secret
 W:Refresh()
 check(not sigil.shown, "secret geometry is never sized")
@@ -536,18 +658,23 @@ combat = false
 W[W.events.PLAYER_REGEN_ENABLED](W)
 check(not main.Power.WinterVeil.shown and not main.UseIce() and not W.minimapOverlay.shown
 	and not globe.Frame.shown and not fx.VisitTimer, "combat exit reconciles expiry")
+check(not frost.shown and not overlay.shown and not overlay.scripts.OnUpdate, "expiry clears the winter menu")
 today.year, today.month, today.day = 2026, 12, 31
 tick()
 check(W:SetHidden(true) and ns.db.char.winterVeilHiddenYear == 2026, "per-character opt-out")
 check(not sigil.shown and not globe.Frame.shown and not panel.shown and not main.UseIce(), "opt-out hides all effects")
 check(not sigil.groups[1].playing and not globe.Frame.textures[1].groups[1].playing, "opt-out stops looping animations")
 check(not lantern.groups[1].playing, "opt-out stops the lantern swing")
+check(not frost.shown and not headerLantern.shown and not leftHolly.shown and not rightHolly.shown
+	and not snow.shown and not overlay.scripts.OnUpdate and not headerLantern.groups[1].playing,
+	"opt-out clears all header decorations")
 profile.useWrathCrystal = true
 W:Refresh()
 check(main.UseIce() and not main.Power.WinterVeil.shown, "manual ice choice survives opt-out without restoring lights")
 today.year, today.month, today.day = 2027, 1, 2
 tick()
 check(W:IsHidden() and not W:IsVisible(), "January inherits December's opt-out")
+load("Core/Seasons.lua") -- a /reload starts a fresh seasonal clock
 load("Core/WinterVeil.lua")
 W = ns.WinterVeil
 check(W:IsHidden(), "opt-out survives a fresh module load")

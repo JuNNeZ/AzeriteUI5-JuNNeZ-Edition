@@ -176,7 +176,7 @@ local a40 = Answers(r40, Copy(d40.profile))
 check(a25.attributes[1] == "AzeriteUIRaid25" and a40.attributes[1] == "AzeriteUIRaid40", "secure header names unchanged")
 -- Raid25 lays groups as columns, Raid40 as rows: raid6 (group 2, slot 1).
 check(a25.placed[6]:match("^TOPLEFT header TOPLEFT 90%.00 %-0%.00$") ~= nil, "Raid25: group 2 is the next column", a25.placed[6])
-check(a40.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-28%.00$") ~= nil, "Raid40: group 2 is the next row", a40.placed[6])
+check(a40.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-44%.00$") ~= nil, "Raid40: group 2 is the next row", a40.placed[6])
 
 -- Group layout (Neil, 2026-12-11): AUTO keeps each size's own, COLUMNS / ROWS choose.
 check(d25.profile.groupLayout == "AUTO" and d40.profile.groupLayout == "AUTO", "groupLayout defaults to AUTO")
@@ -189,7 +189,7 @@ check(DeepEqual(WithLayout(r25, d25, "COLUMNS"), a25), "Raid25 COLUMNS is its ow
 check(DeepEqual(WithLayout(r40, d40, "ROWS"), a40), "Raid40 ROWS is its own layout")
 check(DeepEqual(WithLayout(r25, d25, "BOGUS"), a25), "Raid25 ignores an unknown groupLayout")
 local rows25 = WithLayout(r25, d25, "ROWS")
-check(rows25.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-28%.00$") ~= nil, "Raid25 ROWS: group 2 is the next row", rows25.placed[6])
+check(rows25.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-44%.00$") ~= nil, "Raid25 ROWS: group 2 is the next row", rows25.placed[6])
 check(rows25.placed[2]:match("^TOPLEFT header TOPLEFT 90%.00 %-0%.00$") ~= nil, "Raid25 ROWS: slot 2 is beside slot 1", rows25.placed[2])
 check(DeepEqual(rows25.headerSize, a40.headerSize), "Raid25 ROWS mover is Raid40's shape", table.concat(rows25.headerSize, "x"))
 local cols40 = WithLayout(r40, d40, "COLUMNS")
@@ -204,7 +204,7 @@ do
 		UpdatePixelSnapping = function() end
 	}
 	local presetRows = WithLayout(r25, d25, "ROWS")
-	check(presetRows.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-28%.00$") ~= nil, "ROWS wins over the healer preset", presetRows.placed[6])
+	check(presetRows.placed[6]:match("^TOPLEFT header TOPLEFT 0%.00 %-44%.00$") ~= nil, "ROWS wins over the healer preset", presetRows.placed[6])
 	local presetAuto = WithLayout(r25, d25, "AUTO")
 	check(presetAuto.placed[6]:match("^TOPLEFT header TOPLEFT 92%.00 %-0%.00$") ~= nil, "AUTO keeps the healer preset's columns", presetAuto.placed[6])
 	ns.LayoutPresets = false
@@ -387,6 +387,36 @@ if (old25 and old40) then
 	Compare(old40, r40, "RaidFrame40")
 else
 	print("(no old files given: the comparison with Raid25.lua/Raid40.lua was skipped)")
+end
+
+-- Invite bursts keep one timer. A full roster refresh takes precedence over a leader-only redraw.
+for _, module in ipairs({ r25, r40 }) do
+	local timers, headers, units = {}, 0, 0
+	local enabled = true
+	_G.C_Timer = { After = function(delay, callback)
+		timers[#timers + 1] = callback
+		check(delay > 0 and delay <= .1, "roster batching has a short fixed window")
+	end }
+	local raid = {
+		QueueRosterUpdate = module.QueueRosterUpdate,
+		Update = module.Update,
+		IsEnabled = function() return enabled end,
+		UpdateHeader = function() headers = headers + 1 end,
+		UpdateUnits = function() units = units + 1 end
+	}
+	raid:QueueRosterUpdate("PARTY_LEADER_CHANGED")
+	raid:QueueRosterUpdate("GROUP_ROSTER_UPDATE")
+	raid:QueueRosterUpdate("PLAYER_ROLES_ASSIGNED")
+	check(#timers == 1 and headers == 0 and units == 0, module:GetName() .. " defers a burst once")
+	timers[1]()
+	check(headers == 1 and units == 1, module:GetName() .. " applies one full refresh")
+	raid:QueueRosterUpdate("PARTY_LEADER_CHANGED")
+	timers[2]()
+	check(headers == 1 and units == 2, module:GetName() .. " leader-only change redraws units")
+	raid:QueueRosterUpdate("GROUP_ROSTER_UPDATE")
+	enabled = false
+	timers[3]()
+	check(headers == 1 and units == 2, module:GetName() .. " skips queued work while disabled")
 end
 
 print(string.format("raid merge: %d checks, %d failures", checks, failures))

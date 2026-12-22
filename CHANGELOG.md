@@ -10,6 +10,28 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.65.0-JuNNeZ (2026-12-22) - Cast Targets, Interrupt Flash and Smarter Target Debuffs
+
+### Highlights
+
+- **See who an enemy is casting at.** The target castbar names the player its cast is aimed at, in their class colour, under the right end of the health bar. Toggle it in `/az -> Unit Frames -> Target -> Show who the cast is aimed at` (on by default).
+- **Your castbar flashes when you are interrupted.** A red glow flashes behind your castbar when your own cast is interrupted, so a kick is hard to miss. Failed casts do not flash. Toggle it in `/az -> Unit Frames -> Castbar -> Flash when interrupted` (on by default).
+- **Choose which debuffs your target shows.** `/az -> Unit Frames -> Target -> Debuffs to show`: All (as before, the default), Smart or Mine. Smart follows Blizzard's own target frame. It keeps your debuffs, important ones, debuffs not cast by players, crowd control, and other players' debuffs of a kind you can apply yourself. Mine shows only your own. This also works in combat.
+- **Raid rows no longer cover names.** With the 25- or 40-player raid frames laid out in rows, each row's buff/debuff strip covered the names of the row below (reported by Neil). Rows now leave a small gap, so the 40-player layout is slightly taller. Columns are unchanged.
+- **Smoother large-raid invites.** Above 25 players, roster, role and leader changes are now gathered over a tenth of a second and handled together, instead of one refresh each. A change of leader moves the crown without rebuilding the frames.
+- **Something extra, now with a little more.**
+
+### Development
+
+- Built the Smart filter twice: once from Blizzard's own grouped filters, which the game checks itself and which therefore keep working in combat, and once for the scanning path older clients use. A client that cannot use the new filters falls back to All rather than hiding anything. Unreadable aura flags count as unset, so the filter shows a debuff rather than hiding it.
+- The cast-target line uses the same game calls as the nameplates and hands names and colours straight to the text. In 12.x the game can keep these values hidden from addons, and they still display correctly.
+- Traced the raid overlap to the row spacing. It placed each group 12px into the row above, which was harmless until the aura strip arrived in 5.60.0. The 40-player mover now also matches the real frame size.
+- New regression tests for the target debuff modes and for the cast target and interrupt flash. Existing tests for the raid layouts and the seasonal extra were extended. Every test was run against the release tree.
+
+### Access and known limits
+
+- Checked offline only; nothing in this release has been confirmed in game yet. Still to check live: Smart on a raid boss in combat and against enemy players, the cast-target name on a casting target, the interrupt flash on the AzeriteUI theme and a class theme, raid rows in a 10- and a 40-player raid, and invites in a large raid. Every check still has to be made on Forever too.
+
 ## 5.64.0-JuNNeZ (2026-12-17) - Something Extra
 
 ### Highlights

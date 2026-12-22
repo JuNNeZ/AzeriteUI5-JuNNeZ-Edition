@@ -270,6 +270,14 @@
         128
       ],
       "sha256": "142198638e70723ffec958f7f3bbe5994c0fe41697fb91d04a6fd52b749ab22a"
+    },
+    "frost-rime": {
+      "source": "Tools/Build-WinterVeilAssets.py::paint_menu_frost",
+      "canvas": [
+        256,
+        32
+      ],
+      "sha256": "360c84c21a45695d3357c97cfebf84397c5964aa7059a28ef5807700f928dbf6"
     }
   }
 }

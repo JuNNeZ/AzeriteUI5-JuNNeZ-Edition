@@ -73,6 +73,9 @@ local defaults = { profile = ns:Merge({
 	useStandardCritterTexture = false,
 	showExtendedClassification = false,
 	AurasMaxCols = 0,
+	-- Which debuffs the target shows: ALL (everyone's), SMART (yours, flagged, NPC-cast,
+	-- kinds you can apply, crowd control) or MINE. PlayerAuraContainers HARMFUL_SMART_GROUPS.
+	debuffFilter = "ALL",
 	AuraSize = 36,
 	AurasSpacingX = 4,
 	AurasSpacingY = 4,
@@ -98,6 +101,8 @@ local defaults = { profile = ns:Merge({
 	castBarScaleY = 100,
 	castBarFollowHealth = false,
 	colorCastBarByInterruptState = true,
+	-- Who the target's cast is aimed at, under the castbar (CastTarget_Apply).
+	showCastTarget = true,
 	-- Forces the mirrored capped-tier art onto the castbar for any target that is
 	-- not the player.
 	--
@@ -504,7 +509,8 @@ local ApplyTargetAuraLayout = function(frame, styleKey)
 			growthY = layout.growthY,
 			maxBuffs = layout.numTotal,
 			maxDebuffs = layout.numTotal,
-			maxCols = layout.maxCols
+			maxCols = layout.maxCols,
+			debuffFilter = profile.debuffFilter
 		})
 	end
 end
@@ -2722,6 +2728,59 @@ local Cast_PostUpdateVisual = function(element, unit)
 	ns.API.UpdateInterruptCastBarRefresh(element, Cast_RefreshInterruptVisuals, "target_postcast")
 end
 
+-- Who your target's cast is aimed at, under the castbar, in the class colour (peer audit
+-- item "target castbar names its cast target"). The same calls as the nameplate castbar
+-- (NamePlates/Castbar.lua NamePlate_ApplyCastTargetName) and Blizzard's CastingBarFrame
+-- UpdateTargetNameText: the name and class may be secret, so they only reach SetText and
+-- SetTextColor, never a test. /az -> Unit Frames -> Target -> Show who the cast is aimed at.
+local CastTarget_Clear = function(element)
+	local text = element and element.TargetText
+	if (text) then text:SetText("") end
+end
+
+local CastTarget_Apply = function(element, unit)
+	local text = element and element.TargetText
+	if (not text) then return end
+	text:SetText("")
+	local profile = TargetFrameMod.db and TargetFrameMod.db.profile
+	if (profile and profile.showCastTarget == false) then return end
+	if (type(UnitSpellTargetName) ~= "function") then return end
+	unit = unit or "target"
+	-- Not documented as secret; Blizzard tests it the same way.
+	if (type(UnitShouldDisplaySpellTargetName) == "function") then
+		local okShow, show = API.TryCall(UnitShouldDisplaySpellTargetName, unit)
+		if (not okShow) then return end
+		if (not (issecretvalue and issecretvalue(show)) and show ~= true) then return end
+	end
+	local okName, name = API.TryCall(UnitSpellTargetName, unit)
+	if (not okName) then return end
+	if (not (issecretvalue and issecretvalue(name)) and type(name) ~= "string") then return end
+	text:SetText(name)
+	local base = text.color
+	if (base) then text:SetTextColor(base[1], base[2], base[3], base[4] or 1) end
+	if (type(UnitSpellTargetClass) ~= "function" or not (C_ClassColor and C_ClassColor.GetClassColor)) then return end
+	local okClass, classFile = API.TryCall(UnitSpellTargetClass, unit)
+	if (not okClass) then return end
+	if (not (issecretvalue and issecretvalue(classFile)) and type(classFile) ~= "string") then return end
+	API.TryCall(function()
+		local color = C_ClassColor.GetClassColor(classFile)
+		if (color) then
+			local r, g, b = color:GetRGB()
+			text:SetTextColor(r, g, b, 1)
+		end
+	end)
+end
+
+local Cast_PostStartVisual = function(element, unit)
+	Cast_PostUpdateVisual(element, unit)
+	CastTarget_Apply(element, unit)
+end
+
+local Cast_PostEndVisual = function(element, unit)
+	Cast_PostUpdateVisual(element, unit)
+	CastTarget_Clear(element)
+end
+
 local GetTargetCastRemainingFromPayload = function(durationPayload)
 	if (type(durationPayload) == "number") then
 		if (IsSafeNumber(durationPayload)) then
@@ -3885,11 +3944,23 @@ local style = function(self, unit, id)
 	self.Castbar.Text = castText
 	self.Castbar.color = ns.UnitFrame.GetCastOverlayColor(db.HealthCastOverlayColor)
 	self.Castbar.PostCastInterruptible = Cast_PostCastInterruptible
-	self.Castbar.PostCastStart = Cast_PostUpdateVisual
-	self.Castbar.PostCastUpdate = Cast_PostUpdateVisual
-	self.Castbar.PostCastStop = Cast_PostUpdateVisual
-	self.Castbar.PostCastFail = Cast_PostUpdateVisual
-	self.Castbar.PostCastInterrupted = Cast_PostUpdateVisual
+	self.Castbar.PostCastStart = Cast_PostStartVisual
+	self.Castbar.PostCastUpdate = Cast_PostStartVisual
+	self.Castbar.PostCastStop = Cast_PostEndVisual
+	self.Castbar.PostCastFail = Cast_PostEndVisual
+	self.Castbar.PostCastInterrupted = Cast_PostEndVisual
+
+	-- Who the cast is aimed at (CastTarget_Apply), under the bar's right end, below the
+	-- spell name; shown and hidden with the spell name (hooks after Cast_UpdateTexts).
+	local castTarget = healthOverlay:CreateFontString(nil, "OVERLAY", nil, 1)
+	castTarget:SetPoint("TOPRIGHT", self.Health, "BOTTOMRIGHT", db.CastBarTextPosition[2] or -27, -3)
+	castTarget:SetFontObject(ns.API.GetFont(13, true))
+	castTarget:SetJustifyH("RIGHT")
+	if (castTarget.SetWordWrap) then castTarget:SetWordWrap(false) end
+	castTarget.color = { Colors.highlight[1], Colors.highlight[2], Colors.highlight[3], .85 }
+	castTarget:SetTextColor(unpack(castTarget.color))
+	castTarget:Hide()
+	self.Castbar.TargetText = castTarget
 	self.Castbar.CustomTimeText = Cast_CustomTimeText
 	self.Castbar.CustomDelayText = Cast_CustomDelayText
 
@@ -3907,6 +3978,12 @@ local style = function(self, unit, id)
 
 	self.Castbar:HookScript("OnShow", Cast_UpdateTexts)
 	self.Castbar:HookScript("OnHide", Cast_UpdateTexts)
+	local syncCastTarget = function(element)
+		element.TargetText:SetShown(element:IsShown() and element.Text:IsShown())
+		if (not element:IsShown()) then CastTarget_Clear(element) end
+	end
+	self.Castbar:HookScript("OnShow", syncCastTarget)
+	self.Castbar:HookScript("OnHide", syncCastTarget)
 
 	-- Health Value
 	--------------------------------------------
@@ -4282,7 +4359,8 @@ local style = function(self, unit, id)
 			maxDebuffs = db.AurasNumTotal,
 			disableMouse = db.AurasDisableMouse,
 			disableCooldown = db.AurasDisableCooldown,
-			tooltipAnchor = db.AurasTooltipAnchor
+			tooltipAnchor = db.AurasTooltipAnchor,
+			smartDebuffs = true
 		})
 		if (native) then
 			native:SetSize(unpack(db.AurasSize))

@@ -50,7 +50,8 @@ local GetFont = ns.API.GetFont
 local IsAddOnEnabled = ns.API.IsAddOnEnabled
 
 local defaults = { profile = ns:Merge({
-	showDelay = true -- the red +time right of the bar when a hit pushes the cast back
+	showDelay = true, -- the red +time right of the bar when a hit pushes the cast back
+	interruptFlash = true -- a red flash behind the casing when your cast is interrupted
 }, ns.MovableModulePrototype.defaults) }
 
 -- Stop all Blizzard castbar animation groups to prevent interrupt/finish
@@ -336,6 +337,7 @@ end
 --  Themes that hide the shield set element.KeepBackdrop (HunterTheme.lua),
 --  or protected casts would be drawn with no casing at all.
 local Cast_Update = function(element, unit)
+	if (element.InterruptFlash) then element.InterruptFlash:Stop() end
 	if (element.notInterruptible) then
 		element.Backdrop:SetShown(element.KeepBackdrop and true or false)
 		element:SetStatusBarColor(unpack(Colors.red))
@@ -389,6 +391,8 @@ end
 -- Your own interrupt event is not secret, but the name may be: it only goes to the widget.
 local Cast_PostCastInterrupted = function(element, unit, interruptedBy)
 	Cast_PostCastFail(element, unit)
+	-- The red flash behind the casing (CreateInterruptFlash below); a field, so it is absent on stubs.
+	if (element.InterruptFlash and element.InterruptFlash.Play) then element.InterruptFlash:Play() end
 	local text = element.Text
 	local format = SPELL_INTERRUPTED_BY
 	if (not text or type(format) ~= "string" or type(UnitNameFromGUID) ~= "function") then
@@ -411,6 +415,64 @@ end
 
 -- Frame Script Handlers
 --------------------------------------------
+
+-- Your own interrupted cast flashes red behind the casing. The art is AzeriteUI's own
+-- castbar glow (nameplate_glow: the nameplate "aimed at you" glow, also used by Enemy
+-- Casts), sized from the bar as Enemy Casts' SizeCasing does, so themed casings keep
+-- their own metal in front. It lives on a frame of its own under the castbar, parented
+-- to the castbar's holder, so the fade outlives the bar's .5s hold. Failed casts (out
+-- of range, moving) do not flash. Off with /az -> Unit Frames -> Castbar.
+local INTERRUPT_FLASH_COLOR = { 1, 64/255, 64/255 } -- NamePlates CastBarTargetedGlowColor
+
+local CreateInterruptFlash = function(holder, cast)
+	local frame = CreateFrame("Frame", nil, holder)
+	frame:SetFrameStrata(cast:GetFrameStrata())
+	frame:SetFrameLevel(math.max(0, cast:GetFrameLevel() - 1))
+	frame:SetPoint("CENTER", cast, "CENTER", 1, -1)
+	frame:SetSize(1, 1)
+	frame:EnableMouse(false)
+	frame:SetAlpha(0)
+	frame:Hide()
+
+	local glow = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+	glow:SetPoint("CENTER")
+	glow:SetTexture(ns.API.GetMedia("nameplate_glow"))
+	glow:SetVertexColor(unpack(INTERRUPT_FLASH_COLOR))
+	glow:SetBlendMode("ADD")
+
+	local anim = frame:CreateAnimationGroup()
+	local rise = anim:CreateAnimation("Alpha")
+	rise:SetFromAlpha(0); rise:SetToAlpha(1); rise:SetDuration(.08); rise:SetOrder(1)
+	local hold = anim:CreateAnimation("Alpha")
+	hold:SetFromAlpha(1); hold:SetToAlpha(1); hold:SetDuration(.12); hold:SetOrder(2)
+	local fade = anim:CreateAnimation("Alpha")
+	fade:SetFromAlpha(1); fade:SetToAlpha(0); fade:SetDuration(.7); fade:SetOrder(3); fade:SetSmoothing("IN")
+	anim:SetScript("OnFinished", function() frame:SetAlpha(0); frame:Hide() end)
+
+	local flash = { Frame = frame, Glow = glow, Animation = anim, enabled = true }
+	function flash:Play()
+		if (not self.enabled) then return end
+		local width = cast:GetWidth()
+		if (type(width) ~= "number" or (issecretvalue and issecretvalue(width)) or width <= 0) then return end
+		local casing = (width + 31.5) * 256 / 189
+		glow:SetSize(casing * 189 / 256 + 28, 58)
+		anim:Stop()
+		frame:SetAlpha(1)
+		frame:Show()
+		anim:Play()
+	end
+	function flash:Stop()
+		anim:Stop()
+		frame:SetAlpha(0)
+		frame:Hide()
+	end
+	function flash:SetEnabled(enabled)
+		self.enabled = enabled and true or false
+		if (not self.enabled) then self:Stop() end
+	end
+	return flash
+end
+
 local style = function(self, unit)
 
 	local db = ns.GetConfig("PlayerCastBar")
@@ -547,10 +609,12 @@ local style = function(self, unit)
 	cast.CustomTimeText = Cast_CustomTimeText
 	cast.PostCastInterruptible = Cast_Update
 	cast.PostCastStart = Cast_Update
-	-- Red and held on interrupt/fail (peer audit 2026-12-15). The glow/shake above stays
-	-- off until it has AzeriteUI art.
+	-- Red and held on interrupt/fail (peer audit 2026-12-15). The old Blizzard-atlas
+	-- glow/shake above stays commented out; interrupts flash with CreateInterruptFlash.
 	cast.PostCastInterrupted = Cast_PostCastInterrupted
 	cast.PostCastFail = Cast_PostCastFail
+
+	cast.InterruptFlash = CreateInterruptFlash(self, cast)
 
 	self.Castbar = cast
 	ns.API.CreateCastBarSpark(cast) -- rides the fill edge for every cast (Functions.lua)
@@ -598,6 +662,9 @@ CastBarMod.UpdateSettings = function(self)
 	if (not cast or not cast.Delay) then return end
 	local profile = self.db and self.db.profile
 	cast.Delay:SetShown(not profile or profile.showDelay ~= false)
+	if (cast.InterruptFlash) then
+		cast.InterruptFlash:SetEnabled(not profile or profile.interruptFlash ~= false)
+	end
 end
 
 CastBarMod.OnEnable = function(self)

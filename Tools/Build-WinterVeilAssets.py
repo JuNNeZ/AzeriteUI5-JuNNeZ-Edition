@@ -1,9 +1,11 @@
-"""Export whole Winter Veil sprites from the retained atlases."""
+"""Export the retained Winter Veil sprites and paint the menu's rim frost."""
 import hashlib
 import json
+import math
+import random
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "Assets_Draft/WinterVeil"
@@ -25,6 +27,51 @@ SHEETS = {
 
 def threshold_bounds(alpha, level):
     return alpha.point(lambda value: 255 if value > level else 0).getbbox()
+
+
+def paint_menu_frost():
+    """Paint granular rime and short feather crystals along an uneven edge."""
+    rng = random.Random(211216)
+    width, height, samples = 256, 32, 3
+    alpha = Image.new("L", (width * samples, height * samples))
+    draw = ImageDraw.Draw(alpha)
+
+    def point(x, y):
+        return (round(x * samples), round(y * samples))
+
+    def ridge(x):
+        return 24 + 1.7 * math.sin(x / 11) + 1.2 * math.sin(x / 4.7)
+
+    def taper(x):
+        return min(1, x / 22, (width - x) / 26)
+
+    for _ in range(1650):
+        x = rng.uniform(3, width - 3)
+        y = ridge(x) + rng.gauss(0, 1.55)
+        radius = rng.uniform(.16, .91)
+        draw.ellipse(
+            (point(x - radius, y - radius), point(x + radius, y + radius)),
+            fill=round(rng.uniform(75, 235) * taper(x)),
+        )
+
+    for x in range(7, width - 6, 3):
+        x += rng.uniform(-1.5, 1.5)
+        y = ridge(x)
+        length = rng.uniform(3, 18) * taper(x)
+        lean = rng.uniform(-.75, .75)
+        opacity = round(rng.uniform(115, 245) * taper(x))
+        draw.line((point(x, y), point(x + lean * length, y - length)), fill=opacity, width=2)
+        for at in (.22, .39, .58, .77):
+            root_x = x + lean * length * at
+            root_y = y - length * at
+            for side in (-1, 1):
+                reach = rng.uniform(.16, .32) * length * (1 - at)
+                tip = point(root_x + side * reach + lean, root_y - reach * 1.1)
+                draw.line((point(root_x, root_y), tip), fill=opacity, width=1)
+
+    frost = Image.new("RGBA", (width, height), (210, 234, 249, 0))
+    frost.putalpha(alpha.resize((width, height), Image.Resampling.LANCZOS))
+    return frost
 
 
 def build():
@@ -73,6 +120,14 @@ def build():
                     "canvas": canvas.size,
                     "sha256": hashlib.sha256(export.read_bytes()).hexdigest(),
                 }
+    frost = paint_menu_frost()
+    export = OUTPUT / "frost-rime.tga"
+    frost.save(export, compression=None)
+    manifests[OUTPUT]["sprites"]["frost-rime"] = {
+        "source": "Tools/Build-WinterVeilAssets.py::paint_menu_frost",
+        "canvas": frost.size,
+        "sha256": hashlib.sha256(export.read_bytes()).hexdigest(),
+    }
     (OUTPUT / "manifest.json").write_text(json.dumps(manifests[OUTPUT], indent=2) + "\n", encoding="utf-8")
     (SOURCE / "manifest-draft.json").write_text(json.dumps(manifests[SOURCE], indent=2) + "\n", encoding="utf-8")
     shipped, draft = (len(manifests[folder]["sprites"]) for folder in (OUTPUT, SOURCE))

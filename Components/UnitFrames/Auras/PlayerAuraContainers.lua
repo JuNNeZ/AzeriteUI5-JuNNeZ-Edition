@@ -45,6 +45,28 @@ local HELPFUL_PERSONAL_GROUP = "AzeriteHelpfulPersonal"
 local HELPFUL_NAMEPLATE_GROUP = "AzeriteHelpfulNameplate"
 local HELPFUL_SHORT_GROUP = "AzeriteHelpfulShort"
 local HARMFUL_GROUP = "AzeriteHarmful"
+--[[
+	Target debuff filter "Smart" (2026-12-18). Blizzard's own target frame
+	(TargetFrameAuraContainer:ShouldShowAuraAsDebuff, 12.x) shows your debuffs, the ones
+	flagged nameplateShowAll, and on a hostile NPC hides only what OTHER players cast
+	(isFromPlayerOrPlayerPet). A custom container has no OR, so it takes disjoint groups:
+	HARMFUL_GROUP becomes HARMFUL|PLAYER and these take the rest. Candidate filters are
+	evaluated engine side, so this holds in combat where addon code sees no aura data.
+	"Similar" brings back the old "debuffs of a kind you can apply" check (canApplyAura),
+	"CC" other players' crowd control. Groups exist only on a container created with
+	options.smartDebuffs and only where the client accepts the filter string.
+]]
+local HARMFUL_SMART_GROUPS = {
+	{ key = "AzeriteHarmfulShowAll", filter = "HARMFUL|!PLAYER", layoutIndex = 1.1,
+		candidateFilters = { nameplateShowAll = true } },
+	{ key = "AzeriteHarmfulNPC", filter = "HARMFUL|!PLAYER", layoutIndex = 1.2,
+		candidateFilters = { nameplateShowAll = false, isFromPlayerOrPlayerPet = false } },
+	{ key = "AzeriteHarmfulSimilar", filter = "HARMFUL|!PLAYER", layoutIndex = 1.3,
+		candidateFilters = { nameplateShowAll = false, isFromPlayerOrPlayerPet = true, canApplyAura = true } },
+	{ key = "AzeriteHarmfulCC", filter = "HARMFUL|!PLAYER|CROWD_CONTROL", layoutIndex = 1.4,
+		candidateFilters = { nameplateShowAll = false, isFromPlayerOrPlayerPet = true, canApplyAura = false } }
+}
+local DEBUFF_FILTERS = { ALL = true, SMART = true, MINE = true }
 local HELPFUL_GROUPS = {
 	HELPFUL_PRIORITY_GROUP,
 	HELPFUL_BOSS_GROUP,
@@ -61,6 +83,10 @@ local HELPFUL_GROUPS = {
 -- harmful buttons from then on. Do not re-fork this.
 ns.PlayerAuraContainers.GroupKeys = {
 	HARMFUL_GROUP,
+	HARMFUL_SMART_GROUPS[1].key,
+	HARMFUL_SMART_GROUPS[2].key,
+	HARMFUL_SMART_GROUPS[3].key,
+	HARMFUL_SMART_GROUPS[4].key,
 	HELPFUL_PRIORITY_GROUP,
 	HELPFUL_BOSS_GROUP,
 	HELPFUL_STEALABLE_GROUP,
@@ -415,6 +441,33 @@ local function StyleAuraButton(button, isHarmful, options, subdued, styleState)
 	-- Blizzard must be able to pass secret visibility directly to SetShown().
 end
 
+-- AddAuraGroup and SetAuraGroupFilterString assert on a filter string the client does
+-- not understand, so anything built from newer tokens or negation is checked first.
+local function IsUsableFilterString(filterString)
+	local validate = AuraUtil and AuraUtil.IsValidFilterString
+	if (type(validate) ~= "function") then
+		return false
+	end
+	local ok, isValid = TryCall(validate, filterString)
+	return ok and isValid == true
+end
+
+-- "ALL", "SMART" or "MINE"; SMART needs every smart group and MINE the PLAYER token,
+-- so a client that refuses either falls back to ALL rather than hiding debuffs.
+local function GetDebuffFilterMode(container, config)
+	local mode = config and DEBUFF_FILTERS[config.debuffFilter] and config.debuffFilter or "ALL"
+	if (mode == "ALL" or not IsUsableFilterString("HARMFUL|PLAYER")) then
+		return "ALL"
+	end
+	if (mode == "SMART") then
+		local groups = container.__AzeriteUI_SmartDebuffGroups
+		if (not groups or not groups.complete) then
+			return "ALL"
+		end
+	end
+	return mode
+end
+
 local function CreateAuraContainer(parent, unit, options)
 	local container = CreateFrame(
 		"AuraContainer",
@@ -500,6 +553,34 @@ local function CreateAuraContainer(parent, unit, options)
 	}
 
 	container:AddAuraGroup(HARMFUL_GROUP, "HARMFUL", harmfulOptions)
+	if (options.smartDebuffs) then
+		local added = { complete = true }
+		for _, group in ipairs(HARMFUL_SMART_GROUPS) do
+			local candidateFilters = { excludeSpellIDs = HiddenAuras }
+			for field, value in pairs(group.candidateFilters) do
+				candidateFilters[field] = value
+			end
+			local groupOptions = {
+				initializeFrame = harmfulOptions.initializeFrame,
+				candidateFilters = candidateFilters,
+				maxFrameCount = 0,
+				sortMethod = GetSortMethod(true),
+				sortDirection = GetSortDirection(),
+				layout = {
+					elementWidth = options.size,
+					elementHeight = options.size,
+					layoutIndex = group.layoutIndex
+				}
+			}
+			if (IsUsableFilterString(group.filter)
+				and TryCall(container.AddAuraGroup, container, group.key, group.filter, groupOptions)) then
+				added[group.key] = true
+			else
+				added.complete = false
+			end
+		end
+		container.__AzeriteUI_SmartDebuffGroups = added
+	end
 	container:AddAuraGroup(HELPFUL_PRIORITY_GROUP, "HELPFUL", helpfulPriorityOptions)
 	container:AddAuraGroup(HELPFUL_BOSS_GROUP, "HELPFUL", helpfulBossOptions)
 	container:AddAuraGroup(HELPFUL_STEALABLE_GROUP, "HELPFUL", helpfulStealableOptions)
@@ -544,7 +625,8 @@ local function CopyConfiguration(config)
 		showLong = config.showLong,
 		maxDuration = config.maxDuration,
 		showItemEnchantments = config.showItemEnchantments,
-		maxCols = config.maxCols
+		maxCols = config.maxCols,
+		debuffFilter = config.debuffFilter
 	}
 end
 
@@ -569,7 +651,8 @@ local function GetConfigurationSignature(config)
 		tostring(config.showLong),
 		tostring(config.maxDuration),
 		tostring(config.showItemEnchantments),
-		tostring(config.maxCols)
+		tostring(config.maxCols),
+		tostring(config.debuffFilter)
 	}, ":")
 end
 
@@ -663,6 +746,10 @@ local function ResizeContainerFrames(container, size)
 		end
 	end
 	Resize(HARMFUL_GROUP)
+	local smartGroups = container.__AzeriteUI_SmartDebuffGroups
+	for _, group in ipairs(HARMFUL_SMART_GROUPS) do
+		if (smartGroups and smartGroups[group.key]) then Resize(group.key) end
+	end
 	for _, groupKey in ipairs(HELPFUL_GROUPS) do Resize(groupKey) end
 	-- Weapon enchant buttons are outside the aura groups (stored as true on 12.1.0).
 	for _, button in pairs(container.__AzeriteUI_ItemEnchantmentFrames or {}) do
@@ -672,17 +759,6 @@ local function ResizeContainerFrames(container, size)
 			ApplyAuraTextSize(button, size)
 		end
 	end
-end
-
--- AddAuraGroup and SetAuraGroupFilterString assert on a filter string the client does
--- not understand, so anything built from newer tokens or negation is checked first.
-local function IsUsableFilterString(filterString)
-	local validate = AuraUtil and AuraUtil.IsValidFilterString
-	if (type(validate) ~= "function") then
-		return false
-	end
-	local ok, isValid = TryCall(validate, filterString)
-	return ok and isValid == true
 end
 
 -- "Player / Self Buffs" means cast by you or your pet and "Other Temporary Buffs" means
@@ -726,7 +802,8 @@ local function GetContainerLayoutSignature(config)
 		tostring(config.showPersonal),
 		tostring(config.showTemporary),
 		tostring(config.showLong),
-		tostring(config.maxDuration)
+		tostring(config.maxDuration),
+		tostring(config.debuffFilter)
 	}, ":")
 end
 
@@ -769,6 +846,16 @@ local function ApplyContainerLayout(container, config)
 	container:SetFlowLayoutAnchorPoint(config.initialAnchor)
 	container:SetFlowLayoutGrowthDirection(horizontal, vertical)
 	container:SetAuraGroupLayout(HARMFUL_GROUP, CreateLayout(1))
+	local smartGroups = container.__AzeriteUI_SmartDebuffGroups
+	for _, group in ipairs(HARMFUL_SMART_GROUPS) do
+		if (smartGroups and smartGroups[group.key]) then
+			container:SetAuraGroupLayout(group.key, CreateLayout(group.layoutIndex))
+		end
+	end
+	-- Only the debuff filter mode changes this group's string; MINE and SMART both
+	-- keep your own here (SMART's other groups hold the rest).
+	container:SetAuraGroupFilterString(HARMFUL_GROUP,
+		GetDebuffFilterMode(container, config) == "ALL" and "HARMFUL" or "HARMFUL|PLAYER")
 	for layoutIndex, groupKey in ipairs(HELPFUL_GROUPS) do
 		container:SetAuraGroupLayout(groupKey, CreateLayout(layoutIndex + 1))
 	end
@@ -794,6 +881,15 @@ local function ApplyContainerConfiguration(container, config, width)
 
 	container:SetFlowLayoutMaximumLineSize(width)
 	container:SetAuraGroupMaxFrameCount(HARMFUL_GROUP, config.maxDebuffs)
+	local smartGroups = container.__AzeriteUI_SmartDebuffGroups
+	if (smartGroups) then
+		local smart = GetDebuffFilterMode(container, config) == "SMART"
+		for _, group in ipairs(HARMFUL_SMART_GROUPS) do
+			if (smartGroups[group.key]) then
+				container:SetAuraGroupMaxFrameCount(group.key, smart and config.maxDebuffs or 0)
+			end
+		end
+	end
 	container:SetAuraGroupMaxFrameCount(HELPFUL_PRIORITY_GROUP, showPriority and config.maxBuffs or 0)
 	container:SetAuraGroupMaxFrameCount(HELPFUL_BOSS_GROUP, showBoss and config.maxBuffs or 0)
 	container:SetAuraGroupMaxFrameCount(HELPFUL_STEALABLE_GROUP, showStealable and config.maxBuffs or 0)
@@ -1311,7 +1407,8 @@ local function BuildDisplayConfig(options)
 		showLong = options.showLong,
 		maxDuration = options.maxDuration,
 		showItemEnchantments = options.showItemEnchantments,
-		maxCols = options.maxCols
+		maxCols = options.maxCols,
+		debuffFilter = options.debuffFilter
 	}
 end
 

@@ -36,7 +36,7 @@ local oUF = ns.oUF
 -- they were, so nothing saved moves. What differs is in the specs at the bottom:
 -- which group sizes each shows by default, how its groups are laid out (rows for
 -- 40, columns for 25), and its private aura size.
--- GLOBALS: UIParent, Enum, GetTime
+-- GLOBALS: UIParent, Enum, GetTime, C_Timer
 -- GLOBALS: LoadAddOn, InCombatLockdown, RegisterAttributeDriver, UnregisterAttributeDriver
 -- GLOBALS: GetRaidRosterInfo, UnitGroupRolesAssigned, UnitHasVehicleUI, UnitInRaid, UnitIsUnit, UnitPowerType
 -- GLOBALS: CompactRaidFrameContainer, CompactRaidFrameManager, CompactRaidFrameManager_SetSetting
@@ -192,7 +192,10 @@ local CreateRaidModule = function(spec)
 	-- four rows of five than as four columns.
 	local GROUP_LAYOUTS = {
 		COLUMNS = { point = "TOP", xOffset = 0, yOffset = -12, columnSpacing = 10, columnAnchorPoint = "LEFT" },
-		ROWS = { point = "LEFT", xOffset = 10, yOffset = 0, columnSpacing = -12, columnAnchorPoint = "TOP" }
+		-- Rows leave 4px between groups. They used to overlap by 12px (columnSpacing -12),
+		-- which was harmless before the aura row (5.60.0); since then the row's icons covered
+		-- the name of the frame below (Neil, Discord, 2026-12-22).
+		ROWS = { point = "LEFT", xOffset = 10, yOffset = 0, columnSpacing = 4, columnAnchorPoint = "TOP" }
 	}
 	RaidMod.GroupLayouts = GROUP_LAYOUTS
 
@@ -1776,6 +1779,24 @@ local CreateRaidModule = function(spec)
 		self:UpdateUnits()
 	end
 
+	-- Invites and role changes can arrive together. Keep the first timer so a
+	-- steady stream of joins cannot postpone the refresh until the raid is full.
+	RaidMod.QueueRosterUpdate = function(self, event)
+		self.queuedRosterFull = self.queuedRosterFull or event ~= "PARTY_LEADER_CHANGED"
+		if (self.rosterUpdateQueued) then return end
+		self.rosterUpdateQueued = true
+		C_Timer.After(.1, function()
+			local full = self.queuedRosterFull
+			self.rosterUpdateQueued, self.queuedRosterFull = nil, nil
+			if (not self:IsEnabled()) then return end
+			if (full) then
+				self:Update()
+			else
+				self:UpdateUnits()
+			end
+		end)
+	end
+
 	RaidMod.CreateUnitFrames = function(self)
 		if (self:IsNativeGroupFrame()) then return end
 		-- The WoW11 start-up builds the frame and then calls Enable, whose OnEnable
@@ -1814,12 +1835,12 @@ local CreateRaidModule = function(spec)
 		-- leaving other units with a lot of wrong information displayed.
 		-- Should think that GROUP_ROSTER_UPDATE handled this, but it doesn't.
 		-- *Only experienced this is Wrath.But adding it as a general update anyway.
-		self:RegisterEvent("PARTY_LEADER_CHANGED", "UpdateUnits")
-		self:RegisterEvent("GROUP_ROSTER_UPDATE", "Update")
+		self:RegisterEvent("PARTY_LEADER_CHANGED", "QueueRosterUpdate")
+		self:RegisterEvent("GROUP_ROSTER_UPDATE", "QueueRosterUpdate")
 
 		-- Blizzard re-sorts a group header on roster and name events only, so role
 		-- sorting would sit stale until the next roster change without this.
-		self:RegisterEvent("PLAYER_ROLES_ASSIGNED", "Update")
+		self:RegisterEvent("PLAYER_ROLES_ASSIGNED", "QueueRosterUpdate")
 
 	end
 
@@ -1924,5 +1945,5 @@ CreateRaidModule({
 	groupsAsColumns = false,
 	useInRaid10 = false, useInRaid25 = false, useInRaid40 = true,
 	point = "LEFT", xOffset = 10, yOffset = 0,
-	maxColumns = 8, columnSpacing = -12, columnAnchorPoint = "TOP"
+	maxColumns = 8, columnSpacing = 4, columnAnchorPoint = "TOP" -- same as GROUP_LAYOUTS.ROWS
 })

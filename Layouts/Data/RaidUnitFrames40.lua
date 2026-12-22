@@ -139,7 +139,8 @@ ns.RegisterConfig("RaidFrames", {
 	-----------------------------------------
 	-- One row in the 16px strip under the health bar. Four icons use 70 of its 75px.
 	-- 3px lower than the strip so the borders clear the bottom corner dots (Neil,
-	-- 2026-12-14); the header leaves 12px between frames, so it stays clear of the next.
+	-- 2026-12-14). Its borders reach about 9px below the frame; the next frame's name starts
+	-- 10px under its top, and the header leaves 12px (columns) or 4px (rows) between frames.
 	AurasPosition = { "BOTTOMLEFT", 14, -3 },
 	AurasSize = { 75, 16 },
 	AuraSize = 16,

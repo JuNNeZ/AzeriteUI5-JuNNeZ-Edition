@@ -242,6 +242,36 @@ local GetPartyAuraSetting = function(profile, key, fallback)
 	return fallback and true or false
 end
 
+local TargetFrameMod
+local GetTargetDebuffFilter = function()
+	if (not TargetFrameMod and ns.GetModule) then
+		TargetFrameMod = ns:GetModule("TargetFrame", true)
+	end
+	local profile = TargetFrameMod and TargetFrameMod.db and TargetFrameMod.db.profile
+	local mode = profile and profile.debuffFilter
+	if (mode == "SMART" or mode == "MINE") then
+		return mode
+	end
+	return "ALL"
+end
+
+-- The scanning path's version of the native container's Smart groups
+-- (PlayerAuraContainers HARMFUL_SMART_GROUPS): yours, flagged for everyone, not cast by
+-- a player, a kind you can apply, or crowd control. Unreadable fields count as unset,
+-- so a secret isFromPlayerOrPlayerPet shows the debuff rather than hiding it.
+local IsSmartTargetDebuff = function(button, unit, data, canApplyAura)
+	if (button.isPlayer or canApplyAura) then
+		return true
+	end
+	if (SafeBool(data.nameplateShowAll)) then
+		return true
+	end
+	if (not SafeBool(data.isFromPlayerOrPlayerPet)) then
+		return true
+	end
+	return HasAuraToken(unit, data.auraInstanceID, "HARMFUL", "CROWD_CONTROL")
+end
+
 ns.AuraFilters.TargetAuraFilter = function(button, unit, data)
 	local expiration = SafeNumber(data.expirationTime, nil)
 	local duration = SafeNumber(data.duration, 0)
@@ -284,6 +314,16 @@ ns.AuraFilters.TargetAuraFilter = function(button, unit, data)
 
 	if (CannotEvaluateAura(unit, data, isHarmful)) then
 		return true
+	end
+
+	-- Target debuff filter (/az -> Unit Frames -> Target). ALL keeps the rules below.
+	if (isHarmful) then
+		local mode = GetTargetDebuffFilter()
+		if (mode == "MINE") then
+			return button.isPlayer and true or false
+		elseif (mode == "SMART") then
+			return IsSmartTargetDebuff(button, unit, data, canApplyAura)
+		end
 	end
 
 	if (durationSecret or applicationsSecret) then

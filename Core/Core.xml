@@ -74,10 +74,12 @@
 	<Script file="WildheartCrystal.lua"/>
 	<Script file="ClassResourceEffects.lua"/>
 	<Script file="ThemeEffects.lua"/>
+	<Script file="Seasons.lua"/>
 	<Script file="HalloweenEffects.lua"/>
 	<Script file="Halloween.lua"/>
 	<Script file="WinterVeilEffects.lua"/>
 	<Script file="WinterVeil.lua"/>
+	<Script file="LunarFestival.lua"/>
 	<Script file="ThemeBarPreview.lua"/>
 	<Script file="MoverGhosts.lua"/>
 

@@ -789,6 +789,23 @@ local GenerateOptions = function()
 				get = function() return ns.WinterVeil:IsStill() end,
 				set = function(_, value) ns.WinterVeil:SetStill(value) end
 			},
+			lunarFestival = {
+				name = L["Hide Lunar Festival decorations"],
+				desc = L["Hide the Lunar Festival decorations for this character until next year."],
+				order = 3.8, type = "toggle", width = "full",
+				hidden = function() return not ns.LunarFestival or not ns.LunarFestival:GetSeasonYear() end,
+				get = function() return ns.LunarFestival:IsHidden() end,
+				set = function(_, value) ns.LunarFestival:SetHidden(value) end
+			},
+			lunarFestivalStill = {
+				name = L["Keep Lunar Festival decorations still"],
+				desc = L["Keep the lanterns lit without changing their brightness."],
+				order = 3.9, type = "toggle", width = "full",
+				hidden = function() return not ns.LunarFestival or not ns.LunarFestival:GetSeasonYear() end,
+				disabled = function() return ns.LunarFestival:IsHidden() end,
+				get = function() return ns.LunarFestival:IsStill() end,
+				set = function(_, value) ns.LunarFestival:SetStill(value) end
+			},
 			effects = {
 				name = "Lite+",
 				order = 4,

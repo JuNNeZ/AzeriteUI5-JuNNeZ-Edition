@@ -98,14 +98,21 @@ end
 -- Today's date as year, month, day on the realm calendar, so seasonal
 -- decorations follow the realm and not the player's time zone. Falls back to
 -- the local clock when the client gives no complete answer.
-local GetCalendarDate = function()
+local GetCalendarDate = function(withTime)
 	local calendar = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime
 	local now = calendar and calendar()
-	if (type(now) == "table" and type(now.year) == "number" and type(now.month) == "number"
+	if ((not issecretvalue or not issecretvalue(now))
+		and type(now) == "table" and type(now.year) == "number" and type(now.month) == "number"
 		and type(now.monthDay) == "number") then
-		return now.year, now.month, now.monthDay
+		if (not withTime) then return now.year, now.month, now.monthDay end
+		if ((not issecretvalue or not (issecretvalue(now.year) or issecretvalue(now.month)
+			or issecretvalue(now.monthDay) or issecretvalue(now.hour) or issecretvalue(now.minute)))
+			and type(now.hour) == "number" and type(now.minute) == "number") then
+			return now.year, now.month, now.monthDay, now.hour, now.minute
+		end
 	end
 	now = date("*t")
+	if (withTime) then return now.year, now.month, now.day, now.hour, now.min end
 	return now.year, now.month, now.day
 end
 

@@ -2400,6 +2400,7 @@ local Build = function()
 	end
 	FitToScreen()
 
+	Panel.header, Panel.logo = header, logo
 	return frame
 end
 

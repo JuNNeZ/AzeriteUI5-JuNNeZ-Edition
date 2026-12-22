@@ -1029,6 +1029,20 @@ local GenerateOptions = function()
 				return not getoption(info, "showCastbar")
 			end
 		}
+		suboptions.args.showCastTarget = {
+			name = L["Show who the cast is aimed at"],
+			desc = L["Shows the name of your target's cast target under the castbar, in its class colour."],
+			order = 13, type = "toggle", width = "full",
+			hidden = isdisabled,
+			set = setter,
+			get = getter,
+			disabled = function(info)
+				if (isdisabled(info)) then
+					return true
+				end
+				return not getoption(info, "showCastbar")
+			end
+		}
 		suboptions.args.textHeader = {
 			name = L["Text"], order = 20, type = "header", hidden = isdisabled
 		}
@@ -1176,6 +1190,27 @@ local GenerateOptions = function()
 		suboptions.args.auraLayoutHeader = {
 			name = L["Aura Layout"],
 			order = 30, type = "header", hidden = isdisabled
+		}
+		suboptions.args.debuffFilter = {
+			name = L["Debuffs to show"],
+			desc = L["All: every debuff on the target. Smart: yours, the ones the game marks as important, those cast by creatures and bosses, other players' debuffs of a kind you can apply yourself, and crowd control. Mine: only your own."],
+			order = 31, type = "select", width = "full",
+			hidden = isdisabled,
+			disabled = targetAuraDisabled,
+			values = {
+				ALL = L["All"],
+				SMART = L["Smart"],
+				MINE = L["Mine only"]
+			},
+			sorting = { "ALL", "SMART", "MINE" },
+			set = targetAuraSetter,
+			get = function(info)
+				local value = getoption(info, "debuffFilter")
+				if (value == "SMART" or value == "MINE") then
+					return value
+				end
+				return "ALL"
+			end
 		}
 		suboptions.args.AurasMaxCols = {
 			name = L["Auras per row"],
@@ -2092,6 +2127,11 @@ local GenerateOptions = function()
 				name = L["Show pushback time"],
 				desc = L["Shows the red +time right of the castbar when taking damage pushes your cast back."],
 				order = 10, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
+			}
+			suboptions.args.interruptFlash = {
+				name = L["Flash when interrupted"],
+				desc = L["A red glow flashes behind the castbar when your own cast is interrupted."],
+				order = 11, type = "toggle", width = "full", set = setter, get = getter, hidden = isdisabled
 			}
 			-- Forever ships its own swing timer (Blizzard_SwingTimer, AllowLoadGameType camelot), shown by
 			-- the showSwingTimer CVar like Blizzard's Options -> Combat checkbox. Its three bars are Edit Mode

@@ -117,6 +117,7 @@ function ns:NewModule(name)
 end
 local function load(relative) return assert(loadfile(root .. "/" .. relative))("AzeriteUI5_JuNNeZ_Edition", ns) end
 load("Core/API/Time.lua")
+load("Core/Seasons.lua")
 load("Core/HalloweenEffects.lua")
 load("Core/Halloween.lua")
 local H = ns.Halloween
@@ -257,6 +258,7 @@ for _, visit in ipairs(fx.WispVisits) do
 end
 check(H:IsHidden(), "opt-out read back after refresh")
 -- Reload the actual module with the same database, as login/reload does.
+load("Core/Seasons.lua") -- a /reload starts a fresh seasonal clock
 load("Core/Halloween.lua")
 H = ns.Halloween
 check(H:IsHidden(), "saved opt-out survives a fresh module load")

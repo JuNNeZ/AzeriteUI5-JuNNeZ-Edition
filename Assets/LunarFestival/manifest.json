@@ -1,0 +1,145 @@
+{
+  "builder": "Tools/Build-LunarFestivalAssets.py",
+  "sprites": {
+    "lantern": {
+      "export": "lantern.tga",
+      "exportSha256": "be38b91963e51fe0143c6b88a441f2196a1319d9ceb933f90d235bcc0b4073a0",
+      "size": [
+        128,
+        128
+      ],
+      "alphaBounds": [
+        26,
+        7,
+        102,
+        122
+      ]
+    },
+    "lantern-glow": {
+      "export": "lantern-glow.tga",
+      "exportSha256": "232543be6308d5e5f19b5c345f2ea85f521bbaa7fbc3d1c2728c4e83b162e279",
+      "size": [
+        128,
+        128
+      ],
+      "alphaBounds": [
+        31,
+        36,
+        97,
+        91
+      ]
+    },
+    "silk-corner": {
+      "export": "silk-corner.tga",
+      "exportSha256": "c43beeb56f47656901c359674e531d36f2cbea759d3e7cee66cac7d728a4b728",
+      "size": [
+        128,
+        128
+      ],
+      "alphaBounds": [
+        4,
+        4,
+        118,
+        115
+      ]
+    },
+    "brass-chain": {
+      "export": "brass-chain.tga",
+      "exportSha256": "30794dc402c0266dae93f40586c9a987f0b68f073dee4f4664b2eaea47b15771",
+      "size": [
+        256,
+        64
+      ],
+      "alphaBounds": [
+        3,
+        1,
+        253,
+        34
+      ]
+    },
+    "lantern-amber": {
+      "export": "lantern-amber.tga",
+      "exportSha256": "80e5f7ee5ca8fffca77860f057b2571e91ba8066c1d7ef7ddb42c7e93a817896",
+      "size": [
+        128,
+        128
+      ],
+      "alphaBounds": [
+        26,
+        7,
+        102,
+        122
+      ]
+    },
+    "lantern-red": {
+      "export": "lantern-red.tga",
+      "exportSha256": "01826c8f694d6f2999054a47348f4a208d2c2afa5e1f6085dd8bcde8f3e3aa79",
+      "size": [
+        128,
+        128
+      ],
+      "alphaBounds": [
+        26,
+        7,
+        102,
+        122
+      ]
+    },
+    "azerite-crystal": {
+      "export": "azerite-crystal.tga",
+      "exportSha256": "4156736de3660cb403d01689ec681636c1f4ed5773eec4cfe3db210ea5e764a7",
+      "size": [
+        256,
+        128
+      ],
+      "alphaBounds": [
+        24,
+        42,
+        155,
+        94
+      ]
+    },
+    "azerite-orb": {
+      "export": "azerite-orb.tga",
+      "exportSha256": "34316c8a7bd00cf2fe78e5d58e0c698dcf8b3e04da82113d39524bcd810cf424",
+      "size": [
+        256,
+        128
+      ],
+      "alphaBounds": [
+        59,
+        37,
+        181,
+        90
+      ]
+    },
+    "hunter-crystal": {
+      "export": "hunter-crystal.tga",
+      "exportSha256": "0fd74ad2fa5a5e1fd06ff5acd83713ed6b86bffb1084a5f8872f3801768f04df",
+      "size": [
+        256,
+        128
+      ],
+      "alphaBounds": [
+        26,
+        42,
+        154,
+        89
+      ]
+    },
+    "hunter-orb": {
+      "export": "hunter-orb.tga",
+      "exportSha256": "785f31f1162ee84f43bfce5370ccd496eaea8cb18a4b52bb22c33e3a711e336e",
+      "size": [
+        256,
+        128
+      ],
+      "alphaBounds": [
+        54,
+        40,
+        185,
+        94
+      ]
+    }
+  }
+}

@@ -15,7 +15,6 @@ Effects.WindowLantern, Effects.TooltipLantern = 27, 20.7
 local FLURRY_FIRST, FLURRY_LOW, FLURRY_HIGH = 75, 75, 130
 local VISIT_FIRST_LOW, VISIT_FIRST_HIGH, VISIT_LOW, VISIT_HIGH = 25, 45, 150, 240
 local HOVER_COOLDOWN = 45
-local SNOW_POINTS = 5
 -- The host rests below the lower rim and peeks up this far (map fractions).
 local HOST_REST, HOST_RISE = -.73, .37
 
@@ -57,6 +56,29 @@ local Alpha = function(group, from, to, duration, order)
 	return fade
 end
 
+local NewSnowFade = function(group)
+	return Alpha(group, 0, 1, 1, 1), Alpha(group, 1, 1, 1, 1),
+		Alpha(group, 1, 0, 1, 1), Alpha(group, 0, 0, .45, 1)
+end
+
+local TimeSnowFade = function(flake, delay, duration, opacity, fadeIn, fadeOut)
+	-- The path keeps moving after the flake disappears. Its anchor can then
+	-- reset or be rolled again without a visible frame at the starting point.
+	local appear = delay + .18
+	local disappear = delay + duration - .45
+	flake.FadeIn:SetStartDelay(appear)
+	flake.FadeIn:SetDuration(fadeIn)
+	flake.FadeIn:SetToAlpha(opacity)
+	flake.Hold:SetStartDelay(appear + fadeIn)
+	flake.Hold:SetDuration(disappear - fadeOut - appear - fadeIn)
+	flake.Hold:SetFromAlpha(opacity)
+	flake.Hold:SetToAlpha(opacity)
+	flake.FadeOut:SetStartDelay(disappear - fadeOut)
+	flake.FadeOut:SetDuration(fadeOut)
+	flake.FadeOut:SetFromAlpha(opacity)
+	flake.Cut:SetStartDelay(disappear)
+end
+
 local Stop = function(groups)
 	for _, group in ipairs(groups) do
 		if (group:IsPlaying()) then group:Stop() end
@@ -94,13 +116,7 @@ Effects.CreatePulse = function(texture)
 	return Loop(texture:GetParent(), { group })
 end
 
-Effects.AddLantern = function(overlay, anchor, tooltip)
-	local dimension = tooltip and Effects.TooltipLantern or Effects.WindowLantern
-	local lantern = Effects.Sprite(overlay, "lantern", "OVERLAY", 7)
-	lantern:SetSize(dimension, dimension)
-	if (not tooltip) then
-		lantern:SetPoint("TOPLEFT", anchor, "TOPLEFT", .3, -40.3)
-	end
+local LanternSwing = function(lantern)
 	local group = lantern:CreateAnimationGroup()
 	-- Reverse the same eased motion so the turn has no separate keyframe.
 	-- The painted loop sits under 1px below the top edge, so pivot on the
@@ -113,7 +129,166 @@ Effects.AddLantern = function(overlay, anchor, tooltip)
 	swing:SetOrder(1)
 	swing:SetSmoothing("IN_OUT")
 	group:SetLooping("BOUNCE")
-	return Loop(overlay, { group }), lantern
+	return group
+end
+
+Effects.AddLantern = function(overlay, anchor, tooltip)
+	local dimension = tooltip and Effects.TooltipLantern or Effects.WindowLantern
+	local lantern = Effects.Sprite(overlay, "lantern", "OVERLAY", 7)
+	lantern:SetSize(dimension, dimension)
+	if (not tooltip) then
+		lantern:SetPoint("TOPLEFT", anchor, "TOPLEFT", .3, -40.3)
+	end
+	return Loop(overlay, { LanternSwing(lantern) }), lantern
+end
+
+Effects.AddMenuFrost = function(overlay, anchor)
+	local width = Effects.Size(anchor)
+	local length = width and math.min(112, width*.58) or 44
+	local frost = Effects.Sprite(overlay, "frost-rime", "ARTWORK")
+	frost:SetSize(length, length/8)
+	frost:SetPoint("BOTTOMRIGHT", anchor, "TOPRIGHT", -10, -3)
+	frost:SetAlpha(.94)
+	return frost
+end
+
+Effects.CreateOptionsHeader = function(header, logo, anchor)
+	-- The ice crystal is drawn in ARTWORK. Its frost stays behind it.
+	local frost = Effects.Sprite(header, "frost-sigil", "BACKGROUND")
+	frost:SetSize(44, 44)
+	frost:SetPoint("CENTER", logo)
+	frost:SetVertexColor(.66, .84, 1)
+	frost:SetAlpha(.58)
+
+	local lantern = Effects.Sprite(header, "lantern", "ARTWORK")
+	lantern:SetSize(30, 30)
+	lantern:SetPoint("TOP", header, "TOP", 0, -9)
+
+	local leftHolly = Effects.Sprite(header, "holly", "ARTWORK", 1)
+	leftHolly:SetSize(34, 34)
+	leftHolly:SetTexCoord(1, 0, 0, 1)
+	leftHolly:SetPoint("TOPRIGHT", header, "TOP", 3, 5)
+	local rightHolly = Effects.Sprite(header, "holly", "ARTWORK", 1)
+	rightHolly:SetSize(34, 34)
+	rightHolly:SetPoint("TOPLEFT", header, "TOP", -3, 5)
+
+	local decorations = { frost, lantern, leftHolly, rightHolly, Effects.AddMenuFrost(header, anchor) }
+	local effect = Loop(header, { LanternSwing(lantern) })
+	effect.SetShown = function(self, shown, animate)
+		for _, decoration in ipairs(decorations) do decoration:SetShown(shown) end
+		self:SetEnabled(animate)
+	end
+	return effect
+end
+
+Effects.CreateOptionsSnow = function(anchor)
+	local overlay = CreateFrame("Frame", nil, anchor)
+	overlay:SetAllPoints(anchor)
+	overlay:EnableMouse(false)
+	overlay:SetClipsChildren(true)
+
+	local drifts, flakes = {}, {}
+	for index = 1, 12 do
+		-- Crop the lower half of the soft flake for a flat base on the rim.
+		local drift = Effects.Sprite(overlay, "flake-soft", "BACKGROUND")
+		drift:SetTexCoord(0, 1, 0, .62)
+		drift:SetVertexColor(.84, .93, 1)
+		drift:SetAlpha(.28)
+		drifts[index] = { Texture = drift, Snow = .28 }
+	end
+
+	for index = 1, #drifts * 3 do
+		local isSoft = index % 4 ~= 0
+		local sprite = Effects.Sprite(overlay, isSoft and "flake-soft" or "flake", "ARTWORK")
+		local size = isSoft and (3 + index % 5) or (8 + index % 4)
+		local margin = size/2 + 2
+		sprite:SetSize(size, size)
+		sprite:SetVertexColor(.8, .91, 1)
+		sprite:SetAlpha(0)
+		flakes[index] = {
+			Texture = sprite, Drift = drifts[(index-1) % #drifts + 1],
+			Y = -margin, Margin = margin, Wait = Roll(0, 4), FallTime = Roll(7.5, 14),
+			Wind = Roll(-30, 30), Sway = Roll(-16, 16), Landing = Roll(-.38, .38),
+			Opacity = isSoft and .36 or .45
+		}
+	end
+
+	local effect = {}
+	local width, height, spacing
+	local Layout = function()
+		if (InCombatLockdown()) then return end
+		local newWidth, newHeight = Effects.Size(anchor)
+		if (not newWidth or (width == newWidth and height == newHeight)) then return end
+		width, height = newWidth, newHeight
+		spacing = width / #drifts
+		for index, drift in ipairs(drifts) do
+			drift.X = spacing * (index-.5)
+			local edge = index == 1 or index == #drifts
+			local spread = edge and .96 or (1.38 + index % 3 * .15)
+			drift.Height = 7 + index % 4 * 3
+			drift.Texture:SetSize(spacing * spread, drift.Height * (.4 + .7*drift.Snow))
+			drift.Texture:ClearAllPoints()
+			drift.Texture:SetPoint("BOTTOM", overlay, "BOTTOMLEFT", drift.X, 2)
+		end
+	end
+
+	local elapsedSincePaint = 0
+	local Update = function(_, elapsed)
+		if (not height or InCombatLockdown()) then return end
+		elapsedSincePaint = elapsedSincePaint + elapsed
+		if (elapsedSincePaint < 1/60) then return end
+		local step = math.min(elapsedSincePaint, .1)
+		elapsedSincePaint = 0
+		for _, flake in ipairs(flakes) do
+			local fallStep = step
+			if (flake.Wait > 0) then
+				flake.Wait = flake.Wait - step
+				fallStep = 0
+			end
+			if (flake.Wait <= 0) then
+				local fall = height + 2*flake.Margin
+				local y = flake.Y + fallStep * fall/flake.FallTime
+				local drift = flake.Drift
+				if (y >= height + flake.Margin) then
+					-- The texture stays below the window until a later update
+					-- places it at the top. It is already transparent by then.
+					flake.Texture:SetAlpha(0)
+					flake.Y = -flake.Margin
+					flake.Wait = Roll(.25, .9)
+					drift.Snow = math.min(.85, drift.Snow + .065)
+					drift.Texture:SetAlpha(drift.Snow)
+					drift.Texture:SetHeight(drift.Height * (.4 + .7*drift.Snow))
+				else
+					flake.Y = y
+					local progress = (y + flake.Margin)/fall
+					local x = drift.X + spacing * flake.Landing
+						- flake.Wind*(1-progress) + flake.Sway*math.sin(math.pi*progress)
+					x = math.max(flake.Margin, math.min(width-flake.Margin, x))
+					local fade = math.max(0, math.min(1, y/28, (height-y)/24))
+					flake.Texture:SetPoint("CENTER", overlay, "TOPLEFT", x, -y)
+					flake.Texture:SetAlpha(flake.Opacity*fade)
+				end
+			end
+		end
+	end
+
+	anchor:HookScript("OnSizeChanged", Layout)
+	overlay:SetScript("OnHide", function(self)
+		elapsedSincePaint = 0
+		self:SetScript("OnUpdate", nil)
+	end)
+	overlay:SetScript("OnShow", function(self)
+		if (effect.Animate and not InCombatLockdown()) then self:SetScript("OnUpdate", Update) end
+	end)
+	effect.SetShown = function(self, shown, animate)
+		self.Animate = animate
+		overlay:SetFrameLevel(anchor:GetFrameLevel()+40)
+		Layout()
+		for _, flake in ipairs(flakes) do flake.Texture:SetShown(animate) end
+		overlay:SetShown(shown)
+		overlay:SetScript("OnUpdate", animate and Visible(overlay) and Update or nil)
+	end
+	return effect
 end
 
 -- The orb clips to its own art; the minimap to the opaque mask its skins
@@ -189,7 +364,7 @@ local RollGlobeFlake = function(flake, orb, width, height, delay)
 	local unit = math.min(width, height)
 	local size = unit*Roll(.085, .12)
 	local x = Roll(-.32, .32)
-	local startX, startY = x, .49
+	local startX, startY = x, .5 + size/height*.5 + .01
 	local texture = flake.Texture
 	texture:SetSize(size, size)
 	texture:ClearAllPoints()
@@ -197,19 +372,12 @@ local RollGlobeFlake = function(flake, orb, width, height, delay)
 	flake.Controls[1]:SetOffset(0, 0)
 	for index = 2, GLOBE_POINTS do
 		x = math.max(-.36, math.min(.36, x + Roll(-.07, .07)))
-		local y = startY - (index-1)*1.01/(GLOBE_POINTS-1) + (index < GLOBE_POINTS and Roll(-.04, .04) or 0)
+		local y = startY - (index-1)*2*startY/(GLOBE_POINTS-1) + (index < GLOBE_POINTS and Roll(-.04, .04) or 0)
 		flake.Controls[index]:SetOffset((x-startX)*width, (y-startY)*height)
 	end
 	flake.Path:SetDuration(duration)
 	flake.Path:SetStartDelay(delay)
-	flake.FadeIn:SetToAlpha(opacity)
-	flake.FadeIn:SetStartDelay(delay)
-	flake.Hold:SetFromAlpha(opacity)
-	flake.Hold:SetToAlpha(opacity)
-	flake.Hold:SetStartDelay(delay+2)
-	flake.Hold:SetDuration(duration-4)
-	flake.FadeOut:SetFromAlpha(opacity)
-	flake.FadeOut:SetStartDelay(delay+duration-2)
+	TimeSnowFade(flake, delay, duration, opacity, 2, 2)
 end
 
 Effects.CreateGlobe = function(orb)
@@ -229,7 +397,7 @@ Effects.CreateGlobe = function(orb)
 		for index = 1, GLOBE_POINTS do
 			flake.Controls[index] = flake.Path:CreateControlPoint(nil, nil, index)
 		end
-		flake.FadeIn, flake.Hold, flake.FadeOut = Alpha(group, 0, 1, 2, 1), Alpha(group, 1, 1, 1, 1), Alpha(group, 1, 0, 2, 1)
+		flake.FadeIn, flake.Hold, flake.FadeOut, flake.Cut = NewSnowFade(group)
 		group:SetToFinalAlpha(true)
 		group:SetScript("OnFinished", function(self)
 			if (not globe.Enabled or not Visible(frame)) then return end
@@ -324,33 +492,53 @@ end
 Effects.CreateMinimap = function(anchor, front)
 	local passage, mask = Clip(anchor, anchor, "minimap-mask-opaque")
 	passage:SetFrameLevel(anchor:GetFrameLevel()+1)
-	local fx = { Passage = passage, Movers = {}, Flurry = {}, Flakes = {}, Visits = {}, HostX = 0 }
+	local fx = { Passage = passage, Movers = {}, Flakes = {}, Visits = {}, HostX = 0 }
 
-	-- A snowfall: flakes drift down from above the map. Each shower rolls new
-	-- paths, so no two flakes (and no two showers) share a shape.
+	-- A shower is finite. Reuse its sprites only after they have gone clear.
 	for i = 1, 12 do
 		local sprite = i%6 == 0 and "flakes" or i%3 == 0 and "flake-soft" or "flake"
 		local flake = Effects.Sprite(passage, sprite, "ARTWORK", 0)
 		flake:AddMaskTexture(mask)
 		flake:SetAlpha(0)
-		local travel = flake:CreateAnimationGroup()
-		local path = travel:CreateAnimation("Path")
-		path:SetCurveType("SMOOTH")
-		path:SetOrder(1)
-		local controls = {}
-		for index = 1, SNOW_POINTS do
-			controls[index] = path:CreateControlPoint(nil, nil, index)
+		fx.Flakes[i] = { Texture = flake, Cluster = sprite == "flakes" }
+	end
+
+	local showerTime, elapsedSincePaint, needsClear
+	local StopFlurry = function()
+		if (showerTime) then
+			passage:SetScript("OnUpdate", nil)
+			showerTime, needsClear = nil, true
 		end
-		local spin = travel:CreateAnimation("Rotation")
-		spin:SetOrigin("CENTER", 0, 0)
-		spin:SetOrder(1)
-		local fade = flake:CreateAnimationGroup()
-		local fadeIn, hold, fadeOut = Alpha(fade, 0, 1, .32, 1), Alpha(fade, 1, 1, 1, 2), Alpha(fade, 1, 0, .6, 3)
-		fade:SetToFinalAlpha(true)
-		fx.Flakes[i] = { Texture = flake, Cluster = sprite == "flakes", Path = path, Controls = controls,
-			Spin = spin, FadeIn = fadeIn, Hold = hold, FadeOut = fadeOut }
-		fx.Flurry[#fx.Flurry+1] = travel
-		fx.Flurry[#fx.Flurry+1] = fade
+		if (needsClear and not InCombatLockdown()) then
+			for _, flake in ipairs(fx.Flakes) do flake.Texture:SetAlpha(0) end
+			needsClear = nil
+		end
+	end
+
+	local UpdateFlurry = function(_, elapsed)
+		if (not showerTime or InCombatLockdown()) then return end
+		elapsedSincePaint = elapsedSincePaint + elapsed
+		if (elapsedSincePaint < 1/60) then return end
+		showerTime = showerTime + math.min(elapsedSincePaint, .1)
+		elapsedSincePaint = 0
+		local active = false
+		for _, flake in ipairs(fx.Flakes) do
+			if (not flake.Done) then
+				local age = showerTime - flake.Delay
+				if (age < flake.Duration) then active = true end
+				if (age >= 0) then
+					local progress = math.min(1, age/flake.Duration)
+					local x = flake.StartX + flake.Wind*progress + flake.Sway*math.sin(math.pi*progress)
+					local y = flake.Extent*(1-2*progress)
+					local fade = math.max(0, math.min(1, age/.32, (flake.Duration-age)/.6))
+					flake.Texture:SetPoint("CENTER", anchor, "CENTER", x, y)
+					flake.Texture:SetRotation(flake.Spin*progress)
+					flake.Texture:SetAlpha(flake.Opacity*fade)
+					flake.Done = progress == 1
+				end
+			end
+		end
+		if (not active) then StopFlurry() end
 	end
 
 	-- The faction host peeks straight up over the lower rim, holds a moment
@@ -465,7 +653,7 @@ Effects.CreateMinimap = function(anchor, front)
 	fx.Update = function(self, width, height)
 		if (self.Width ~= width or self.Height ~= height) then
 			self.Width, self.Height = width, height
-			Stop(self.Flurry)
+			StopFlurry()
 			Stop(self.Visits.Host)
 			Stop(self.Visits.Sled)
 			Place(self.Movers, anchor, width, height)
@@ -485,37 +673,23 @@ Effects.CreateMinimap = function(anchor, front)
 		end
 	end
 
-	-- One flake's fall for this shower: it starts above the top edge at its
-	-- own spot, sways on a random walk, drifts with the shower's wind and
-	-- leaves below the map.
 	local RollFlake = function(flake, width, height, wind)
-		local duration, delay = Roll(6, 10.5), Roll(0, 8)
-		local opacity = Roll(.6, .92)
 		local unit = math.min(width, height)
 		local size = unit*(flake.Cluster and Roll(.14, .20) or Roll(.045, .095))
-		local x, y = Roll(-.46, .46), .6
-		local startX, startY = x, y
+		flake.Done = false
+		flake.Duration, flake.Delay = Roll(6, 10.5), Roll(0, 8)
+		flake.Opacity = Roll(.6, .92)
+		flake.StartX = Roll(-.46, .46)*width
+		flake.Wind = (wind + Roll(-.1, .1))*width
+		flake.Sway = Roll(-.16, .16)*width
+		flake.Spin = math.rad((Roll(0, 1) < .5 and -1 or 1)*Roll(20, 120))
+		-- Use the half-diagonal so spinning clusters clear the mask too.
+		flake.Extent = height/2 + size*math.sqrt(.5) + 2
 		local texture = flake.Texture
+		texture:SetAlpha(0)
 		texture:SetSize(size, size)
-		texture:ClearAllPoints()
-		texture:SetPoint("CENTER", anchor, "CENTER", startX*width, startY*height)
-		flake.Controls[1]:SetOffset(0, 0)
-		for index = 2, SNOW_POINTS do
-			x = x + wind/(SNOW_POINTS-1) + Roll(-.07, .07)
-			y = startY - (index-1)*1.22/(SNOW_POINTS-1) + (index < SNOW_POINTS and Roll(-.03, .03) or 0)
-			flake.Controls[index]:SetOffset((x-startX)*width, (y-startY)*height)
-		end
-		flake.Path:SetDuration(duration)
-		flake.Path:SetStartDelay(delay)
-		flake.Spin:SetDegrees((Roll(0, 1) < .5 and -1 or 1)*Roll(20, 120))
-		flake.Spin:SetDuration(duration)
-		flake.Spin:SetStartDelay(delay)
-		flake.FadeIn:SetToAlpha(opacity)
-		flake.FadeIn:SetStartDelay(delay)
-		flake.Hold:SetFromAlpha(opacity)
-		flake.Hold:SetToAlpha(opacity)
-		flake.Hold:SetDuration(duration-.92)
-		flake.FadeOut:SetFromAlpha(opacity)
+		texture:SetPoint("CENTER", anchor, "CENTER", flake.StartX, flake.Extent)
+		texture:SetRotation(0)
 	end
 
 	local Ready = function(self)
@@ -526,13 +700,14 @@ Effects.CreateMinimap = function(anchor, front)
 		local now = GetTime()
 		if (not self.Width or (self.LastBurst and now-self.LastBurst < HOVER_COOLDOWN)) then return false end
 		self.LastBurst = now
-		Stop(self.Flurry)
+		StopFlurry()
 		-- A light, shared wind for this shower: the snow leans, it is not blown.
 		local wind = Roll(-.16, .16)
 		for _, flake in ipairs(self.Flakes) do
 			RollFlake(flake, self.Width, self.Height, wind)
 		end
-		Play(self.Flurry)
+		showerTime, elapsedSincePaint = 0, 0
+		passage:SetScript("OnUpdate", UpdateFlurry)
 		return true
 	end
 	fx.Visit = function(self)
@@ -571,7 +746,7 @@ Effects.CreateMinimap = function(anchor, front)
 			local timer = self[key]
 			if (timer) then timer:Cancel(); self[key] = nil end
 		end
-		Stop(self.Flurry)
+		StopFlurry()
 		Stop(self.Visits.Host)
 		Stop(self.Visits.Sled)
 	end
@@ -580,6 +755,7 @@ Effects.CreateMinimap = function(anchor, front)
 		self.Enabled = enabled
 		passage:SetShown(enabled)
 		if (enabled) then
+			if (not showerTime) then StopFlurry() end
 			if (not wasEnabled) then self:Burst() end
 			Start(self)
 		else

@@ -200,6 +200,7 @@ WinterVeil.DecorateWindow = function(self, anchor, tooltip, embedded)
 			bottom:SetRotation(math.pi)
 		end
 		overlay.Lantern, overlay.LanternTexture = Effects.AddLantern(overlay, anchor, tooltip)
+		if (not tooltip) then Effects.AddMenuFrost(overlay, anchor) end
 		windows[anchor] = overlay
 	end
 	if (overlay) then
@@ -211,8 +212,21 @@ WinterVeil.DecorateWindow = function(self, anchor, tooltip, embedded)
 end
 
 WinterVeil.RefreshWindows = function(self)
+	local kit = ns.OptionsKit
+	local panel = kit and kit.Panel
+	local visible = self:IsVisible()
+	local animate = visible and not self:IsStill()
+	if (visible and not self.optionsHeader and panel and panel.header and panel.logo and panel.frame) then
+		self.optionsHeader = Effects.CreateOptionsHeader(panel.header, panel.logo, panel.frame)
+		self.optionsSnow = Effects.CreateOptionsSnow(panel.frame)
+	end
+	if (self.optionsHeader) then
+		self.optionsHeader:SetShown(visible, animate)
+		self.optionsSnow:SetShown(visible, animate)
+	end
+
 	local seen = {}
-	for _, name in ipairs({ "GameMenuFrame", ns.Prefix .. "OptionsPanel", ns.Prefix .. "FramePanel",
+	for _, name in ipairs({ "GameMenuFrame", ns.Prefix .. "FramePanel",
 		"DropDownList1", "DropDownList2", "DropDownList3" }) do
 		local anchor = _G[name]
 		if (anchor) then self:DecorateWindow(anchor, false); seen[anchor] = true end
@@ -222,9 +236,16 @@ WinterVeil.RefreshWindows = function(self)
 		local anchor = _G[name]
 		if (anchor) then self:DecorateWindow(anchor, true); seen[anchor] = true end
 	end
+	local host = ns.Seasons and ns.Seasons:GetMenuHost()
+	if (host) then self:DecorateWindow(host, false); seen[host] = true end
 	for anchor in pairs(windows) do
 		if (not seen[anchor]) then self:DecorateWindow(anchor, true) end
 	end
+end
+
+-- Retail's Blizzard_Menu dropdowns, through our own host frame (Core/Seasons.lua).
+WinterVeil.DecorateMenuHost = function(self, host)
+	self:DecorateWindow(host, false)
 end
 
 WinterVeil.SetupHooks = function(self)
@@ -275,7 +296,7 @@ WinterVeil.Refresh = function(self)
 		self.minimapEffects:SetEnabled(show)
 	end
 	if (visible) then self:SetupHooks() end
-	if (visible or next(windows)) then self:RefreshWindows() end
+	if (visible or self.optionsHeader or next(windows)) then self:RefreshWindows() end
 	return true
 end
 
@@ -283,12 +304,13 @@ WinterVeil.OnEnable = function(self)
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "Refresh")
 	self:RegisterEvent("PLAYER_REGEN_ENABLED", "Refresh")
 	self:RegisterEvent("ADDON_LOADED", "Refresh")
-	self.ticker = C_Timer.NewTicker(30, function() self:Refresh() end)
+	-- The shared seasonal clock (Core/Seasons.lua).
+	if (ns.Seasons) then ns.Seasons:Register(self) end
 	self:Refresh()
 end
 
 WinterVeil.OnDisable = function(self)
-	if (self.ticker) then self.ticker:Cancel(); self.ticker = nil end
+	if (ns.Seasons) then ns.Seasons:Unregister(self) end
 	self:Refresh()
 end
 

@@ -52,6 +52,15 @@ end
 
 ns.WhatsNew = {
 	{
+		version = "5.65.0-JuNNeZ",
+		items = {
+			{ text = "The target castbar shows who the cast is aimed at.", page = "Unit Frames" },
+			{ text = "Your castbar flashes red when your cast is interrupted.", page = "Unit Frames" },
+			{ text = "Choose which debuffs your target shows: All, Smart or Mine.", page = "Unit Frames" },
+			{ text = "Raid frames in rows no longer cover the names of the row below.", page = "Group Frames" },
+		},
+	},
+	{
 		version = "5.64.0-JuNNeZ",
 		items = {
 			{ text = "Something extra." },

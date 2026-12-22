@@ -167,7 +167,16 @@ Halloween.RefreshWindows = function(self)
 		"ItemRefShoppingTooltip1", "ItemRefShoppingTooltip2", "FriendsTooltip", "QuickKeybindTooltip" }) do
 		self:DecorateWindow(_G[name], true)
 	end
-	for anchor in pairs(windows) do self:DecorateWindow(anchor, true) end
+	local host = ns.Seasons and ns.Seasons:GetMenuHost()
+	if (host) then self:DecorateWindow(host, false) end
+	for anchor in pairs(windows) do
+		if (anchor ~= host) then self:DecorateWindow(anchor, true) end
+	end
+end
+
+-- Retail's Blizzard_Menu dropdowns, through our own host frame (Core/Seasons.lua).
+Halloween.DecorateMenuHost = function(self, host)
+	self:DecorateWindow(host, false)
 end
 
 Halloween.SetupHooks = function(self)
@@ -219,13 +228,14 @@ Halloween.OnEnable = function(self)
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "Refresh")
 	self:RegisterEvent("PLAYER_REGEN_ENABLED", "Refresh")
 	self:RegisterEvent("ADDON_LOADED", "Refresh")
-	-- Also notices date boundaries and modules enabled later in this session.
-	self.ticker = C_Timer.NewTicker(30, function() self:Refresh() end)
+	-- The shared seasonal clock (Core/Seasons.lua) notices date boundaries and
+	-- modules enabled later in this session.
+	if (ns.Seasons) then ns.Seasons:Register(self) end
 	self:Refresh()
 end
 
 Halloween.OnDisable = function(self)
-	if (self.ticker) then self.ticker:Cancel(); self.ticker = nil end
+	if (ns.Seasons) then ns.Seasons:Unregister(self) end
 	self:Refresh()
 end
 
