@@ -10,6 +10,21 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.65.1-JuNNeZ (2026-12-23) - Vehicle and Override Bars on 12.1.7
+
+### Highlights
+
+- **Vehicle and override bars work again on 12.1.7.** In a vehicle, or on a special bar such as D.R.I.V.E.'s, the main action bar went empty. WoW 12.1.7 moved those special pages to new numbers, and AzeriteUI only knew the old ones. Bar 1 now uses whatever page the game reports, so it shows the vehicle or override actions again, and button 7 still gets you out of a vehicle. Your keybinds and settings are untouched. Thanks to the player who tracked this down and reported it.
+- **No longer "Out of date" on 12.1.7.** The addon now declares 12.1.7 support, so the AddOns list no longer flags it and it loads without "Load out of date AddOns".
+
+### Development
+
+- Compared Blizzard's interface code for 12.1.0, 12.1.5 and 12.1.7 against AzeriteUI and its libraries, looking for removed functions, frames, events and settings and for data that has become secret. Apart from the two fixes above, nothing else needed changing. Page numbers like these come from the game itself, not from Blizzard's interface code, so only live play shows them.
+
+### Access and known limits
+
+- Checked offline only. Still to confirm in game: a vehicle, an override bar such as D.R.I.V.E., and keybinds on those bars, on Retail and on Forever.
+
 ## 5.65.0-JuNNeZ (2026-12-22) - Cast Targets, Interrupt Flash and Smarter Target Debuffs
 
 ### Highlights

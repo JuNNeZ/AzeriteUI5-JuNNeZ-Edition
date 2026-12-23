@@ -110,9 +110,11 @@ end
 -- ActionBarController_ResetToDefault does: stay on the normal page, because there
 -- Mind Control can put the mob's actions on the Pet Bar only, and page 12 is empty.
 -- GetActionBarPage is in Forever's restricted environment (RestrictedEnvironment.lua).
+-- Retail asks for the vehicle page: it was 12 for years, and 12.1.7 moved it (see
+-- GetExtraSpecialPages).
 local POSSESS_FALLBACK_PAGE = ns.IsForever
 	and "newstate = GetActionBarPage() or 1;"
-	or "newstate = 12;"
+	or "newstate = GetVehicleBarIndex() or 12;"
 
 -- Forever only: a possession bonus bar (offset 5) whose page holds no action. Classic
 -- Era style Mind Control sets [bonusbar:5] but hands the mob's actions to the pet
@@ -550,12 +552,38 @@ ActionBar.UpdateButtonFlags = function(self, vehicle, override, tempshapeshift, 
 	self:UpdateBindings()
 end
 
+-- Pages 1-18 have always been registered, and 16-18 carry bar 1's vehicle exit.
+-- WoW 12.1.7 moved the vehicle, temp shapeshift and override pages past 18 (reported
+-- as 31-33), so the snippet paged bar 1 to a state no button knew and LibActionButton
+-- drew it empty. The pages the client reports are added on top; nothing below 19
+-- changes. Returns the extra special pages so the exit can follow them.
+local STATIC_PAGE_COUNT = 18
+local SPECIAL_BAR_FUNCTIONS = { "GetVehicleBarIndex", "GetTempShapeshiftBarIndex", "GetOverrideBarIndex" }
+
+local GetExtraSpecialPages = function()
+	local pages, seen = {}, {}
+	for i = 1, #SPECIAL_BAR_FUNCTIONS do
+		local page = GetBarIndex(SPECIAL_BAR_FUNCTIONS[i])
+		if (type(page) == "number") and (page > STATIC_PAGE_COUNT) and (not seen[page]) then
+			seen[page] = true
+			pages[#pages + 1] = page
+		end
+	end
+	return pages
+end
+
 ActionBar.CreateButton = function(self, buttonConfig)
 
 	local button = ButtonBar.CreateButton(self, buttonConfig)
 	button:SetFrameLevel(self:GetFrameLevel() + 1)
 
-	for k = 1,18 do
+	for k = 1,STATIC_PAGE_COUNT do
+		button:SetState(k, "action", (k - 1) * NUM_ACTIONBAR_BUTTONS + button.id)
+	end
+
+	local extraPages = GetExtraSpecialPages()
+	for i = 1, #extraPages do
+		local k = extraPages[i]
 		button:SetState(k, "action", (k - 1) * NUM_ACTIONBAR_BUTTONS + button.id)
 	end
 
@@ -573,6 +601,9 @@ ActionBar.CreateButton = function(self, buttonConfig)
 		button:SetState(16, "custom", exitButton)
 		button:SetState(17, "custom", exitButton)
 		button:SetState(18, "custom", exitButton)
+		for i = 1, #extraPages do
+			button:SetState(extraPages[i], "custom", exitButton)
+		end
 	end
 
 	button.hasVehicleBar = self.hasVehicleBar
