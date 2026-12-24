@@ -210,15 +210,17 @@ def guide_body(continent_name, route):
     lines = []
     for name, zone_ach, stops in route:
         lines.append("step")
-        lines.append(f"Explore the missing areas of {name}.")
+        # Every line hides once explored: Zygor's waypoint cycling (Step:CycleWaypoint) skips hidden goals, so the
+        # arrow moves on to the next missing area, and a step whose goals are all hidden counts as complete.
+        lines.append(f"Explore the missing areas of {name}. |only if not ZygorGuidesViewer.ForeverZoneExplored({zone_ach})")
         for s in stops:
             cond = f"ZygorGuidesViewer.ForeverExplored({zone_ach},{s['overlay']})"
             # Inline on purpose: a separate "'|complete" line is a new goal in Zygor's parser, which would let the
             # waypoint tick off on arrival instead of on discovery.
-            lines.append(f"Explore {s['name']} |goto {name}/0 {s['x'] * 100:.2f},{s['y'] * 100:.2f} |complete {cond}")
+            lines.append(f"Explore {s['name']} |goto {name}/0 {s['x'] * 100:.2f},{s['y'] * 100:.2f} |complete {cond} |only if not {cond}")
             if s["faction"]:
                 lines.append(f"|tip {s['name']} is {'an' if s['faction'] == 'Alliance' else 'a'} {s['faction']} city. The area usually counts at its outskirts; "
-                             f"keep clear of the guards. |only if UnitFactionGroup(\"player\") ~= \"{s['faction']}\"")
+                             f"keep clear of the guards. |only if UnitFactionGroup(\"player\") ~= \"{s['faction']}\" and not {cond}")
         lines.append(f"|only if not ZygorGuidesViewer.ForeverZoneExplored({zone_ach})")
     lines.append("step")
     lines.append(f"Explore {continent_name} is complete. |complete ZygorGuidesViewer.ForeverZoneExplored("

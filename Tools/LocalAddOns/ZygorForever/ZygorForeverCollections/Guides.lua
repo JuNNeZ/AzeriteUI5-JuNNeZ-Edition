@@ -58,7 +58,7 @@ turnin State Secrets##96379
 |tip You can use Booty Bay on either faction. If you already accepted the Stormwind or Orgrimmar version, finish it with that quest giver.
 |only if itemcount(279450) < 6 and (itemcount(274041) > 0 or haveq(96379)) and not haveq(96376) and not haveq(96377) and not completedq(96379) and not hastoy(279471)
 step
-Finish your active version of State Secrets with its quest giver.
+Finish your active version of State Secrets with its quest giver. |only if haveq(96376) or haveq(96377)
 turnin State Secrets##96377 |goto Stormwind City/0 78.40,71.00 |only if haveq(96377)
 turnin State Secrets##96376 |goto Orgrimmar/0 31.75,37.82 |only if haveq(96376)
 |only if itemcount(279450) < 6 and (haveq(96376) or haveq(96377)) and not hastoy(279471)

@@ -208,14 +208,18 @@ def chunks(seq):
         yield seq[k:k + CHUNK]
 
 
+# Steps that list several lines: each line hides once done, and the header, tip and banker carry the step's own
+# condition so they hide with the last one. Zygor counts a step whose lines are all hidden as complete.
+
 # 1) grey quests, listed together
 for part in chunks(quests):
+    need = f"{R}.AnyQuest(\"grey\",{','.join(map(str, part))})"
     w("step")
-    w("Abandon these {r}grey{} quests in your quest log")
-    w("|tip Open the quest log, select the quest and click Abandon. They give almost no experience at your level.")
+    w(f"Abandon these {{r}}grey{{}} quests in your quest log |only if {need}")
+    w(f"|tip Open the quest log, select the quest and click Abandon. They give almost no experience at your level. |only if {need}")
     for q in part:
         w(f"Abandon _{esc(titles[q])}_ |complete not haveq({q}) |only if {R}.Quest({q})==\"grey\"")
-    w(f"|only if {R}.AnyQuest(\"grey\",{','.join(map(str, part))})")
+    w(f"|only if {need}")
 
 # 2) other unfinished quests, one choice each
 for q in quests:
@@ -234,12 +238,13 @@ def title_list(iid):
 # 3) items whose quests are all turned in, bags
 done_items = [i for i in items if item_quests.get(i)]
 for part in chunks(done_items):
+    need = f"{R}.AnyItem(\"done\",\"InBags\",{','.join(map(str, part))})"
     w("step")
-    w("Destroy these quest items from your bags")
-    w("|tip Every quest that used them is turned in. Drag each out of your bags to destroy it.")
+    w(f"Destroy these quest items from your bags |only if {need}")
+    w(f"|tip Every quest that used them is turned in. Drag each out of your bags to destroy it. |only if {need}")
     for i in part:
         w(f"trash {esc(item_names[i])}##{i} |only if {R}.Item({i})==\"done\" and {R}.InBags({i})")
-    w(f"|only if {R}.AnyItem(\"done\",\"InBags\",{','.join(map(str, part))})")
+    w(f"|only if {need}")
 
 
 def optional_tip(i):
@@ -258,14 +263,15 @@ for i in items:
 
 # 5) bank: same decisions at the Everlook banker
 for part in chunks(done_items):
+    need = f"{R}.AnyItem(\"done\",\"InBank\",{','.join(map(str, part))})"
     w("step")
-    w(BANKER[0])
-    w(f"Take these quest items out of the bank and destroy them |goto {BANKER[1]}")
-    w("|tip Every quest that used them is turned in.")
+    w(f"{BANKER[0]} |only if {need}")
+    w(f"Take these quest items out of the bank and destroy them |goto {BANKER[1]} |only if {need}")
+    w(f"|tip Every quest that used them is turned in. |only if {need}")
     for i in part:
         w(f"Destroy _{esc(item_names[i])}_ from the bank |complete itembanked({i})==0 "
           f"|only if {R}.Item({i})==\"done\" and {R}.InBank({i})")
-    w(f"|only if {R}.AnyItem(\"done\",\"InBank\",{','.join(map(str, part))})")
+    w(f"|only if {need}")
 for i in items:
     w("step")
     w(BANKER[0])

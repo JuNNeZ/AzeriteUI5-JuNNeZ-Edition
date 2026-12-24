@@ -190,14 +190,17 @@ def render(ordered, items):
     ids = sorted(items)
     for k in range(0, len(ids), 150):
         part = ids[k:k + 150]
+        need = "ZygorGuidesViewer.SweepBankNeeded(" + ",".join(map(str, part)) + ")"
+        # Done lines hide; the banker, header and tip hide with the last one, so the step ends (Zygor counts
+        # a step whose lines are all hidden as complete) instead of waiting on lines that never finish.
         w("step")
-        w(BANKER[0])
-        w(f"Take these quest items out of the bank |goto {BANKER[1]}")
-        w("|tip Quests only count items in your bags. These belong to quests in your log.")
+        w(f"{BANKER[0]} |only if {need}")
+        w(f"Take these quest items out of the bank |goto {BANKER[1]} |only if {need}")
+        w(f"|tip Quests only count items in your bags. These belong to quests in your log. |only if {need}")
         for iid in part:
             w(f"Take _{items[iid][0]}_ out of the bank |complete itembanked({iid})==0 "
               f"|only if ZygorGuidesViewer.SweepBankNeeded({iid})")
-        w("|only if ZygorGuidesViewer.SweepBankNeeded(" + ",".join(map(str, part)) + ")")
+        w("|only if " + need)
     total = 0
     for zone, route in ordered:
         if zone == "Western Plaguelands":
@@ -213,9 +216,12 @@ def render(ordered, items):
             ids = [qid for qid, _ in group]
             q0 = group[0][1]
             x, y = q0["xy"]
+            # With several turn-ins, each hides once handed in; the giver and tip hide with the last one, so the
+            # step ends and the arrow moves on instead of the step waiting on the talk line.
+            shared = f" |only if {cond(*ids)}" if len(group) > 1 else ""
             w("step")
             if q0["actor"]:
-                w(q0["actor"])
+                w(q0["actor"] + shared)
             for qid, q in group:
                 line = f"turnin {q['title']}##{qid} |goto {zone}/0 {x:.2f},{y:.2f}"
                 if len(group) > 1:
@@ -223,7 +229,7 @@ def render(ordered, items):
                 w(line)
                 total += 1
             if any(q["walks"] for _, q in group):
-                w("|tip Walks around nearby; follow the arrow and look for the quest giver.")
+                w("|tip Walks around nearby; follow the arrow and look for the quest giver." + shared)
             w("|only if " + cond(*ids))
     w("step")
     w("talk Innkeeper Vizzie##11118")

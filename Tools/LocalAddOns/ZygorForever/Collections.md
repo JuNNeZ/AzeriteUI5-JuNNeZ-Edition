@@ -21,7 +21,9 @@ python -I Tools/LocalAddOns/ZygorForever/gen_explore.py <csv folder> --build 1.6
 
 Each area's `|complete` sits on its own goal line, unlike the `'|complete` lines in `Guides.lua`. In Zygor's parser, a line that starts with `'` is a new goal without text. On its own line the waypoint goal would tick off on arrival, before the game reports the area discovered, and the arrow would move on too early. The test fails if the check moves off the goal.
 
-The test parses all three guides with the installed Zygor parser. It checks that every waypoint is on the map, and it serves criteria in shuffled order to check that areas, zones and earned achievements are skipped. Built from build 1.60.1.71542 (43 zones, 549 areas). In game, open the guide and check that the first step is a zone you have not finished and that the arrow points to a missing area. An area's line should tick off when you reach it.
+Each area line also carries `|only if not` the same check, so it disappears from the list once discovered. When the step changes waypoint (`Step:CycleWaypoint` in the viewer), Zygor skips hidden goals, so the arrow goes to the next missing area instead of an explored one. A step whose goals are all hidden counts as complete, so the guide moves on to the next zone.
+
+The test parses all three guides with the installed Zygor parser. It checks that every waypoint is on the map, and it serves criteria in shuffled order to check that areas, zones and earned achievements are skipped. Built from build 1.60.1.71542 (43 zones, 549 areas). In game, open the guide and check that the first step is a zone you have not finished and that the arrow points to a missing area. When the area is discovered, its line should disappear and the arrow should move to the next missing area.
 
 ## Inside instances
 

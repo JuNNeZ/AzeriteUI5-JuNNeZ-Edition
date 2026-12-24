@@ -128,16 +128,19 @@ def build_guides(faction, books):
         f"(itembanked({item}) > 0 and itemcount({item}) == 0 and not completedq({books[item][1]}))"
         for item in items
     ]
+    any_banked = " or ".join(bank_conditions)
+    # Each book line hides once withdrawn and the header hides with the last one: Zygor counts a step whose
+    # lines are all hidden as complete, so the guide moves on by itself.
     main = [
         "step",
         f"Check the bank before leaving. Withdraw any library books you already stored in {bank} or another bank.",
         "Keep the books in your bags until the library hand-ins. |confirm",
         "step",
-        "Withdraw the following books from your bank:",
+        f"Withdraw the following books from your bank: |only if {any_banked}",
     ]
     for item, condition in zip(items, bank_conditions):
         main.append(f"Withdraw {books[item][0]}. |only if {condition}")
-    main.extend(["|only if " + " or ".join(bank_conditions)])
+    main.extend(["|only if " + any_banked])
     for item in kalimdor + eastern:
         main.extend(pickup(item))
     for item in items:

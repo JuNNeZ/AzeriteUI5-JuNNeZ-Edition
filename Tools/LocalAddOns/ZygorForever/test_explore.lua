@@ -117,8 +117,10 @@ for _, g in ipairs(teldrassil.goals) do
 end
 assert(goal and goal.condition_complete, "Darnassus goal needs a completion check")
 assert(not goal.condition_complete(), "Darnassus starts unexplored")
+assert(goal.condition_visible and goal.condition_visible(), "Unexplored Darnassus is listed")
 explored[darnassus] = true
 assert(goal.condition_complete(), "Explored Darnassus should complete its goal")
+assert(not goal.condition_visible(), "Explored Darnassus drops off the list, so the arrow skips it")
 assert(teldrassil.condition_visible(), "Other Teldrassil areas are still missing")
 for _, asset in ipairs(criteria[842]) do explored[asset] = true end
 assert(not teldrassil.condition_visible(), "A fully explored zone is skipped")

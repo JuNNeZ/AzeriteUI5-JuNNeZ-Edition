@@ -76,6 +76,14 @@ On a conflict it stops with exit code 2, installs nothing and prints the staging
 into a temporary copy of the install, once clean and once with a conflict on our own Hyjal line. It takes about 1.5
 minutes and never touches the live addon.
 
+## Steps that list several things
+
+Zygor's waypoint cycling skips hidden goals (`Step:CycleWaypoint`), and a step whose goals are all hidden counts as
+complete. So in a step that lists several items, quests or areas, every line hides once it is done. The header,
+`talk` line and tips carry the step's own condition (`|only if`), so they hide along with the last line, and the
+arrow moves on by itself. A header without a condition would keep a finished step open. This applies to the bank and
+multi-quest steps of the turn-in guide, the cleanup lists, the library withdrawals and the exploration guides.
+
 ## Regenerate after a Zygor merge (done by merge_release.py)
 
 ```powershell
