@@ -95,10 +95,36 @@ local GetTime = function(useStandardTime, useServerTime)
     end
 end
 
+-- A date to test the seasonal decorations on (/azseason, Core/SeasonTest.lua).
+-- Kept with the settings so it survives a reload, for an hour at the most.
+local TEST_LENGTH = 3600
+local GetTestDate = function()
+	local test = ns.db and ns.db.global and ns.db.global.seasonTest
+	if (type(test) ~= "table" or type(test.at) ~= "number" or type(test.since) ~= "number") then return end
+	local passed = time() - test.since
+	if (passed < 0 or passed > TEST_LENGTH) then
+		ns.db.global.seasonTest = nil
+		return
+	end
+	return date("*t", test.at + passed)
+end
+
+local SetTestDate = function(year, month, day, hour, minute, second)
+	if (not ns.db or not ns.db.global) then return end
+	ns.db.global.seasonTest = year and {
+		at = time({ year = year, month = month, day = day, hour = hour, min = minute, sec = second }), since = time()
+	} or nil
+end
+
 -- Today's date as year, month, day on the realm calendar, so seasonal
 -- decorations follow the realm and not the player's time zone. Falls back to
 -- the local clock when the client gives no complete answer.
 local GetCalendarDate = function(withTime)
+	local test = GetTestDate()
+	if (test) then
+		if (withTime) then return test.year, test.month, test.day, test.hour, test.min end
+		return test.year, test.month, test.day
+	end
 	local calendar = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime
 	local now = calendar and calendar()
 	if ((not issecretvalue or not issecretvalue(now))
@@ -124,6 +150,8 @@ end
 
 -- Updated for Love is in the Air 2024
 local IsLoveFestival = function()
+	local test = GetTestDate()
+	if (test) then return test.month == 2 and test.day >= 5 and test.day <= 25 end
 	local year = tonumber(date("%Y"))
 	return dateInRange(5,2,2024,19,2,2024) or dateInRange(5,2,year,25,2,year)
 end
@@ -136,5 +164,9 @@ API.GetTime = GetTime
 API.GetLocalTime = GetLocalTime
 API.GetServerTime = GetServerTime
 API.GetCalendarDate = GetCalendarDate
+-- The player's own clock, seconds included, for what belongs to where they live.
+API.GetLocalDate = function() return GetTestDate() or date("*t") end
+API.SetTestDate = SetTestDate
+API.IsTestDate = function() return GetTestDate() ~= nil end
 API.IsWinterVeil = IsWinterVeil
 API.IsLoveFestival = IsLoveFestival

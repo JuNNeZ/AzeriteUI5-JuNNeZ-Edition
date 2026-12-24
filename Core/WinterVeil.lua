@@ -218,11 +218,9 @@ WinterVeil.RefreshWindows = function(self)
 	local animate = visible and not self:IsStill()
 	if (visible and not self.optionsHeader and panel and panel.header and panel.logo and panel.frame) then
 		self.optionsHeader = Effects.CreateOptionsHeader(panel.header, panel.logo, panel.frame)
-		self.optionsSnow = Effects.CreateOptionsSnow(panel.frame)
 	end
 	if (self.optionsHeader) then
 		self.optionsHeader:SetShown(visible, animate)
-		self.optionsSnow:SetShown(visible, animate)
 	end
 
 	local seen = {}

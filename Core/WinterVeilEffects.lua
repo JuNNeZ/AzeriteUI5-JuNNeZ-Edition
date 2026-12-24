@@ -1,6 +1,7 @@
 -- Seasonal effects use native animation groups and addon-owned regions.
 local addon, ns = ...
-local Effects = {}
+-- Size and Sprite come from the engine all seasons share.
+local Effects = setmetatable({}, { __index = ns.SeasonEngine })
 ns.WinterVeilEffects = Effects
 
 local assets = "Interface\\AddOns\\" .. addon .. "\\Assets\\"
@@ -27,23 +28,9 @@ local portraits = {
 local IsSecret = function(value) return issecretvalue and issecretvalue(value) end
 local Roll = function(low, high) return low + (high-low)*math.random() end
 
-Effects.Size = function(frame)
-	local width, height = frame:GetWidth(), frame:GetHeight()
-	if (IsSecret(width) or IsSecret(height)) then return end
-	if (type(width) == "number" and type(height) == "number" and width > 0 and height > 0) then
-		return width, height
-	end
-end
-
 local Visible = function(frame)
 	local shown = frame:IsVisible()
 	return not IsSecret(shown) and shown == true
-end
-
-Effects.Sprite = function(parent, name, layer, sublevel)
-	local texture = parent:CreateTexture(nil, layer, nil, sublevel)
-	texture:SetTexture(assets .. "WinterVeil\\" .. name .. ".tga")
-	return texture
 end
 
 local Alpha = function(group, from, to, duration, order)
@@ -177,116 +164,6 @@ Effects.CreateOptionsHeader = function(header, logo, anchor)
 	effect.SetShown = function(self, shown, animate)
 		for _, decoration in ipairs(decorations) do decoration:SetShown(shown) end
 		self:SetEnabled(animate)
-	end
-	return effect
-end
-
-Effects.CreateOptionsSnow = function(anchor)
-	local overlay = CreateFrame("Frame", nil, anchor)
-	overlay:SetAllPoints(anchor)
-	overlay:EnableMouse(false)
-	overlay:SetClipsChildren(true)
-
-	local drifts, flakes = {}, {}
-	for index = 1, 12 do
-		-- Crop the lower half of the soft flake for a flat base on the rim.
-		local drift = Effects.Sprite(overlay, "flake-soft", "BACKGROUND")
-		drift:SetTexCoord(0, 1, 0, .62)
-		drift:SetVertexColor(.84, .93, 1)
-		drift:SetAlpha(.28)
-		drifts[index] = { Texture = drift, Snow = .28 }
-	end
-
-	for index = 1, #drifts * 3 do
-		local isSoft = index % 4 ~= 0
-		local sprite = Effects.Sprite(overlay, isSoft and "flake-soft" or "flake", "ARTWORK")
-		local size = isSoft and (3 + index % 5) or (8 + index % 4)
-		local margin = size/2 + 2
-		sprite:SetSize(size, size)
-		sprite:SetVertexColor(.8, .91, 1)
-		sprite:SetAlpha(0)
-		flakes[index] = {
-			Texture = sprite, Drift = drifts[(index-1) % #drifts + 1],
-			Y = -margin, Margin = margin, Wait = Roll(0, 4), FallTime = Roll(7.5, 14),
-			Wind = Roll(-30, 30), Sway = Roll(-16, 16), Landing = Roll(-.38, .38),
-			Opacity = isSoft and .36 or .45
-		}
-	end
-
-	local effect = {}
-	local width, height, spacing
-	local Layout = function()
-		if (InCombatLockdown()) then return end
-		local newWidth, newHeight = Effects.Size(anchor)
-		if (not newWidth or (width == newWidth and height == newHeight)) then return end
-		width, height = newWidth, newHeight
-		spacing = width / #drifts
-		for index, drift in ipairs(drifts) do
-			drift.X = spacing * (index-.5)
-			local edge = index == 1 or index == #drifts
-			local spread = edge and .96 or (1.38 + index % 3 * .15)
-			drift.Height = 7 + index % 4 * 3
-			drift.Texture:SetSize(spacing * spread, drift.Height * (.4 + .7*drift.Snow))
-			drift.Texture:ClearAllPoints()
-			drift.Texture:SetPoint("BOTTOM", overlay, "BOTTOMLEFT", drift.X, 2)
-		end
-	end
-
-	local elapsedSincePaint = 0
-	local Update = function(_, elapsed)
-		if (not height or InCombatLockdown()) then return end
-		elapsedSincePaint = elapsedSincePaint + elapsed
-		if (elapsedSincePaint < 1/60) then return end
-		local step = math.min(elapsedSincePaint, .1)
-		elapsedSincePaint = 0
-		for _, flake in ipairs(flakes) do
-			local fallStep = step
-			if (flake.Wait > 0) then
-				flake.Wait = flake.Wait - step
-				fallStep = 0
-			end
-			if (flake.Wait <= 0) then
-				local fall = height + 2*flake.Margin
-				local y = flake.Y + fallStep * fall/flake.FallTime
-				local drift = flake.Drift
-				if (y >= height + flake.Margin) then
-					-- The texture stays below the window until a later update
-					-- places it at the top. It is already transparent by then.
-					flake.Texture:SetAlpha(0)
-					flake.Y = -flake.Margin
-					flake.Wait = Roll(.25, .9)
-					drift.Snow = math.min(.85, drift.Snow + .065)
-					drift.Texture:SetAlpha(drift.Snow)
-					drift.Texture:SetHeight(drift.Height * (.4 + .7*drift.Snow))
-				else
-					flake.Y = y
-					local progress = (y + flake.Margin)/fall
-					local x = drift.X + spacing * flake.Landing
-						- flake.Wind*(1-progress) + flake.Sway*math.sin(math.pi*progress)
-					x = math.max(flake.Margin, math.min(width-flake.Margin, x))
-					local fade = math.max(0, math.min(1, y/28, (height-y)/24))
-					flake.Texture:SetPoint("CENTER", overlay, "TOPLEFT", x, -y)
-					flake.Texture:SetAlpha(flake.Opacity*fade)
-				end
-			end
-		end
-	end
-
-	anchor:HookScript("OnSizeChanged", Layout)
-	overlay:SetScript("OnHide", function(self)
-		elapsedSincePaint = 0
-		self:SetScript("OnUpdate", nil)
-	end)
-	overlay:SetScript("OnShow", function(self)
-		if (effect.Animate and not InCombatLockdown()) then self:SetScript("OnUpdate", Update) end
-	end)
-	effect.SetShown = function(self, shown, animate)
-		self.Animate = animate
-		overlay:SetFrameLevel(anchor:GetFrameLevel()+40)
-		Layout()
-		for _, flake in ipairs(flakes) do flake.Texture:SetShown(animate) end
-		overlay:SetShown(shown)
-		overlay:SetScript("OnUpdate", animate and Visible(overlay) and Update or nil)
 	end
 	return effect
 end

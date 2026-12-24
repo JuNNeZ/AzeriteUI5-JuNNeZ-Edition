@@ -10,6 +10,23 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.66.0-JuNNeZ (2026-12-24) - Something Extra, Again
+
+### Highlights
+
+- **Something extra, for when you take a break.** Go AFK, press ESC or log in, and get your hands cold. Good things come in threes. `/az -> Themes` has the switch while it lasts: off, on breaks or always outside combat.
+- **If you are still playing when your New Year begins, look up.** It goes by your own clock, it is only for you, and it makes some noise at the volume of your sound effects.
+- **It does not end with winter.** Every holiday in the calendar has something of its own to do. No spoilers.
+
+### Development
+
+- Built one shared engine for things that fall, settle, are thrown and break, so that a new season only needs its own rules and pictures. It follows the painted outline of the health bar, crystal and orb in every class theme.
+- It is kept out of the way: your action buttons always get their clicks, everything is gone the moment combat starts, and it asks for less drawing while your cursor rests.
+
+### Access and known limits
+
+- Checked offline only, with every game played through by a scripted cursor. Still to confirm in game, on Retail and on Forever: how it starts and ends around AFK, the game menu and login, the sounds, how it fits the class theme borders, and the frame rate. Some of the holiday art is still being painted.
+
 ## 5.65.1-JuNNeZ (2026-12-23) - Vehicle and Override Bars on 12.1.7
 
 ### Highlights

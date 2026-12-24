@@ -764,6 +764,21 @@ local GenerateOptions = function()
 				set = function(info, val) Effects():SetLitePlus(val) end,
 				get = function(info) return Effects():IsLitePlus() end
 			},
+			seasonPlay = {
+				name = L["Seasonal play"],
+				desc = L["Something of the season falls and settles on your interface, in the AzeriteUI window and in the game menu. Sweep it off with the cursor, or hold the left mouse button on it to pack a ball. Every holiday also has a game of its own on the screen."],
+				order = 3.45, type = "select", width = "full",
+				values = {
+					off = L["Off"],
+					breaks = L["On breaks: away, game menu, login"],
+					always = L["Always, except in combat"]
+				},
+				sorting = { "off", "breaks", "always" },
+				hidden = function() return not ns.SeasonPlay or not ns.SeasonPlay:FindSeason() end,
+				disabled = function() return ns.SeasonPlay:IsHidden() or ns.SeasonPlay:IsStill() end,
+				get = function() return ns.SeasonPlay:GetMode() end,
+				set = function(_, value) ns.SeasonPlay:SetMode(value) end
+			},
 			halloween = {
 				name = L["Hide Halloween decorations"],
 				desc = L["Hide the seasonal decorations for this character until next Halloween. Available only during the event."],
