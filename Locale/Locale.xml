@@ -13,6 +13,8 @@
 	<Script file="Halloween.lua"/>
 	<Script file="WinterVeil.lua"/>
 	<Script file="Seasons.lua"/>
+	<Script file="SeasonMenu.lua"/>
 	<Script file="LunarFestival.lua"/>
+	<Script file="LoveFestival.lua"/>
 	<Script file="Details.lua"/>
 </Ui>

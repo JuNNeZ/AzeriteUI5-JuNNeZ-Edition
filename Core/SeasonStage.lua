@@ -217,12 +217,15 @@ Stage.Due = function(self, name, wait, first)
 end
 
 -- What has been reached this season, for the whole account. A test date keeps
--- its own, so trying a season does not use it up.
+-- its own, so trying a season does not use it up, and so do games from the menu.
 local tested = {}
 Stage.Kept = function(self)
 	local global = ns.db and ns.db.global
 	local all = tested
-	if (global and not (ns.API.IsTestDate and ns.API.IsTestDate())) then
+	if (global and ns.SeasonPlay.chosen) then
+		global.seasonMenuKeep = global.seasonMenuKeep or {}
+		all = global.seasonMenuKeep
+	elseif (global and not (ns.API.IsTestDate and ns.API.IsTestDate())) then
 		global.seasonKeep = global.seasonKeep or {}
 		all = global.seasonKeep
 	end

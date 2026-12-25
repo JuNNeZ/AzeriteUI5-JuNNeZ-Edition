@@ -15,7 +15,7 @@ local styles = {
 }
 
 -- The season of the day. A season with a module of its own follows that module's dates.
-Play.FindSeason = function(self)
+Play.FindToday = function(self)
 	local year, month, day = ns.API.GetCalendarDate()
 	if (type(year) ~= "number" or type(month) ~= "number" or type(day) ~= "number") then return end
 	for _, season in ipairs(ns.SeasonLooks) do
@@ -27,6 +27,13 @@ Play.FindSeason = function(self)
 			return season, year
 		end
 	end
+end
+
+-- What plays: a game picked in the menu (Core/SeasonMenu.lua) goes before the day's own.
+-- It has no year and no module, so nobody's hide switch or progress is touched.
+Play.FindSeason = function(self)
+	if (self.chosen) then return self.chosen, "menu" end
+	return self:FindToday()
 end
 
 -- For the seasonal clock (Core/Seasons.lua): changes when the season does.
@@ -159,8 +166,8 @@ end
 
 -- Whether it comes down on the screen now, and how deep it should quickly get.
 Play.GetOccasion = function(self)
-	-- forced: /azseason play.
-	if (self.forced or self:GetMode() == "always") then return true, .5 end
+	-- chosen: a game from the menu. forced: /azseason play.
+	if (self.chosen or self.forced or self:GetMode() == "always") then return true, .5 end
 	if (self:IsAway()) then return true end
 	if (GameMenuFrame and GameMenuFrame:IsShown()) then return true, .5 end
 	if (self.loginUntil and GetTime() < self.loginUntil) then return true, .5 end
@@ -179,7 +186,7 @@ Play.UpdateScreen = function(self)
 	if (InCombatLockdown()) then return end
 	local scene = self.screen
 	local falls, share = self:GetOccasion()
-	if (not self.season or not self:IsAnimated() or not self:IsOn()) then
+	if (not self.season or not self:IsAnimated() or not (self.chosen or self:IsOn())) then
 		if (scene) then scene:Clear() end
 	elseif (falls) then
 		if (not scene and UIParent) then
@@ -200,11 +207,12 @@ end
 -- Says once per season what there is to do.
 Play.ShowHint = function(self, scene)
 	local testing = ns.API.IsTestDate and ns.API.IsTestDate()
-	local seen = testing and self.testHints or ns.db.global.seasonHints or {}
+	-- A game from the menu says it every time, and leaves the season's own hint for later.
+	local seen = self.chosen and self.chosenHints or testing and self.testHints or ns.db.global.seasonHints or {}
 	local _, year = self:FindSeason()
 	if (seen[self.season.Key] == year or not ns.API.GetFont) then return end
 	seen[self.season.Key] = year
-	if (testing) then self.testHints = seen else ns.db.global.seasonHints = seen end
+	if (self.chosen) then self.chosenHints = seen elseif (testing) then self.testHints = seen else ns.db.global.seasonHints = seen end
 	local hint = self.hint
 	if (not hint) then
 		hint = CreateFrame("Frame", nil, UIParent)
@@ -259,6 +267,8 @@ end
 -- left under the cursor in an open menu.
 Play.OnCombatStart = function(self)
 	if (self.screen) then self.screen:Clear() end
+	-- A game from the menu is over; the day's season returns after the fight.
+	self.chosen, self.chosenHints = nil, nil
 	if (self.fireworks) then self.fireworks:Clear() end
 	if (self.hint) then self.hint:Hide() end
 	for _, scene in pairs(menus) do scene:Rest() end
@@ -303,7 +313,9 @@ local UseSeason = function(self, season)
 end
 
 Play.UpdateMenus = function(self)
-	local visible, animate = self:IsVisible(), self:IsAnimated()
+	-- A game from the menu is on the screen only.
+	local visible = self:IsVisible() and not self.chosen
+	local animate = visible and self:IsAnimated()
 	local panel = ns.OptionsKit and ns.OptionsKit.Panel
 	if (panel and panel.header and panel.frame) then
 		if (visible and not self.button) then
@@ -340,6 +352,52 @@ Play.Refresh = function(self)
 	self:UpdateDolly()
 	if (self.season or self.button) then self:UpdateMenus() end
 	return true
+end
+
+-- The menu (Core/SeasonMenu.lua): any game on any day, whatever the switch says
+---------------------------------------------------------------------
+Play.StartGame = function(self, key)
+	if (InCombatLockdown() or not self:IsEnabled()) then return false end
+	if (key == "newyear") then
+		self:StopGame()
+		local sky = self:GetFireworks()
+		if (not sky) then return false end
+		if (sky.Showing) then sky:Clear() end
+		self:PreviewFireworks()
+		return true
+	end
+	for _, season in ipairs(ns.SeasonLooks) do
+		if (season.Key == key) then
+			self:StopGame()
+			-- The day's own may be the same season: begin with a bare screen.
+			if (self.screen) then self.screen:Clear() end
+			self.chosen, self.chosenHints = season, {}
+			self:Refresh()
+			return true
+		end
+	end
+	return false
+end
+
+Play.StopGame = function(self)
+	local combat, sky = InCombatLockdown(), self.fireworks
+	if (self.chosen) then
+		if (not combat) then
+			if (self.screen) then self.screen:Clear() end
+			if (self.hint) then self.hint:Hide() end
+			-- Rockets of the game, but not a real midnight.
+			if (sky and not sky.Showing) then sky:Clear() end
+		end
+		self.chosen, self.chosenHints = nil, nil
+		self:Refresh()
+	end
+	if (sky and sky.Asked and not combat) then sky:Clear() end
+end
+
+-- What was started from the menu and still runs.
+Play.GetGame = function(self)
+	if (self.chosen) then return self.chosen.Key end
+	if (self.fireworks and self.fireworks.Asked) then return "newyear" end
 end
 
 Play.OnEnable = function(self)

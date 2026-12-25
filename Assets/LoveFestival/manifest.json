@@ -1,0 +1,50 @@
+{
+  "builders": [
+    "Tools/Render-LoveFestivalOrganicPreview.py",
+    "Tools/Render-LoveFestivalCrystalPreview.py",
+    "Tools/Render-LoveFestivalGarlandPreview.py",
+    "Tools/Build-LoveFestivalAssets.py"
+  ],
+  "sprites": {
+    "azerite-crystal": {
+      "draft": "Assets_Draft/LoveFestival/organic-crystal/azerite-crystal.tga",
+      "sha256": "2fbbb42d7d773d8046601c1835ccf938c8b89b896fd01634f753ed592290a4ae"
+    },
+    "hunter-crystal": {
+      "draft": "Assets_Draft/LoveFestival/organic-crystal/hunter-crystal.tga",
+      "sha256": "48795647d3502075f2c335dc630be4e35dfde97fb4e926fd8cb7eb01a82445a5"
+    },
+    "azerite-orb": {
+      "draft": "Assets_Draft/LoveFestival/organic-set/azerite-orb.tga",
+      "sha256": "81ccfdd26b335ae803ce3938c1eb26d1aa1b4cd805bc9af9e817e61eba37a91e"
+    },
+    "hunter-orb": {
+      "draft": "Assets_Draft/LoveFestival/organic-set/hunter-orb.tga",
+      "sha256": "0efd0adc98ad2f20b2e796f7cc3e9c3c9955f2462c376f160114551b17a38014"
+    },
+    "minimap-crown": {
+      "draft": "Assets_Draft/LoveFestival/organic-set/minimap-crown.tga",
+      "sha256": "1d3fff48bf620e80b3efaecbb7d8575473e4058b83df4db88cfc382d0d85dc0b"
+    },
+    "rose-garland": {
+      "draft": "Assets_Draft/LoveFestival/organic-set/rose-garland.tga",
+      "sha256": "ebe4223c14e0a7f736035d4e16eccf8e88e6252eb0a64dc486b6a3faa3063d4c"
+    },
+    "floral-corner": {
+      "draft": "Assets_Draft/LoveFestival/organic-set/floral-corner.tga",
+      "sha256": "447cd9a5fe8cca2ae38277f9f64b30bb2d096180f1086d2bf5528d05305dfc0f"
+    },
+    "rose-petal": {
+      "draft": "Assets_Draft/LoveFestival/garland-variant/rose-petal.tga",
+      "sha256": "b1e225a43974046080c9f9a46d784ec4638dc5d02bf919f9060caa757022f327"
+    },
+    "sealed-letter": {
+      "draft": "Assets_Draft/LoveFestival/sealed-letter.tga",
+      "sha256": "ca7d62712a0955f4daaf35da11521071272d1be5fec8eb245bc6239af747d79f"
+    },
+    "wax-seal": {
+      "draft": "Assets_Draft/LoveFestival/wax-seal.tga",
+      "sha256": "e0f2a34985638c584af2bea2d7537a6f92f147fa53018745c97dbb21bd4307ba"
+    }
+  }
+}

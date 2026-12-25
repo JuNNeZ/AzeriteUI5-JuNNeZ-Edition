@@ -75,6 +75,8 @@ lua Tools/Harness/masterlooter_harness.lua .               # Forever master loot
 lua Tools/Harness/pet_experience_harness.lua .             # Forever hunter pet XP bar under the pet frame
 lua Tools/Harness/mythicplus_harness.lua   .               # Mythic+ timer, forces, end card, keystone, Great Vault
 lua Tools/Harness/whatsnew_harness.lua     .               # What's New popup: when it shows, Got it, combat, buttons
+lua Tools/Harness/love_festival_harness.lua .              # Love is in the Air: dates, roses, petals, hearts, sharing windows with Lunar
+lua Tools/Harness/season_menu_harness.lua  .               # /azgames: every seasonal game on any day, without touching the day's season
 lua Tools/Harness/unit_tier_harness.lua    .               # Novice/Hardened/Seasoned tiers and critters, any client or language
 lua Tools/Harness/addon_compat_harness.lua .               # ConsolePort icons, gamepad glyphs without it, portraits under a DialogueUI fade, the addon conflict prompt
 lua Tools/Harness/bag_button_harness.lua   .               # the bag button beside the cog: secure route, switch, free slots

@@ -774,10 +774,22 @@ local GenerateOptions = function()
 					always = L["Always, except in combat"]
 				},
 				sorting = { "off", "breaks", "always" },
-				hidden = function() return not ns.SeasonPlay or not ns.SeasonPlay:FindSeason() end,
+				hidden = function() return not ns.SeasonPlay or not ns.SeasonPlay:FindToday() end,
 				disabled = function() return ns.SeasonPlay:IsHidden() or ns.SeasonPlay:IsStill() end,
 				get = function() return ns.SeasonPlay:GetMode() end,
 				set = function(_, value) ns.SeasonPlay:SetMode(value) end
+			},
+			seasonGames = {
+				name = L["Seasonal games"],
+				desc = L["Play the game of any holiday, on any day. Your seasonal settings and what you collect during the holidays stay as they are."],
+				order = 3.46, type = "execute", width = "full",
+				hidden = function() return not ns.SeasonMenu end,
+				disabled = function() return InCombatLockdown() end,
+				func = function()
+					if (InCombatLockdown()) then return end
+					Options:CloseOptionsMenu()
+					ns.SeasonMenu:Open()
+				end
 			},
 			halloween = {
 				name = L["Hide Halloween decorations"],
@@ -820,6 +832,23 @@ local GenerateOptions = function()
 				disabled = function() return ns.LunarFestival:IsHidden() end,
 				get = function() return ns.LunarFestival:IsStill() end,
 				set = function(_, value) ns.LunarFestival:SetStill(value) end
+			},
+			loveFestival = {
+				name = L["Hide Love is in the Air decorations"],
+				desc = L["Hide the roses, letters and hearts for this character until next year."],
+				order = 3.92, type = "toggle", width = "full",
+				hidden = function() return not ns.LoveFestival or not ns.LoveFestival:GetSeasonYear() end,
+				get = function() return ns.LoveFestival:IsHidden() end,
+				set = function(_, value) ns.LoveFestival:SetHidden(value) end
+			},
+			loveFestivalStill = {
+				name = L["Keep Love is in the Air decorations still"],
+				desc = L["Show the decorations without rose petals falling on the minimap."],
+				order = 3.93, type = "toggle", width = "full",
+				hidden = function() return not ns.LoveFestival or not ns.LoveFestival:GetSeasonYear() end,
+				disabled = function() return ns.LoveFestival:IsHidden() end,
+				get = function() return ns.LoveFestival:IsStill() end,
+				set = function(_, value) ns.LoveFestival:SetStill(value) end
 			},
 			effects = {
 				name = "Lite+",

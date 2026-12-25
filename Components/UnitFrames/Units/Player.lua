@@ -3995,13 +3995,20 @@ local style = function(self, unit)
 	self:UpdateWinterVeil(self.WinterVeilActive)
 
 	-- Love is in the Air
-	if (ns.API.IsLoveFestival()) then
-		combatIndicator:SetSize(unpack(config.Seasonal.LoveFestivalCombatIndicatorSize))
+	-- A heart for the crossed swords, and the swords back when it ends or is hidden
+	-- (Core/LoveFestival.lua).
+	self.UpdateLoveFestival = function(frame, active)
+		active = active and true or false
+		if ((frame.LoveFestivalActive or false) == active) then return end
+		frame.LoveFestivalActive = active
+		local source, prefix = active and config.Seasonal or config, active and "LoveFestival" or ""
+		combatIndicator:SetSize(unpack(source[prefix .. "CombatIndicatorSize"]))
 		combatIndicator:ClearAllPoints()
-		combatIndicator:SetPoint(unpack(config.Seasonal.LoveFestivalCombatIndicatorPosition))
-		combatIndicator:SetTexture(config.Seasonal.LoveFestivalCombatIndicatorTexture)
-		combatIndicator:SetVertexColor(unpack(config.Seasonal.LoveFestivalCombatIndicatorColor))
+		combatIndicator:SetPoint(unpack(source[prefix .. "CombatIndicatorPosition"]))
+		combatIndicator:SetTexture(source[prefix .. "CombatIndicatorTexture"])
+		combatIndicator:SetVertexColor(unpack(source[prefix .. "CombatIndicatorColor"]))
 	end
+	self:UpdateLoveFestival(ns.LoveFestival and ns.LoveFestival:HasHearts())
 
 	-- Register events to handle texture updates.
 	self:RegisterEvent("PLAYER_ALIVE", UnitFrame_OnEvent, true)

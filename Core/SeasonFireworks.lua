@@ -371,7 +371,7 @@ Engine.CreateFireworks = function(anchor)
 		sky:Show()
 	end
 	scene.Clear = function(self)
-		self.Events, self.Showing, self.Loud = {}, nil, nil
+		self.Events, self.Showing, self.Loud, self.Asked = {}, nil, nil, nil
 		for _, kind in ipairs({ "Sparks", "Rockets", "Flashes", "Confetti" }) do
 			for _, entry in ipairs(self[kind]) do entry.Life, entry.GoalX = 0, nil; entry.Texture:SetAlpha(0) end
 		end
@@ -456,7 +456,8 @@ Play.UpdateFireworks = function(self)
 	if (InCombatLockdown()) then return end
 	local scene = self.fireworks
 	if (not Allowed(self)) then
-		if (scene and scene.Frame:IsShown()) then scene:Clear() end
+		-- What was asked for goes on, in any season and with the switch off.
+		if (scene and scene.Frame:IsShown() and not scene.Asked and not self.chosen) then scene:Clear() end
 		return
 	end
 	if (self.screen) then self.screen.Party = self:IsNewYear() end
@@ -507,6 +508,7 @@ Play.PreviewFireworks = function(self)
 	local year, month = Now()
 	scene:Clear()
 	scene:Countdown(10.5)
+	scene.Asked = true
 	scene:At(10.5, function() scene:Show(month == 1 and year or year+1) end)
 	if (self.screen) then self.screen.Party = true end
 end

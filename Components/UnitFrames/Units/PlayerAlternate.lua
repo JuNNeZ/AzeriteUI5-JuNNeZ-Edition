@@ -1264,14 +1264,6 @@ local style = function(self, unit, id)
 	})
 	self.PlayerAuras = auras
 
-	-- Seasonal Flavors
-	--------------------------------------------
-	-- Love is in the Air
-	if (ns.API.IsLoveFestival()) then
-
-
-	end
-
 	-- Register events to handle texture updates.
 	self:RegisterEvent("PLAYER_ALIVE", UnitFrame_OnEvent, true)
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", UnitFrame_OnEvent, true)

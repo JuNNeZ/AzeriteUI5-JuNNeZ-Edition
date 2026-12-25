@@ -12,13 +12,13 @@ local PREFIX = "|cff4488bbAzerite|r|cfffafafaUI|r season test: "
 local Say = function(text) print(PREFIX .. text) end
 
 -- Day, month, hour, minute, second, year. The Lunar Festival moves with the
--- moon, and its module only knows the year given here.
+-- moon, and its module only knows the year given here. So does Love on Retail.
 local SEASONS = {
 	winter = { 20, 12, 12, 0, 0, name = "Winter Veil" },
 	newyear = { 31, 12, 20, 0, 0, name = "New Year's Eve" },
 	midnight = { 31, 12, 23, 58, 50, name = "just before midnight, 31 December. The countdown ends in 70 seconds" },
 	lunar = { 10, 2, 12, 0, 0, 2027, name = "Lunar Festival" },
-	love = { 14, 2, 12, 0, 0, name = "Love is in the Air. /reload to see the hearts" },
+	love = { 14, 2, 12, 0, 0, 2027, name = "Love is in the Air" },
 	noblegarden = { 31, 3, 12, 0, 0, 2027, name = "Noblegarden" },
 	children = { 5, 5, 12, 0, 0, 2027, name = "Children's Week" },
 	midsummer = { 24, 6, 12, 0, 0, name = "Midsummer Fire Festival" },
@@ -41,6 +41,7 @@ local HELP = {
 
 -- Everything seasonal looks at the date again.
 SeasonTest.Apply = function(self)
+	if (ns.SeasonPlay.chosen) then ns.SeasonPlay:StopGame() end
 	ns.SeasonPlay:ForgetMidnight()
 	if (ns.Seasons) then ns.Seasons.Tick() end
 	if (InCombatLockdown()) then Say("it shows when combat ends.") end

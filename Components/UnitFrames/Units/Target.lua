@@ -4374,16 +4374,21 @@ local style = function(self, unit, id)
 	-- Seasonal Flavors
 	--------------------------------------------
 	-- Love is in the Air
-	if (ns.API.IsLoveFestival()) then
-
-		-- Target Indicator
+	-- Hearts for the eye, and the eye back when it ends or is hidden (Core/LoveFestival.lua).
+	-- The textures are read again by the indicator's own ticker.
+	self.UpdateLoveFestival = function(frame, active)
+		active = active and true or false
+		if ((frame.LoveFestivalActive or false) == active) then return end
+		frame.LoveFestivalActive = active
+		local source, prefix = active and db.Seasonal or db, active and "LoveFestival" or ""
 		targetIndicator:ClearAllPoints()
-		targetIndicator:SetPoint(unpack(db.Seasonal.LoveFestivalCombatIndicatorPosition))
-		targetIndicator:SetSize(unpack(db.Seasonal.LoveFestivalTargetIndicatorSize))
-		targetIndicator.petTexture = db.Seasonal.LoveFestivalTargetIndicatorPetByEnemyTexture
-		targetIndicator.enemyTexture = db.Seasonal.LoveFestivalTargetIndicatorYouByEnemyTexture
-		targetIndicator.friendTexture = db.Seasonal.LoveFestivalTargetIndicatorYouByFriendTexture
+		targetIndicator:SetPoint(unpack(active and source.LoveFestivalCombatIndicatorPosition or db.TargetIndicatorPosition))
+		targetIndicator:SetSize(unpack(source[prefix .. "TargetIndicatorSize"]))
+		targetIndicator.petTexture = source[prefix .. "TargetIndicatorPetByEnemyTexture"]
+		targetIndicator.enemyTexture = source[prefix .. "TargetIndicatorYouByEnemyTexture"]
+		targetIndicator.friendTexture = source[prefix .. "TargetIndicatorYouByFriendTexture"]
 	end
+	self:UpdateLoveFestival(ns.LoveFestival and ns.LoveFestival:HasHearts())
 
 	-- Textures need an update when frame is displayed.
 	self.PostUpdate = UnitFrame_PostUpdate
