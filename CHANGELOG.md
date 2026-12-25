@@ -10,6 +10,24 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.67.0-JuNNeZ (2026-12-25) - Something Extra, Any Day
+
+### Highlights
+
+- **No need to wait for the holiday.** Type `/azgames`, or open `/az -> Themes` and press Seasonal games, and pick any of the little extras on any day of the year. Your seasonal settings and what you collect during the real holidays stay as they are. `/azgames stop` ends it, and so does combat.
+- **Something extra, for February.** It arrives with the holiday in the game's own calendar and leaves with it. While it lasts, `/az -> Themes` can hide it or keep it still for each character.
+- **February's hearts keep the right dates.** The hearts on your combat and target markers used to follow fixed dates that did not match the game. They now follow the holiday on your client and change back by themselves, without a reload.
+
+### Development
+
+- Built the menu so that a game you pick runs on top of the day's own season and keeps its own progress, separate from what the holidays remember.
+- Fitted the new artwork to the real windows, so that it stays clear of text, buttons and the search field, and shares the windows politely when two holidays overlap. Dates come from the holiday tables of Retail and Forever, which differ.
+
+### Access and known limits
+
+- Checked offline only. Still to confirm in game, on Retail and on Forever: the menu, starting and stopping a game, how the February artwork fits around the crystal, orb, minimap and windows, and the change of markers in combat.
+- Restart the game after updating, since there are new files. Retail's February dates are known for 2027 only and will be extended in a later update.
+
 ## 5.66.0-JuNNeZ (2026-12-24) - Something Extra, Again
 
 ### Highlights
