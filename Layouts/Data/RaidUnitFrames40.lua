@@ -112,6 +112,11 @@ ns.RegisterConfig("RaidFrames", {
 	ResurrectIndicatorSize = { 32, 32 },
 	ResurrectIndicatorTexture = [[Interface\RaidFrame\Raid-Icon-Rez]],
 
+	-- Class of a dead member, on the left end of the health bar
+	-----------------------------------------
+	DeadClassIconPosition = { "CENTER", "LEFT", 1, 1 }, -- on the health bar
+	DeadClassIconSize = { 20, 20 },
+
 	-- Group Role
 	-----------------------------------------
 	GroupRolePosition = { "RIGHT", 25, 0 },

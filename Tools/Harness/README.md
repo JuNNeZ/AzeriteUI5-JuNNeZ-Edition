@@ -95,6 +95,7 @@ lua Tools/Harness/auracost_harness.lua .                   # /azdebug auracost: 
 lua Tools/Harness/snapping_harness.lua .                   # /lock snapping: Edit Mode magnetism rules, grid lines
 lua Tools/Harness/combat_feedback_harness.lua .            # combat text: secret amounts, crits, the switch
 lua Tools/Harness/group_indicators_harness.lua .           # Sated and corner aura dots on group frames
+lua Tools/Harness/group_resurrect_harness.lua .            # resurrect offered/cancelled/accepted, dead class icon
 lua Tools/Harness/aura_sounds_harness.lua .                # aura sounds: registration, restrictions, LibSharedMedia
 lua Tools/Harness/debug_loader_harness.lua .               # the load-on-demand debug companion and its loader
 lua Tools/Harness/theme_engine_harness.lua .               # theme engine: dispatch, media swap, endcap settings

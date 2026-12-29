@@ -1907,7 +1907,7 @@ local GenerateOptions = function()
 
 	-- Raid Frames (25/40): which parts each frame draws besides health, and two
 	-- one-click presets. The switch lists live on the module (RaidLarge.lua).
-	local AddRaidElementOptions = function(suboptions, module, setter, getter, setoption, isdisabled)
+	local AddRaidElementOptions = function(suboptions, module, setter, getter, setoption, getoption, isdisabled)
 		if (not module) then return end
 		local Toggle = function(key, order, name, desc)
 			suboptions.args[key] = {
@@ -1948,7 +1948,11 @@ local GenerateOptions = function()
 		Toggle("showRaidTargetIcons", 16.1, L["Show target markers"], L["Show the raid target icon - skull, cross, star and so on - on this unit frame."])
 		Toggle("showLeaderIcons", 16.2, L["Show leader icons"], L["Show the raid leader and master looter icons beside the name."])
 		Toggle("showReadyCheck", 16.3, L["Show ready check"], L["Show each member's answer during a ready check."])
-		Toggle("showResurrect", 16.4, L["Show resurrect icon"], L["Show an icon on members who are being resurrected."])
+		Toggle("showResurrect", 16.4, L["Show resurrect icon"], L["Show an icon on members who are being resurrected. It turns green when the resurrection has been offered and they have not accepted it yet."])
+		Toggle("showDeadClassIcon", 16.5, L["Show class icon on dead members"], L["Show the class of dead members on the health bar. Classes that can resurrect others have a gold ring."])
+		Toggle("deadClassIconResOnly", 16.6, L["Only classes that can resurrect"], L["Show the class icon only on dead members who can resurrect others."])
+		suboptions.args.deadClassIconResOnly.disabled = function(info) return not getoption(info, "showDeadClassIcon") end
+		DisabledDesc(suboptions.args.deadClassIconResOnly, IsOffReason(L["Show class icon on dead members"]))
 	end
 
 	-- Columns or rows of groups (RaidLarge.lua GROUP_LAYOUTS). Under the Sorting header.
@@ -1976,7 +1980,7 @@ local GenerateOptions = function()
 			name = L["Frame Elements"], order = 10, type = "header", hidden = isdisabled
 		}
 		suboptions.order = 161
-		AddRaidElementOptions(suboptions, module, setter, getter, setoption, isdisabled)
+		AddRaidElementOptions(suboptions, module, setter, getter, setoption, getoption, isdisabled)
 		AddGroupSortingOptions(suboptions, setter, getter, isdisabled, 30)
 		AddRaidGroupLayoutOption(suboptions, setter, getter, isdisabled, 33)
 		AddHealthColorOptions(suboptions, setter, getter, getoption, isdisabled, { order = 50, scope = "raid", countLabel = "6-25 raid health bars" })
@@ -2038,7 +2042,7 @@ local GenerateOptions = function()
 			name = L["Frame Elements"], order = 10, type = "header", hidden = isdisabled
 		}
 		suboptions.order = 162
-		AddRaidElementOptions(suboptions, module, setter, getter, setoption, isdisabled)
+		AddRaidElementOptions(suboptions, module, setter, getter, setoption, getoption, isdisabled)
 		AddGroupSortingOptions(suboptions, setter, getter, isdisabled, 30)
 		AddRaidGroupLayoutOption(suboptions, setter, getter, isdisabled, 33)
 		AddHealthColorOptions(suboptions, setter, getter, getoption, isdisabled, { order = 50, scope = "raid", countLabel = "26-40 raid health bars" })

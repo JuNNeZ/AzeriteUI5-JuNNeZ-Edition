@@ -7,6 +7,7 @@
 	<Script file="HealthPrediction.lua"/>
 	<Script file="PersonalResourceDisplay.lua"/>
 	<Script file="GroupIndicators.lua"/>
+	<Script file="GroupResurrect.lua"/>
 	<Script file="NameplateInterruptDB.lua"/>
 	<Script file="Tags.lua"/>
 	<Script file="GroupSpecCache.lua"/>

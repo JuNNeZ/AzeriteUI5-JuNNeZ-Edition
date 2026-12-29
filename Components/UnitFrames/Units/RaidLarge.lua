@@ -103,6 +103,8 @@ local CreateRaidModule = function(spec)
 		showLeaderIcons = true, -- leader and master looter
 		showReadyCheck = true,
 		showResurrect = true,
+		showDeadClassIcon = true, -- class of a dead member, whose bar has no class colour left
+		deadClassIconResOnly = false, -- only on classes that can resurrect
 		showTargetHighlight = true,
 		showPriorityDebuff = true,
 		bossDebuffsDispellableOnly = false, -- the big icon shows boss debuffs only when you can remove them
@@ -867,10 +869,17 @@ local CreateRaidModule = function(spec)
 		ns.API.UpdateDispelHighlight(element, self.unit, .95)
 	end
 
+	local DeadClassIcon_Update = function(self)
+		if (self.DeadClassIcon) then
+			ns.GroupResurrect.UpdateClassIcon(self.DeadClassIcon, self.unit, GetActiveSettings())
+		end
+	end
+
 	local UnitFrame_PostUpdate = function(self, event)
 		ApplyElementChoices(self)
 		TargetHighlight_Update(self)
 		DispelHighlight_Update(self)
+		DeadClassIcon_Update(self)
 		-- A header button learns its unit here; point the native aura row at it.
 		if (ns.PlayerAuraContainers and ns.PlayerAuraContainers.UpdateGroupFrameUnit) then
 			ns.PlayerAuraContainers.UpdateGroupFrameUnit(self, event)
@@ -881,6 +890,11 @@ local CreateRaidModule = function(spec)
 		if (event == "UNIT_AURA") then
 			if (unit == self.unit) then
 				DispelHighlight_Update(self)
+			end
+			return
+		elseif (event == "UNIT_HEALTH" or event == "UNIT_FLAGS") then
+			if (unit == self.unit) then
+				DeadClassIcon_Update(self)
 			end
 			return
 		end
@@ -1208,6 +1222,15 @@ local CreateRaidModule = function(spec)
 
 		self.ResurrectIndicator = resurrectIndicator
 
+		-- Dead Class Icon
+		--------------------------------------------
+		local deadClassIcon = ns.GroupResurrect.CreateClassIcon(overlay)
+		local deadPoint, deadRelPoint, deadX, deadY = unpack(db.DeadClassIconPosition)
+		deadClassIcon:SetPoint(deadPoint, health, deadRelPoint, deadX, deadY)
+		deadClassIcon:SetSize(unpack(db.DeadClassIconSize))
+
+		self.DeadClassIcon = deadClassIcon
+
 		-- Group Role
 		-----------------------------------------
 	    local groupRoleIndicator = CreateFrame("Frame", nil, healthOverlay)
@@ -1327,6 +1350,8 @@ local CreateRaidModule = function(spec)
 		self:RegisterEvent("PLAYER_ENTERING_WORLD", UnitFrame_OnEvent, true)
 		self:RegisterEvent("PLAYER_TARGET_CHANGED", UnitFrame_OnEvent, true)
 		self:RegisterEvent("UNIT_AURA", UnitFrame_OnEvent)
+		self:RegisterEvent("UNIT_HEALTH", UnitFrame_OnEvent)
+		self:RegisterEvent("UNIT_FLAGS", UnitFrame_OnEvent)
 
 	end
 
@@ -1870,13 +1895,13 @@ local CreateRaidModule = function(spec)
 	-- The switches "Nameplate only" turns off; options use it for the one-click preset.
 	RaidMod.NameplateOnlyHidden = {
 		"showAuras", "showPriorityDebuff", "glowDispellableDebuffs", "showRaidTargetIcons",
-		"showLeaderIcons", "showReadyCheck", "showResurrect"
+		"showLeaderIcons", "showReadyCheck", "showResurrect", "showDeadClassIcon"
 	}
 	-- Every switch "Show everything" turns on.
 	RaidMod.ElementSwitches = {
 		"showPower", "showRoleIcon", "showName", "showGroupNumber", "showStatusText", "showTargetHighlight",
 		"showAuras", "showPriorityDebuff", "glowDispellableDebuffs", "showRaidTargetIcons",
-		"showLeaderIcons", "showReadyCheck", "showResurrect"
+		"showLeaderIcons", "showReadyCheck", "showResurrect", "showDeadClassIcon"
 	}
 
 	RaidMod.UpdateSettings = function(self)
