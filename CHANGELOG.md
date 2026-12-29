@@ -10,6 +10,23 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.68.0-JuNNeZ (2026-12-29) - Who Can Resurrect
+
+### Highlights
+
+- **See which dead raid members can resurrect.** On the 25- and 40-player raid frames, a dead member now shows a small class icon at the left end of the empty health bar. Classes that can resurrect after a wipe have a gold ring; on Forever these are priests, paladins, shamans and druids. Turn the icon off, or show it only on classes that can resurrect, under `/az -> Unit Frames -> Raid Frames (25)` or `(40)` (requested by Neil).
+- **See who has a resurrection waiting.** On party and 25- and 40-player raid frames, the resurrect icon turns green when the cast has ended and the player is still dead. It disappears when they are alive again, or after 60 seconds.
+
+### Development
+
+- Compared how other group frame addons show a waiting resurrection. The game only reports that a cast is running, so the green icon is worked out from the cast ending without being interrupted, including on clients that hide which spell another player is casting.
+
+### Access and known limits
+
+- Green is a best guess: the game does not say whether the resurrection was offered, or declined. After a declined one the icon stays green for up to 60 seconds, and instant resurrections may not show at all.
+- The separate 5-player raid frames do not have these icons.
+- Checked offline only. Still to confirm in game, on Retail and on Forever: how the icons look, and that a cancelled cast does not turn green. Restart the game after updating, since there is a new file.
+
 ## 5.67.0-JuNNeZ (2026-12-25) - Something Extra, Any Day
 
 ### Highlights
