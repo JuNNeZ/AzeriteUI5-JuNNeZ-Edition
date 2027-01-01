@@ -33,13 +33,17 @@ local L = LibStub("AceLocale-3.0"):GetLocale((...))
 local VehicleExit = ns:NewModule("VehicleExit", ns.MovableModulePrototype, "LibMoreEvents-1.0", "AceHook-3.0")
 
 -- GLOBALS: GameTooltip, GameTooltip_SetDefaultAnchor, Minimap, UIParent
--- GLOBALS: CreateFrame, InCombatLockdown, RegisterStateDriver
+-- GLOBALS: CreateFrame, RegisterStateDriver
 -- GLOBALS: UnitOnTaxi, IsMounted, PetCanBeDismissed, PetDismiss, TaxiRequestEarlyLanding
 -- GLOBALS: TAXI_CANCEL, TAXI_CANCEL_DESCRIPTION
 -- GLOBALS: PET_DISMISS, NEWBIE_TOOLTIP_UNIT_PET_DISMISS
 -- GLOBALS: BINDING_NAME_VEHICLEEXIT
+-- GLOBALS: C_Map, C_TaxiMap, C_Timer, Enum, GetNumRoutes, GetTaxiMapID, GetTime, hooksecurefunc
+-- GLOBALS: TaxiGetNodeSlot, TaxiNodeName, UnitPosition, issecretvalue
 
 -- Lua API
+local ipairs = ipairs
+local table_remove = table.remove
 local unpack = unpack
 
 -- WoW API. C_ActionBar since 12.0.0 on Retail and Forever; the global only
@@ -59,6 +63,10 @@ local Colors = ns.Colors
 -- than a first position the player is about to change anyway.
 local MINIMAP_DEFAULT_INSET = 40
 local MINIMAP_DEFAULT_SIZE = 198
+
+-- How close, in yards, the flight must have come to a stop before flying away
+-- from it again counts as having passed it.
+local STOP_RADIUS = 500
 
 local defaults = { profile = ns:Merge({
 	useCustomPosition = false,
@@ -90,6 +98,36 @@ VehicleExit.GenerateDefaults = function(self)
 	return defaults
 end
 
+-- The stops ahead on the flight just chosen, in order, each with its name and
+-- world position. Flight masters the player hasn't found are flown past.
+local ReadStops = function(slot)
+	local hops = GetNumRoutes(slot)
+	local mapID = GetTaxiMapID()
+	if (not hops or hops < 1 or not mapID) then return end
+
+	local nodes = {}
+	for _, node in ipairs(C_TaxiMap.GetAllTaxiNodes(mapID) or {}) do
+		nodes[node.slotIndex] = node
+	end
+
+	local stops = {}
+	for hop = 1, hops do
+		local toSlot = TaxiGetNodeSlot(slot, hop, false)
+		local node = nodes[toSlot]
+		if (hop == hops or not node or node.state ~= Enum.FlightPathState.Unreachable) then
+			local stop = { name = TaxiNodeName(toSlot) }
+			if (node and node.position) then
+				local _, position = C_Map.GetWorldPosFromMapPos(mapID, node.position)
+				if (position) then
+					stop.x, stop.y = position:GetXY()
+				end
+			end
+			stops[#stops + 1] = stop
+		end
+	end
+	return stops
+end
+
 local ExitButton_OnEnter = function(self)
 	if (GameTooltip:IsForbidden()) then return end
 
@@ -98,6 +136,10 @@ local ExitButton_OnEnter = function(self)
 	if (UnitOnTaxi("player")) then
 		GameTooltip:AddLine(TAXI_CANCEL)
 		GameTooltip:AddLine(TAXI_CANCEL_DESCRIPTION, unpack(Colors.green))
+		local stop = VehicleExit:GetNextStop()
+		if (stop) then
+			GameTooltip:AddLine(L["Next stop: %s"]:format(stop), 1, 1, 1)
+		end
 	elseif (IsMounted()) then
 		GameTooltip:AddLine(BINDING_NAME_DISMOUNT)
 	elseif (IsDismissablePossession()) then
@@ -114,9 +156,20 @@ local ExitButton_OnLeave = function(self)
 	GameTooltip:Hide()
 end
 
+-- Lights the button up while a landing request stands. Blizzard disables its own
+-- button for this, but ours is secure and can't be disabled in combat.
+local ExitButton_SetLandingRequested = function(self, requested)
+	self.landingRequested = requested
+	self.Glow:SetShown(requested)
+end
+
+-- Runs on both the press and the release, so the request is sent only once per flight.
 local ExitButton_PostClick = function(self, button)
-	if (UnitOnTaxi("player") and (not InCombatLockdown())) then
-		TaxiRequestEarlyLanding()
+	if (UnitOnTaxi("player")) then
+		if (not self.landingRequested) then
+			TaxiRequestEarlyLanding()
+			ExitButton_SetLandingRequested(self, true)
+		end
 	elseif (IsDismissablePossession()) then
 		PetDismiss()
 	end
@@ -213,12 +266,70 @@ VehicleExit.UpdateSettings = function(self)
 	end
 end
 
+VehicleExit.NoteFlight = function(self, slot)
+	self:ClearFlight()
+	self.stops = ReadStops(slot)
+	self.flightChosen = GetTime()
+end
+
+-- Only a flight with stops on the way has anything to follow.
+VehicleExit.StartFlight = function(self)
+	-- Losing control long after the click is something else, such as a stun
+	-- after a flight the server refused.
+	if (self.stops and GetTime() - self.flightChosen > 8) then
+		self:ClearFlight()
+	end
+	if (self.stops and #self.stops > 1 and not self.stopTicker) then
+		self.stopTicker = C_Timer.NewTicker(1, function() self:UpdateNextStop() end)
+	end
+end
+
+VehicleExit.ClearFlight = function(self)
+	if (self.stopTicker) then
+		self.stopTicker:Cancel()
+		self.stopTicker = nil
+	end
+	self.stops = nil
+end
+
+-- A stop is behind us once we have been close to it and started moving away.
+VehicleExit.UpdateNextStop = function(self)
+	local stops = self.stops
+	local stop = stops and stops[1]
+	if (not stop or #stops < 2) then return end
+
+	local x, y = UnitPosition("player")
+	if ((issecretvalue and issecretvalue(x)) or not x or not stop.x) then return end
+
+	local distance = ((x - stop.x)^2 + (y - stop.y)^2)^.5
+	if (stop.distance and stop.distance < STOP_RADIUS and distance > stop.distance) then
+		table_remove(stops, 1)
+	else
+		stop.distance = distance
+	end
+end
+
+-- Nothing when we can't know: after a reload, or a stop without a position.
+VehicleExit.GetNextStop = function(self)
+	local stop = self.stops and self.stops[1]
+	if (not stop or (#self.stops > 1 and not stop.x)) then return end
+	return stop.name
+end
+
 -- Combat and the frame mover are handled by the movable module prototype,
--- which owns PLAYER_ENTERING_WORLD and the two regen events. These two are
--- ours alone, and both mean the same thing: the position needs recalculating.
+-- which owns PLAYER_ENTERING_WORLD and the two regen events. The scale events
+-- mean the position needs recalculating. Control is lost when a flight starts
+-- and regained when it ends, and either one clears the last landing request.
 VehicleExit.OnEvent = function(self, event, ...)
 	if (event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED") then
 		self:UpdatePositionAndScale()
+	elseif (event == "PLAYER_CONTROL_LOST" or event == "PLAYER_CONTROL_GAINED") then
+		ExitButton_SetLandingRequested(self.Button, false)
+		if (event == "PLAYER_CONTROL_LOST") then
+			self:StartFlight()
+		else
+			self:ClearFlight()
+		end
 	end
 end
 
@@ -253,8 +364,20 @@ VehicleExit.OnEnable = function(self)
 
 	button.Texture = texture
 
+	local glow = button:CreateTexture(nil, "ARTWORK", nil, 2)
+	glow:SetAllPoints(texture)
+	glow:SetTexture(config.VehicleExitButtonTexture)
+	glow:SetBlendMode("ADD")
+	glow:Hide()
+
+	button.Glow = glow
+
 	self:RegisterEvent("DISPLAY_SIZE_CHANGED", "OnEvent")
 	self:RegisterEvent("UI_SCALE_CHANGED", "OnEvent")
+	self:RegisterEvent("PLAYER_CONTROL_LOST", "OnEvent")
+	self:RegisterEvent("PLAYER_CONTROL_GAINED", "OnEvent")
+
+	hooksecurefunc("TakeTaxiNode", function(slot) self:NoteFlight(slot) end)
 
 	self:SecureHook(Minimap, "SetScale", "UpdatePositionAndScale")
 

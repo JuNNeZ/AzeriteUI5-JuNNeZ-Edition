@@ -8,6 +8,7 @@ L["Show flight timer"] = "顯示飛行計時"
 L["Show the flight master destination and elapsed time, or estimated time remaining on a route you have flown before."] = "顯示飛行目的地和經過時間，飛過的路線則顯示預計剩餘時間。"
 L["~%s left"] = "約剩餘 %s"
 L["Flight"] = "飛行"
+L["Next stop: %s"] = "下一站：%s"
 L["Hold Shift while opening a merchant to skip automatic selling and repairs for that visit."] = "按住 Shift 開啟商人視窗，可在本次造訪中略過自動出售和修理。"
 
 L["Group Loot"] = "隊伍拾取"

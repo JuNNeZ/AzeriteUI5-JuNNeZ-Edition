@@ -8,6 +8,7 @@ L["Show flight timer"] = "비행 타이머 표시"
 L["Show the flight master destination and elapsed time, or estimated time remaining on a route you have flown before."] = "비행 목적지와 경과 시간을 표시합니다. 이용한 적이 있는 경로에서는 예상 남은 시간을 표시합니다."
 L["~%s left"] = "약 %s 남음"
 L["Flight"] = "비행"
+L["Next stop: %s"] = "다음 정류장: %s"
 L["Hold Shift while opening a merchant to skip automatic selling and repairs for that visit."] = "상인 창을 열 때 Shift 키를 누르면 이번 방문의 자동 판매와 수리를 건너뜁니다."
 
 L["Group Loot"] = "파티 전리품"

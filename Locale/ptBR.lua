@@ -8,6 +8,7 @@ L["Show flight timer"] = "Mostrar cronômetro de voo"
 L["Show the flight master destination and elapsed time, or estimated time remaining on a route you have flown before."] = "Mostra o destino e o tempo decorrido ou o tempo restante estimado em uma rota já percorrida."
 L["~%s left"] = "Faltam cerca de %s"
 L["Flight"] = "Voo"
+L["Next stop: %s"] = "Próxima parada: %s"
 L["Hold Shift while opening a merchant to skip automatic selling and repairs for that visit."] = "Segure Shift ao abrir um mercador para pular a venda e o conserto automáticos nessa visita."
 
 L["Group Loot"] = "Saque em grupo"

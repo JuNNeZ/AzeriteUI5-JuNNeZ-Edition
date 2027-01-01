@@ -1013,6 +1013,7 @@ L["Show flight timer"] = true
 L["Show the flight master destination and elapsed time, or estimated time remaining on a route you have flown before."] = true
 L["~%s left"] = true
 L["Flight"] = true
+L["Next stop: %s"] = true
 L["How many Great Vault slots you have unlocked this week, left of the latency. Hover it for each row and what the next slot needs."] = true
 L["Great Vault"] = true
 L["%d more for the next slot"] = true

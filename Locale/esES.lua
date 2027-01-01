@@ -8,6 +8,7 @@ L["Show flight timer"] = "Mostrar temporizador de vuelo"
 L["Show the flight master destination and elapsed time, or estimated time remaining on a route you have flown before."] = "Muestra el destino y el tiempo transcurrido, o el tiempo restante estimado en una ruta que ya has volado."
 L["~%s left"] = "Quedan ~%s"
 L["Flight"] = "Vuelo"
+L["Next stop: %s"] = "Próxima parada: %s"
 L["Hold Shift while opening a merchant to skip automatic selling and repairs for that visit."] = "Mantén pulsada Mayús al abrir un mercader para omitir la venta y la reparación automáticas durante esa visita."
 
 L["Group Loot"] = "Botín de grupo"
