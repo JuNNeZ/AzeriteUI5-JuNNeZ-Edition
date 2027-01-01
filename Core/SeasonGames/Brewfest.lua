@@ -5,26 +5,64 @@ local _, ns = ...
 local Roll = ns.SeasonEngine.Roll
 local POUR, NEAR = .55, 34 -- brims per second; how close to the mat counts
 local PARADE = 8
+local Clamp = function(value, low, high)
+	return math.max(low, math.min(high, value))
+end
 
-local Spill = function(stage, x, y, count)
-	stage:Burst(x, y, count, "brewfest-foam", { Size = 17, Weight = .7, Force = 130, Up = 60 })
+local Sweep = function(stage, drop, step)
+	if (not stage.CursorX or stage.Speed < 165) then return end
+	local dx, dy = -stage.MoveX*step, -stage.MoveY*step
+	local x, y = drop.X-stage.CursorX, drop.Y-stage.CursorY
+	local t = Clamp((x*dx+y*dy)/(dx*dx+dy*dy), 0, 1)
+	local reach = math.sqrt((x-t*dx)^2+(y-t*dy)^2)
+	local force = math.max(0, 1-reach/42)*math.min(1, step*7)
+	if (force == 0) then return end
+	drop.SpeedX = Clamp(drop.SpeedX+stage.MoveX*force*.65, -245, 245)
+	drop.SpeedY = Clamp(math.max(drop.SpeedY+stage.MoveY*force*.45, 205*force), -220, 220)
+	drop.Resting = nil
+end
+
+local Spray = function(stage, x, y, count, art, vx)
+	for _ = 1, count do
+		local foam = art == "brewfest-foam"
+		stage:Add({ Art = art, Size = Roll(foam and 8 or 10, foam and 19 or 18), X = x+Roll(-4, 4), Y = y,
+			SpeedX = (vx or 0)*.35+Roll(-105, 105), SpeedY = Roll(38, 168), Spin = Roll(-6, 6), Layer = 4,
+			Weight = foam and .44 or .9, Drag = foam and 2 or .65, Lands = true, Bounce = .26, Rub = 7,
+			Foot = 2, Life = Roll(.85, 2.45), Fade = .55,
+			Update = function(drop, step) Sweep(stage, drop, step) end })
+	end
+end
+
+local Spill = function(stage, x, y, count, vx)
+	Spray(stage, x, y, count, "brewfest-foam", vx)
 end
 
 local Elekk = function(stage, alpha, delay)
 	stage:After(delay or 0, function()
 		local left = math.random() < .5
-		local elekk = stage:Add({ Art = "brewfest-elekk", Size = 96, X = left and -60 or stage.Width+60, Fixed = true, Flip = not left, Alpha = alpha, Layer = 6, Take = "tap", Hop = 0 })
+		local direction = left and 1 or -1
+		local elekk = stage:Add({ Art = "brewfest-elekk", Size = 96, X = left and -60 or stage.Width+60, Fixed = true,
+			Flip = not left, Alpha = alpha, Layer = 6, Take = "tap", Hop = 0, HopSpeed = 0, Squash = 0 })
 		elekk.Update = function(self, step)
-			self.X = self.X + (left and 1 or -1)*62*step
-			self.Hop = math.max(0, self.Hop-step*1.6)
-			self.Y = stage:Floor(math.max(0, math.min(stage.Width, self.X))) + 40 + 4*math.abs(math.sin(self.Age*5)) + 90*4*self.Hop*(1-self.Hop)
-			self.Angle = .05*math.sin(self.Age*5)
+			self.X = self.X+direction*(62+(self.Hop > 0 and 30 or 0))*step
+			if (self.Hop > 0 or self.HopSpeed > 0) then
+				self.HopSpeed = self.HopSpeed-720*step
+				self.Hop = self.Hop+self.HopSpeed*step
+				if (self.Hop <= 0) then
+					self.Hop, self.HopSpeed, self.Squash = 0, 0, 12
+				end
+			end
+			self.Squash = self.Squash*math.exp(-13*step)
+			local stride = math.sin(self.Age*7)
+			self.Tall, self.Wide = 96-self.Squash+2*stride, 1+self.Squash*.008
+			self.Y = stage:Floor(Clamp(self.X, 0, stage.Width))+40+(self.Tall-96)*.46+4*math.abs(stride)+self.Hop
+			self.Angle = direction*(self.Hop > 0 and Clamp(self.HopSpeed*.001, -.20, .20) or stride*.045)
 			if (self.X < -70 or self.X > stage.Width+70) then stage:Remove(self) end
 		end
 		-- Befriended, it is real for a moment.
 		elekk.OnTap = function(self)
-			if (self.Hop > 0) then return end
-			self.Hop, self.Alpha = 1, 1
+			if (self.Hop > 0 or self.HopSpeed > 0) then return end
+			self.HopSpeed, self.Alpha = 302, 1
 			stage:Burst(self.X, self.Y+40, 8, "love-near", { Tints = { { 1, .6, .8 } }, Weight = -.05, Size = 16 })
 		end
 	end)
@@ -51,17 +89,22 @@ end
 
 local Mug = function(stage)
 	local state = stage.State
-	local mug = stage:Add({ Art = "brewfest-mug", Size = 46, Foot = 21, Fixed = true, Layer = 3, Rise = .3, Fill = 0, Lands = true, Rub = 1.15, Bounce = .1 })
+	local mug = stage:Add({ Art = "brewfest-mug", Size = 46, Foot = 21, Fixed = true, Layer = 3, Rise = .3, Fill = 0,
+		Lands = true, Rub = 1.15, Bounce = .1, Slosh = 0, SloshSpeed = 0, LastSpeed = 0 })
 	state.Mug = mug
-	-- The beer behind the glass, and its head.
-	stage:Add({ Color = { .93, .62, .14 }, Size = 24, Fixed = true, Layer = 1, Of = mug, Update = function(self)
-		self.Tall = math.max(.1, 32*math.min(1, mug.Fill))
-		self.X, self.Y, self.Angle = mug.X-4, mug.Y-17+self.Tall/2, 0
-		self.Alpha = mug.Life and math.min(1, mug.Life/.8) or 1
-	end })
-	stage:Add({ Art = "brewfest-foam", Size = 32, Tall = 18, Fixed = true, Layer = 2, Of = mug, Update = function(self)
-		self.X, self.Y = mug.X-4, mug.Y-17+32*math.min(1.15, mug.Fill)
-		self.Alpha = mug.Life and math.min(1, mug.Life/.8) or math.min(1, mug.Fill*5)
+	-- Five contiguous strips follow the liquid surface inside the clear glass.
+	for strip = -2, 2 do
+		stage:Add({ Color = { .82+(.08-strip*.018), .49+(.09-strip*.023), .10 }, Size = 4.23, Fixed = true, Layer = 1, Of = mug,
+			Update = function(self)
+				self.Tall = Clamp(31*mug.Fill+strip*mug.Slosh*.4, .1, 32)
+				self.X, self.Y = mug.X-3.6+strip*4.18, mug.Y-17+self.Tall/2
+				self.Alpha = (mug.Life and math.min(1, mug.Life/.8) or 1)*math.min(1, mug.Fill*16)
+			end })
+	end
+	stage:Add({ Art = "brewfest-foam", Size = 24, Tall = 11, Fixed = true, Layer = 2, Of = mug, Update = function(self)
+		self.X, self.Y = mug.X-3.6, mug.Y-17+31*math.min(1.04, mug.Fill)
+		self.Angle = mug.Slosh*.039
+		self.Alpha = (mug.Life and math.min(1, mug.Life/.8) or 1)*math.min(1, mug.Fill*5)
 	end })
 	mug.OnHold = function(self)
 		-- It stays on the counter, near the tap: it has to be sent, not carried.
@@ -76,13 +119,22 @@ local Mug = function(stage)
 	mug.OnLand = function(self, ledge, speed)
 		if (ledge == stage:Counter() or speed < 230) then return end
 		-- Off the end and onto the floor.
-		stage:Burst(self.X, self.Y, 9, "brewfest-shard", { Size = 17, Weight = 1, Force = 210 })
-		Spill(stage, self.X, self.Y, 10)
+		Spray(stage, self.X, self.Y, 9, "brewfest-shard", self.SpeedX)
+		Spill(stage, self.X, self.Y, 10, self.SpeedX)
 		stage:Remove(self)
 		return true
 	end
-	mug.Update = function(self)
+	mug.Update = function(self, step)
 		local bar, left, right = stage:Counter()
+		local impulse = Clamp((self.SpeedX-self.LastSpeed)*.20, -93, 93)
+		self.LastSpeed = self.SpeedX
+		self.SloshSpeed = (self.SloshSpeed+impulse-self.Slosh*115*step)/(1+8*step)
+		self.Slosh = Clamp(self.Slosh+self.SloshSpeed*step, -9, 9)
+		self.Drip = math.max(0, (self.Drip or 0)-step)
+		if (self.Drip == 0 and not self.Fixed and not self.Served and self.Fill > .84 and math.abs(self.Slosh) > 4) then
+			self.Fill, self.Drip = self.Fill-.025, .14
+			Spill(stage, self.X+(self.Slosh > 0 and 8 or -14), self.Y+14, 2, self.SpeedX)
+		end
 		if (self.Fixed) then
 			self.X = left+74
 			self.Y = (bar:SurfaceAt(self.X) or 60)+21
@@ -101,13 +153,24 @@ ns.SeasonGames.brewfest = {
 			self.X = left+30
 			self.Y = (bar:SurfaceAt(self.X) or 60)+62
 		end })
+		stage:Add({ Color = { .96, .67, .23 }, Size = 3.5, Fixed = true, Layer = 2, Alpha = 0, Update = function(self)
+			local mug = state.Mug
+			self.Alpha = stage.Held == keg and mug and not mug.Gone and mug.Fixed and .88 or 0
+			if (self.Alpha == 0) then return end
+			local c, s = math.cos(keg.Angle), math.sin(keg.Angle)
+			local tapX, tapY = keg.X+37.2*c+10.25*s, keg.Y+37.2*s-10.25*c
+			local fillX, fillY = mug.X-3.6, mug.Y-15+30*math.min(1, mug.Fill)
+			local dx, dy = tapX-fillX, tapY-fillY
+			self.X, self.Y = (tapX+fillX)/2, (tapY+fillY)/2
+			self.Tall, self.Angle = math.sqrt(dx*dx+dy*dy), -math.atan2(dx, dy)
+			self.Size = 3.1+.55*math.sin(stage.Clock*29)
+		end })
 		keg.OnHold = function(self, step)
 			local mug = state.Mug
 			if (not mug or mug.Gone or not mug.Fixed) then return end
-			mug.Fill = mug.Fill + POUR*step
-			self.Angle = .03*math.sin(stage.Clock*40)
-			stage:Add({ Color = { .95, .68, .2 }, Size = 4, Tall = 30, X = mug.X-4, Y = mug.Y+24, Fixed = true, Layer = 2, Life = .05, Fade = .01 })
-			if (mug.Fill > 1.12 and stage:Due("spill", .08)) then Spill(stage, mug.X, mug.Y+18, 2) end
+			mug.Fill = math.min(1.25, mug.Fill+POUR*step)
+			self.Angle = .022*math.sin(stage.Clock*34)
+			if (mug.Fill > 1.12 and stage:Due("spill", .08)) then Spill(stage, mug.X, mug.Y+18, 3) end
 		end
 		keg.OnDrop = function(self)
 			self.Angle = 0

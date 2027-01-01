@@ -16,6 +16,7 @@
 --   Ledge, Node, Lift   sits on an edge instead, and moves with it
 --   Of            goes when that thing goes
 --   Fixed         stays where its game puts it
+--   Atlas         { columns, rows }; Cell is a zero-based frame number
 --   Take          "tap": OnTap; "hold": stays, OnHold(thing, step) and OnDrop;
 --                 true: carried and thrown, OnTap for a short press, OnDrop(thing, speed)
 --   Update(thing, step)
@@ -85,7 +86,7 @@ end
 Stage.Turn = function(self, thing, left)
 	if ((thing.Flip or false) == left) then return end
 	thing.Flip, thing.AtAngle = left, nil -- new corners need turning again
-	thing.Texture:SetTexCoord(left and 1 or 0, left and 0 or 1, 0, 1)
+	if (not thing.Atlas) then thing.Texture:SetTexCoord(left and 1 or 0, left and 0 or 1, 0, 1) end
 end
 
 -- In an arc to a place that may move: goal() gives x and y.
@@ -396,13 +397,49 @@ local Move = function(self, thing, step)
 	if (thing.Update and not thing.Gone) then thing.Update(thing, step) end
 end
 
+local PaintAtlas = function(thing, wide, tall, resized)
+	local texture, cell = thing.Texture, thing.Cell or 0
+	if (cell ~= thing.AtCell or thing.Flip ~= thing.AtFlip) then
+		local columns, rows = thing.Atlas[1], thing.Atlas[2]
+		local u, v = (cell%columns)/columns, math.floor(cell/columns)/rows
+		local right = u+1/columns
+		if (thing.Flip) then u, right = right, u end
+		texture:SetTexCoord(u, right, v, v+1/rows)
+		thing.AtCell, thing.AtFlip = cell, thing.Flip
+	end
+	if (resized or thing.Angle ~= thing.AtAngle) then
+		-- Tilt the quad itself so rotation never resamples the neighboring cells.
+		local angle = thing.Angle
+		local c, s = math.cos(angle)-1, math.sin(angle)
+		local xc, xs, yc, ys = wide*c/2, wide*s/2, tall*c/2, tall*s/2
+		texture:SetVertexOffset(1, -xc-ys, -xs+yc)
+		texture:SetVertexOffset(2, -xc+ys, -xs-yc)
+		texture:SetVertexOffset(3,  xc-ys,  xs+yc)
+		texture:SetVertexOffset(4,  xc+ys,  xs-yc)
+		thing.AtAngle = angle
+	end
+end
+
+local ResetCorners = function(thing)
+	local texture = thing.Texture
+	if (thing.Atlas or thing.Lean) then
+		texture:SetVertexOffset(1, 0, 0)
+		texture:SetVertexOffset(3, 0, 0)
+	end
+	if (thing.Atlas) then
+		texture:SetVertexOffset(2, 0, 0)
+		texture:SetVertexOffset(4, 0, 0)
+	end
+end
+
 -- Most things lie still most of the time, so only what changed is handed to the client.
 local Paint = function(self, thing)
 	local texture, grown = thing.Texture, thing.Grown or 1
 	local wide, tall = thing.Size, (thing.Tall or thing.Size)*grown
 	local x, y = thing.X, thing.Y - (1-grown)*(thing.Tall or thing.Size)*.5
 	wide, tall = math.max(.1, wide*(thing.Wide or 1)), math.max(.1, tall)
-	if (wide ~= thing.AtWide or tall ~= thing.AtTall) then
+	local resized = wide ~= thing.AtWide or tall ~= thing.AtTall
+	if (resized) then
 		thing.AtWide, thing.AtTall = wide, tall
 		texture:SetSize(wide, tall)
 	end
@@ -411,7 +448,9 @@ local Paint = function(self, thing)
 		texture:SetPoint("CENTER", thing.Parent, "BOTTOMLEFT", x, y)
 	end
 	-- A stalk bends: its root stays, its upper corners lean over.
-	if (thing.Lean) then
+	if (thing.Atlas) then
+		PaintAtlas(thing, wide, tall, resized)
+	elseif (thing.Lean) then
 		texture:SetVertexOffset(1, thing.Lean, -math.abs(thing.Lean)*.25)
 		texture:SetVertexOffset(3, thing.Lean, -math.abs(thing.Lean)*.25)
 	elseif (thing.Angle ~= thing.AtAngle) then
@@ -468,7 +507,7 @@ Stage.Update = function(self, step, width, height, cursorX, cursorY, moveX, move
 	for place = 1, #things do
 		local thing = things[place]
 		if (thing.Gone) then
-			if (thing.Lean) then thing.Texture:SetVertexOffset(1, 0, 0); thing.Texture:SetVertexOffset(3, 0, 0) end
+			ResetCorners(thing)
 			thing.Texture:Hide()
 			local free = self.Free[thing.Home]
 			free[#free+1] = thing.Texture
@@ -483,7 +522,7 @@ end
 
 Stage.Clear = function(self)
 	for _, thing in ipairs(self.Things) do
-		if (thing.Lean) then thing.Texture:SetVertexOffset(1, 0, 0); thing.Texture:SetVertexOffset(3, 0, 0) end
+		ResetCorners(thing)
 		thing.Gone = true
 		thing.Texture:Hide()
 		local free = self.Free[thing.Home]

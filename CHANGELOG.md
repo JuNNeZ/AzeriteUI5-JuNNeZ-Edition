@@ -10,6 +10,22 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.70.0-JuNNeZ (2027-01-01) - Something Extra, Repainted
+
+### Highlights
+
+- **The little extras have new artwork.** Most of what you find in `/azgames` has been repainted in higher detail, and a couple of old friends now move properly instead of gliding.
+- **They react to you.** In several of them, a quick sweep of the mouse now stirs what lies around, and things splash, bounce, drift and settle more naturally. Try your favourites again with `/azgames`, or from `/az -> Themes` with Seasonal games.
+
+### Development
+
+- Painted and fitted new textures for eight holidays, and reworked the movement in six of the games so that the mouse, the wind and a throw carry through to what they touch.
+
+### Access and known limits
+
+- Combat still ends a game at once, and `/azgames stop` does too.
+- Checked offline only. Still to confirm in game, on Retail and on Forever: how the new artwork and movement look and feel. Restart the game after updating, since there are new files.
+
 ## 5.69.0-JuNNeZ (2027-01-01) - Request Stop
 
 ### Highlights

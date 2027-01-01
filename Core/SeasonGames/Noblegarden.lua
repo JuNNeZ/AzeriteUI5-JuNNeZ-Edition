@@ -7,6 +7,7 @@ local Roll = ns.SeasonEngine.Roll
 local HIDDEN, BASKET = 6, 10
 local COLORS = { { 1, .66, .76 }, { .62, .8, 1 }, { 1, .9, .5 }, { .7, .93, .66 }, { .84, .7, 1 }, { 1, .76, .52 } }
 local SHELL = { Size = 13, Weight = .9, Force = 190 }
+local DUCK_ATLAS = { 4, 2 }
 
 local Rabbit = function(stage)
 	local rabbit = stage:Add({ Art = "noblegarden-rabbit", Size = 84, X = -50, Y = 60, Fixed = true, Layer = 6 })
@@ -69,7 +70,9 @@ end
 
 local Duck = function(stage, egg)
 	local fromLeft = math.random() < .5
-	local duck = stage:Add({ Art = "noblegarden-duck", Size = 62, X = fromLeft and -40 or stage.Width+40, Y = Roll(.55, .85)*stage.Height, Fixed = true, Walls = false, Layer = 7, Duck = true })
+	local duck = stage:Add({ Art = "noblegarden-duck-flight", Atlas = DUCK_ATLAS, Size = 62, X = fromLeft and -40 or stage.Width+40,
+		Y = Roll(.55, .85)*stage.Height, Fixed = true, Walls = false, Layer = 7, Duck = true })
+	local flap = 0
 	local leave = function(self)
 		self.Leaving, self.Fixed, self.Weight, self.SpeedY = true, nil, -.15, 150
 		self.SpeedX = (self.X < stage.Width/2 and -1 or 1)*240
@@ -86,6 +89,8 @@ local Duck = function(stage, egg)
 	duck.Update = function(self, step)
 		stage:Turn(self, (self.Leaving and self.SpeedX or egg.X-self.X) < 0)
 		self.Angle = .12*math.sin(stage.Clock*11)
+		flap = (flap + (self.Leaving and 5.1 or 3)*step)%1
+		self.Cell = math.floor(flap*8)
 		if (not self.Scared and stage:Away(self) < 75 and stage.Speed > 520) then self:Scare() return end
 		if (self.Loot) then self.Loot.X, self.Loot.Y = self.X, self.Y-26 end
 		if (self.Leaving) then

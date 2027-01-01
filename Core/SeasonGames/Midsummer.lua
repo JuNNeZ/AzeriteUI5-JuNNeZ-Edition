@@ -6,6 +6,47 @@ local _, ns = ...
 local Roll = ns.SeasonEngine.Roll
 local EMBERS = { { 1, .62, .2 }, { 1, .82, .36 }, { 1, .42, .16 } }
 local CATCH, PULL = 50, 640*.62 -- how near the hand must be; gravity on a torch
+local SMOKE = "pirates-smoke"
+local SOOT = { .72, .66, .64 }
+
+-- Check the whole cursor stroke so a quick pass can cross the fire between updates.
+local Gust = function(stage, x, y, reach, step)
+	if (not stage.CursorX or stage.Speed < 140) then return 0 end
+	local dx, dy = stage.MoveX*step, stage.MoveY*step
+	local rx, ry = x-stage.CursorX, y-stage.CursorY
+	local part = math.max(0, math.min(1, -(rx*dx+ry*dy)/(dx*dx+dy*dy)))
+	local distance = math.sqrt((rx+part*dx)^2 + (ry+part*dy)^2)
+	return math.max(0, 1-distance/reach)
+end
+
+local Smoke = function(stage, x, y, size, vx, vy)
+	stage:Add({ Art = SMOKE, X = x, Y = y, Size = size, Tint = SOOT, Alpha = .43, Rise = .12,
+		SpeedX = vx, SpeedY = vy, Weight = -.035, Drag = 1.3, Spin = .8, Life = 1.65, Fade = 1.33,
+		Walls = false, Layer = 0, Update = stage.State.Drift })
+end
+
+local Ember = function(stage, x, y, size, vx, vy)
+	local tint = EMBERS[math.floor(stage.Clock*13)%#EMBERS+1]
+	stage:Add({ Art = "newyear-spark", X = x, Y = y, Size = size, Glow = true, Tint = tint,
+		SpeedX = vx, SpeedY = vy, Weight = .09, Drag = 1.35, Life = .83, Fade = .72,
+		Walls = false, Layer = 4, Update = stage.State.Drift })
+end
+
+local Trail = function(stage, torch, step)
+	torch.Trail = (torch.Trail or 0)+step
+	local interval = torch.Flying and .055 or .19
+	if (torch.Trail < interval) then return end
+	torch.Trail = torch.Trail%interval
+	local s, c = math.sin(torch.Angle), math.cos(torch.Angle)
+	local x, y = torch.X-s*24, torch.Y+c*24
+	-- The rotating tip also has velocity. Smoke loses more of it than the sparks.
+	local spin = torch.Spin or 0
+	local vx, vy = torch.SpeedX-c*24*spin, torch.SpeedY-s*24*spin
+	local wobble = math.sin(stage.Clock*24)*20
+	Ember(stage, x, y, 13, vx*.62+wobble, vy*.44+55)
+	torch.SmokeNext = not torch.SmokeNext
+	if (torch.SmokeNext) then Smoke(stage, x, y, 26, vx*.30+wobble*.5, vy*.24+43) end
+end
 
 local Sparks = function(stage, x, y, count, force)
 	stage:Burst(x, y, count, "newyear-spark", { Glow = true, Tints = EMBERS, Size = 20, Force = force or 150, Up = 90, Weight = .3 })
@@ -49,12 +90,6 @@ Torch = function(stage)
 	state.Torches = state.Torches+1
 	local torch = stage:Add({ Art = "midsummer-torch", Size = 62, Weight = .62, Fixed = true, Rise = .5, Lands = true, Layer = 5 })
 	torch.Update = function(self, step)
-		self.Trail = (self.Trail or 0)+step
-		if (self.Trail > .05) then
-			self.Trail = 0
-			local tipX, tipY = self.X - math.sin(self.Angle)*24, self.Y + math.cos(self.Angle)*24
-			stage:Add({ Art = "newyear-spark", X = tipX, Y = tipY, Size = Roll(12, 22), Glow = true, Tint = EMBERS[math.floor(Roll(1, 3.999))], Weight = -.08, SpeedX = Roll(-12, 12), Life = .5, Fade = .5, Layer = 4 })
-		end
 		if (not self.Flying) then
 			self.X, self.Y = state.Fire.X + 84, stage:Floor(state.Fire.X+84) + 34
 			if (stage:Away(self) < 34) then Toss(stage, self); Sparks(stage, self.X, self.Y, 6) end
@@ -67,6 +102,7 @@ Torch = function(stage)
 			if (state.Streak == 10) then Blaze(stage) end
 			if ((state.Streak == 4 and state.Torches < 2) or (state.Streak == 10 and state.Torches < 3)) then Torch(stage) end
 		end
+		Trail(stage, self, step)
 	end
 	-- Dropped: it goes out, and the count starts over.
 	torch.OnLand = function(self)
@@ -83,12 +119,45 @@ ns.SeasonGames.midsummer = {
 	Begin = function(stage)
 		local state = stage.State
 		state.Streak, state.Torches = 0, 0
-		state.Fire = stage:Add({ Art = "season-flame", Size = 40, Fixed = true, Heat = 2, X = stage:Clearing(), Layer = 1, Update = function(self, step)
+		state.Drift = function(particle, step)
+			local smoke = particle.Art == SMOKE
+			local gust = Gust(stage, particle.X, particle.Y, smoke and 72 or 52, step)
+			local gain = gust*step*(smoke and 4 or 2.4)
+			particle.SpeedX = math.max(-360, math.min(360, particle.SpeedX+stage.MoveX*gain))
+			particle.SpeedY = math.max(-290, math.min(290, particle.SpeedY+stage.MoveY*gain))
+			if (smoke) then particle.Size = particle.Size+step*23 end
+		end
+		state.Fire = stage:Add({ Art = "season-flame", Size = 40, Fixed = true, Heat = 2, Lean = 0, GustY = 0,
+			EmberTime = 0, SmokeTime = 0, X = stage:Clearing(), Layer = 1, Update = function(self, step)
 			local size = 50 + self.Heat*11
 			self.Size = self.Size + (size*(1 + .05*math.sin(stage.Clock*13) + .04*math.sin(stage.Clock*21)) - self.Size)*math.min(1, step*5)
 			self.X = stage:Clearing()
-			self.Y = stage:Floor(self.X) + self.Size*.4
+			local floor = stage:Floor(self.X)
+			local gust = Gust(stage, self.X, floor+self.Size*.49, self.Size*.54, step)
+			local sway = math.max(-1, math.min(1, stage.MoveX/660))*gust
+			local lift = math.max(-1, math.min(1, stage.MoveY/660))*gust
+			local follow = 1-math.exp(-step*(gust > 0 and 22 or 7))
+			self.Lean = self.Lean + (self.Size*.43*sway-self.Lean)*follow
+			self.GustY = self.GustY + (.22*lift-.15*math.abs(sway)-self.GustY)*follow
+			self.Tall = self.Size*(1+self.GustY)
+			self.Y = floor+self.Tall*.4
 			stage:Turn(self, stage.Clock*4%1 < .5)
+
+			-- A gust feeds the sparks and pushes emerging smoke over with the flame.
+			self.EmberTime, self.SmokeTime = self.EmberTime+step, self.SmokeTime+step
+			local emberInterval = math.max(.075, .32-self.Heat*.012-gust*.14)
+			local drift = self.Lean*3
+			local wiggle = math.sin(stage.Clock*17)
+			if (self.EmberTime >= emberInterval) then
+				self.EmberTime = self.EmberTime%emberInterval
+				Ember(stage, self.X+self.Lean*.35+wiggle*self.Size*.13, floor+self.Tall*.44,
+					13, drift+wiggle*38, 90+self.Heat*4+lift*42)
+			end
+			if (self.SmokeTime >= .33) then
+				self.SmokeTime = self.SmokeTime%.33
+				Smoke(stage, self.X+self.Lean*.7, floor+self.Tall*.71,
+					29+self.Heat*2, drift+wiggle*14, 53+lift*28)
+			end
 			-- It burns down when nobody feeds it.
 			self.Heat = math.max(1, self.Heat - step*.06)
 		end })

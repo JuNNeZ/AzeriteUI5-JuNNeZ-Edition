@@ -302,6 +302,8 @@ cursorX, cursorY = 700, 740
 for _ = 1, 90 do step(.5); if (things("Loot")[1]) then break end end
 local duck = things("Loot")[1]
 check(duck, "noblegarden: a duck found one"); draw("noblegarden-duck")
+check(duck.Art == "noblegarden-duck-flight" and duck.Cell >= 0 and duck.Cell < 8,
+	"noblegarden: duck flies with a real atlas frame")
 local loot = duck.Loot
 cursorX, cursorY = duck.X-60, duck.Y; step(1/60); move(duck.X+40, duck.Y, .08)
 check(duck.Scared and loot.Take, "noblegarden: shooed, it lets go")
@@ -309,6 +311,28 @@ kept.Eggs = 9; stage.Timers.duck = clock+1e6; step(3)
 tap(things("Hides")[1]); step(1.5)
 check(kept.Eggs == 0 and #things("noblegarden-rabbit") == 1, "noblegarden: ten call the rabbit")
 step(3); draw("noblegarden-rabbit"); close("noblegarden")
+
+-- A turn changes the direction of the current cell, including the second row.
+local atlasStage = ns.SeasonEngine.NewStage({ Air = region(UIParent) }, { Begin = function() end }, "noblegarden")
+local sprite = atlasStage:Add({ Art = "noblegarden-duck-flight", Atlas = { 4, 2 }, Cell = 6, Size = 62, Angle = .1, Fixed = true })
+local function paintAtlas() atlasStage:Update(1/60, WIDTH, HEIGHT, nil, nil, 0, 0) end
+paintAtlas()
+local texture = sprite.Texture
+check(table.concat(texture.coords, ",") == "0.5,0.75,0.5,1", "duck atlas: second-row cell")
+check(texture.rotation == 0 and texture.corners[1][1] ~= 0, "duck atlas: tilt keeps the cell coordinates")
+atlasStage:Turn(sprite, true)
+paintAtlas()
+check(table.concat(texture.coords, ",") == "0.75,0.5,0.5,1", "duck atlas: mirrors only the current cell")
+sprite.Cell = 1
+paintAtlas()
+check(table.concat(texture.coords, ",") == "0.5,0.25,0,0.5", "duck atlas: advances while mirrored")
+atlasStage:Remove(sprite)
+paintAtlas()
+local reused = atlasStage:Add({ Art = "noblegarden-ball", Fixed = true })
+check(reused.Texture == texture and table.concat(texture.coords, ",") == "0,1,0,1", "duck atlas: recycled sprite has full coordinates")
+for index = 1, 4 do
+	check(texture.corners[index][1] == 0 and texture.corners[index][2] == 0, "duck atlas: recycled corner reset")
+end
 
 -- Children
 open("children", 5, 5)
@@ -343,6 +367,16 @@ step(7); check(#things("children-balloon") > 5, "children: and balloons"); draw(
 -- Midsummer
 open("midsummer", 6, 24)
 check(S.Torches == 1 and S.Streak == 0, "midsummer: one torch waits")
+local fire = S.Fire
+cursorX, cursorY = fire.X-80, stage:Floor(fire.X)+fire.Size*.49
+step(.8)
+cursorX = fire.X+80
+step(1/60)
+check(fire.Lean > 5 and fire.Texture.corners[1][1] == fire.Lean,
+	"midsummer: a fast cursor pass bends the fire even when both endpoints miss")
+check(not fire.Texture.corners[2] and not fire.Texture.corners[4], "midsummer: the base stays put")
+step(.9)
+check(math.abs(fire.Lean) < .5, "midsummer: the flame settles after the gust")
 local function follow()
 	local best
 	for _, torch in ipairs(things("midsummer-torch")) do
@@ -350,10 +384,26 @@ local function follow()
 	end
 	if (best) then cursorX, cursorY = best.X, best.Flying and math.max(150, math.min(320, best.Y)) or best.Y end
 end
-local streak, ice, most = 0, false, 0
-step(60, function() follow(); streak = math.max(streak, stage.State.Streak); most = math.max(most, stage.State.Torches); if (#things("Ice") > 0) then ice = true end end)
+local streak, ice, most, trail = 0, false, 0, false
+step(60, function()
+	follow()
+	streak = math.max(streak, stage.State.Streak)
+	most = math.max(most, stage.State.Torches)
+	if (#things("Ice") > 0) then ice = true end
+	if (not trail) then
+		local smoke, sparks = false, false
+		for _, thing in ipairs(stage.Things) do
+			if (thing.Y > 225 and thing.Update == stage.State.Drift) then
+				if (thing.Art == "pirates-smoke") then smoke = true end
+				if (thing.Art == "newyear-spark") then sparks = true end
+			end
+		end
+		trail = smoke and sparks
+	end
+end)
 check(streak >= 10 and most == 3, "midsummer: ten in a row bring the third torch, best " .. streak .. ", torches " .. most)
 check(ice and S.Fire.Heat > 4, "midsummer: a warm fire draws the frost")
+check(trail, "midsummer: a flying torch leaves smoke and embers")
 draw("midsummer-play")
 local frozen = things("Ice")[1]
 if (not frozen) then step(15, follow); frozen = things("Ice")[1] end
@@ -369,10 +419,20 @@ close("midsummer")
 
 -- Harvest
 open("harvest", 9, 14)
-check(S.Standing == 60, "harvest: a standing field"); step(2); draw("harvest-field")
+check(S.Standing == 60, "harvest: a standing field"); step(2.6); draw("harvest-field")
 local stalk = things("Stalk")[1]
 cursorX, cursorY = stalk.X-200, stalk.Y; step(.1); move(stalk.X+200, stalk.Y, .2)
-check(S.Standing > 45, "harvest: haste cuts next to nothing, " .. S.Standing)
+check(S.Standing == 60 and stalk.Swing > 5, "harvest: a quick stroke bends mature grain without cutting")
+draw("harvest-sweep")
+cursorX, cursorY = stalk.X-60, stalk.Y; step(.1); move(stalk.X+52, stalk.Y, .32)
+check(stalk.Cut and stalk.Lands and stalk.SpeedX > 0 and #things("Chaff") > 0,
+	"harvest: a slow stroke carries the cut stem and chaff along")
+draw("harvest-cut")
+cursorX, cursorY = stalk.X-82, stalk.Y; step(.08)
+step(1.7)
+check(stalk.Resting, "harvest: the cut stem settles")
+cursorX, cursorY = stalk.X-65, stalk.Y; step(.1); move(stalk.X+65, stalk.Y, .15)
+check(stalk.SpeedX > 25, "harvest: a quick sweep kicks a resting stem back up")
 for _ = 1, 200 do
 	stalk = things("Stalk")[1]
 	if (not stalk) then break end
