@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Zygor Forever Reputation
+## Notes: Forever reputation routes, turn-ins and standing limits.
+## RequiredDeps: ZygorGuidesViewerForever
+
+Routes.lua
+Classic.lua
+Forever.lua
+Other.lua
