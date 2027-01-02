@@ -307,7 +307,14 @@ local style = function(button, shape)
 
 	-- The autocast ring and shine are sized to our casing; Masque sizes its own.
 	if (not masque) then
-		-- Todo: Adjust size of this.
+		-- Keep the modern indicator above the cooldown swipe and below the keybinds.
+		local autoCastOverlay = button.AutoCastOverlay
+		if (autoCastOverlay) then
+			autoCastOverlay:ClearAllPoints()
+			autoCastOverlay:SetAllPoints(button)
+			autoCastOverlay:SetFrameLevel(button:GetFrameLevel() + 2)
+		end
+
 		local autoCastable = button.AutoCastable
 		if (autoCastable) then
 			autoCastable:SetParent(overlay)

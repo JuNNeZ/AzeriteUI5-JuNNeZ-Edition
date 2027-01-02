@@ -208,5 +208,28 @@ check(p and p.text == "The game menu style changes when the interface reloads.",
 p.dialog.OnAccept(nil, p.data)
 check(saved.owner == "both" and #s.disabled == 0, "options Both saved, nothing off")
 
+-- A modern header is a child frame with its own artwork and localized text.
+local function HeaderTexture()
+	return { alpha = 1, SetAlpha = function(self, alpha) self.alpha = alpha end }
+end
+s = NewSession(cpOff, {})
+local title = { text = "游戏菜单" }
+local header = { LeftBG = HeaderTexture(), CenterBG = HeaderTexture(), RightBG = HeaderTexture(), Text = title,
+	IsForbidden = function() return false end, GetFrameLevel = function() return 2 end }
+GameMenuFrame.Header = header
+s.OpenMenu()
+local backdrop = header.__AzeriteUI_GameMenuBackdrop
+check(backdrop and header.LeftBG.alpha == 0 and header.CenterBG.alpha == 0 and header.RightBG.alpha == 0,
+	"header art is replaced by the addon backdrop")
+check(header.Text == title and title.text == "游戏菜单", "the localized title stays on its original font string")
+s.OpenMenu()
+check(backdrop and header.__AzeriteUI_GameMenuBackdrop == backdrop, "opening again reuses the header backdrop")
+s = NewSession(cpOff, { owner = "blizzard" })
+header = { LeftBG = HeaderTexture(), CenterBG = HeaderTexture(), RightBG = HeaderTexture(), Text = title }
+GameMenuFrame.Header = header
+s.OpenMenu()
+check(header.LeftBG.alpha == 1 and header.CenterBG.alpha == 1 and header.RightBG.alpha == 1
+	and not header.__AzeriteUI_GameMenuBackdrop, "Blizzard ownership leaves the header intact")
+
 print(("Game menu conflict: %d checks, %d failures"):format(checks, failures))
 os.exit(failures == 0 and 0 or 1)

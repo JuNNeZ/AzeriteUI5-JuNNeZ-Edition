@@ -199,7 +199,12 @@ PetButton.Update = function(self)
 
 	self:SetChecked(isActive)
 
-	if (autoCastAllowed) then
+	local autoCastOverlay = self.AutoCastOverlay
+	if (autoCastOverlay and autoCastOverlay.ShowAutoCastEnabled) then
+		local showAutoCast = texture and autoCastAllowed and true or false
+		autoCastOverlay:SetShown(showAutoCast)
+		autoCastOverlay:ShowAutoCastEnabled(showAutoCast and autoCastEnabled or false)
+	elseif (autoCastAllowed) then
 		if (autoCastEnabled) then
 			-- Removed in 11.0.0
 			if (self.AutoCastable) then

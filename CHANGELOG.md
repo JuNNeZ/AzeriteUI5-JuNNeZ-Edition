@@ -10,6 +10,17 @@ Do not repeat older items from prior versions in newer entries.
 Writing workflow: [Tools/CHANGELOG_GUIDE.md](Tools/CHANGELOG_GUIDE.md). Lead with player benefits, then explain substantial development work and remaining limits.
 
 
+## 5.70.1-JuNNeZ (2027-01-02) - Game Menu and Pet Autocast
+
+### Highlights
+
+- **Game Menu title matches the skin.** The title now uses the same AzeriteUI border as the menu buttons and keeps the game's localized text. Thanks, Dcryfm.
+- **Pet autocast is visible again.** Autocast-capable pet abilities show corner markers. The shine indicates when autocast is on.
+
+### Access and known limits
+
+- Checked offline. The Game Menu and pet autocast indicator still need live confirmation on Retail and Forever.
+
 ## 5.70.0-JuNNeZ (2027-01-01) - Something Extra, Repainted
 
 ### Highlights

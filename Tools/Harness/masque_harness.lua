@@ -113,10 +113,10 @@ local RETURNS = {
 -- Fields a template may or may not carry; absent here, so they read as nil, not as methods.
 local FIELDS = {
 	Border = true, NewActionTexture = true, SpellHighlightAnim = true, SpellHighlightTexture = true,
-	BottomDivider = true, RightDivider = true, SlotBackground = true, AutoCastable = true, AutoCastShine = true,
+	BottomDivider = true, RightDivider = true, SlotBackground = true, AutoCastable = true, AutoCastShine = true, AutoCastOverlay = true,
 	IconMask = true, IconBorder = true, backdrop = true, iconBorder = true, darken = true, OverlayFrame = true,
 	overlay = true, cooldownCount = true, pushedTexture = true, spellHighlight = true, AddToMasque = true,
-	MasqueSkinned = true, CustomSpellActivationAlert = true, CustomAssistedHighlight = true, OnEnter = true, OnLeave = true,
+	MasqueSkinned = true, spellDataLoadedCancelFunc = true, CustomSpellActivationAlert = true, CustomAssistedHighlight = true, OnEnter = true, OnLeave = true,
 	Stop = true, -- textures have no Stop; the template cleanup tells animations apart by it
 }
 local CHILDREN = {
@@ -262,6 +262,7 @@ for _, path in ipairs({ "Components/ActionBars/Elements/PetBar.lua", "Components
 		button.Count, button.HotKey = Recorder("Count"), Recorder("HotKey")
 		button.NormalTexture, button.CheckedTexture, button.HighlightTexture = Recorder("NormalTexture"), Recorder("CheckedTexture"), Recorder("HighlightTexture")
 		button.SlotArt, button.Name = Recorder("SlotArt"), Recorder("Name")
+		if (name == "PetBar") then button.AutoCastOverlay = Recorder("AutoCastOverlay") end
 		style(button, "circle")
 		return button, onEnter, onLeave
 	end
@@ -275,6 +276,14 @@ for _, path in ipairs({ "Components/ActionBars/Elements/PetBar.lua", "Components
 	check(b.AddToMasque ~= nil and b.MasqueSkinned == nil, name .. ", off: kept out of Masque")
 
 	local m, onEnter, onLeave = StyleSmallButton(true)
+	if (name == "PetBar") then
+		check(b.AutoCastOverlay._last.SetAllPoints and b.AutoCastOverlay._last.SetAllPoints[1] == b,
+			"pet autocast follows the button size")
+		check(b.cooldown._last.SetFrameLevel and b.AutoCastOverlay._last.SetFrameLevel
+			and b.AutoCastOverlay._last.SetFrameLevel[1] > b.cooldown._last.SetFrameLevel[1],
+			"pet autocast draws above the cooldown")
+		check(not Called(m.AutoCastOverlay, "SetAllPoints"), "Masque owns pet autocast sizing")
+	end
 	check(not Called(m.icon, "SetMask") and not Called(m.icon, "SetSize"), name .. ", on: icon left to Masque")
 	check(m.iconBorder == nil and m.backdrop == nil and m.icon.darken == nil, name .. ", on: none of our art drawn")
 	check(not Called(m.NormalTexture, "SetParent") and not Called(m.CheckedTexture, "SetParent") and not Called(m.HighlightTexture, "SetParent"), name .. ", on: template state textures kept for Masque")
@@ -289,6 +298,33 @@ for _, path in ipairs({ "Components/ActionBars/Elements/PetBar.lua", "Components
 	check(m.AddToMasque == nil, name .. ", on: Masque hand-over not blocked")
 	local ok = pcall(onEnter, m) and pcall(onLeave, m)
 	check(ok, name .. ", on: hover without a darkener does not raise")
+end
+
+-- Exercise real pet button refreshes, including a reused action slot.
+do
+	local allowed, enabled, texture
+	local env = setmetatable({
+		LibStub = function() return {} end,
+		GetPetActionInfo = function() return "Pet action", texture, false, false, allowed, enabled end,
+		GetPetActionsUsable = function() return true end
+	}, { __index = _G })
+	local petNS = {}
+	local chunk = assert(loadfile(root .. "/Components/ActionBars/Prototypes/PetButton.lua"))
+	setfenv(chunk, env)("AzeriteUI", petNS)
+	local button = Recorder("PetButton")
+	button.icon, button.AutoCastOverlay = Recorder("icon"), Recorder("AutoCastOverlay")
+	for _, state in ipairs({
+		{ "autocast enabled", 123, true, true, true, true },
+		{ "autocast disabled", 123, true, false, true, false },
+		{ "cannot autocast", 456, false, false, false, false },
+		{ "autocast re-enabled", 123, true, true, true, true },
+		{ "empty slot", nil, nil, nil, false, false }
+	}) do
+		texture, allowed, enabled = state[2], state[3], state[4]
+		petNS.PetButton.Update(button)
+		check(button.AutoCastOverlay._last.SetShown[1] == state[5]
+			and button.AutoCastOverlay._last.ShowAutoCastEnabled[1] == state[6], state[1])
+	end
 end
 
 ----------------------------------------------------------------

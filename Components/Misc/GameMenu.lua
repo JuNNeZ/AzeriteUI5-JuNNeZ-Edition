@@ -119,6 +119,30 @@ local function SkinButton(button)
 	end)
 end
 
+local function SkinHeader(header)
+	if (not header or not header.Text or not header.LeftBG or not header.CenterBG or not header.RightBG
+		or header.__AzeriteUI_GameMenuBackdrop or header:IsForbidden()) then
+		return
+	end
+
+	local backdrop = CreateFrame("Frame", nil, header, ns.BackdropTemplate)
+	backdrop:SetAllPoints(header)
+	backdrop:SetFrameLevel(header:GetFrameLevel() - 1)
+	backdrop:SetBackdrop({
+		bgFile = [[Interface\Tooltips\UI-Tooltip-Background]],
+		edgeFile = GetMedia("border-tooltip"),
+		edgeSize = 16,
+		insets = { left = 5, right = 5, top = 5, bottom = 5 }
+	})
+	backdrop:SetBackdropColor(.05, .05, .05, .95)
+	backdrop:SetBackdropBorderColor(.35, .35, .35, .95)
+
+	header.LeftBG:SetAlpha(0)
+	header.CenterBG:SetAlpha(0)
+	header.RightBG:SetAlpha(0)
+	header.__AzeriteUI_GameMenuBackdrop = backdrop
+end
+
 local function SkinFrame()
 	if (not GameMenuFrame or GameMenuFrame:IsForbidden()) then
 		return
@@ -151,6 +175,7 @@ local function SkinFrame()
 	if (GameMenuFrameHeader) then
 		GameMenuFrameHeader:Hide()
 	end
+	SkinHeader(GameMenuFrame.Header)
 
 	if (not GameMenuFrame.__AzeriteUI_GameMenuBackdrop) then
 		local frameBackdrop = CreateFrame("Frame", nil, GameMenuFrame, ns.BackdropTemplate)
